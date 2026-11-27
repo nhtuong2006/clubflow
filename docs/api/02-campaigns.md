@@ -24,6 +24,8 @@ Every item of `positions` has `id` (string), `department` (string), `title`
 (string), `quota` (positive whole number), `description` (string), and
 `requirements` (string).
 
+In the mock, c-2026 accepts applications from the start; the mock does not read the clock.
+
 The active `c-2026` campaign has these four positions and 12 openings:
 
 ```json
@@ -101,7 +103,7 @@ Content-Type: application/json
   "opensAt": "2026-11-02T00:00:00+07:00",
   "closesAt": "2026-11-15T00:00:00+07:00",
   "status": "published",
-  "acceptingApplications": false,
+  "acceptingApplications": true,
   "positions": [
     {
       "id": "p-content",
@@ -158,7 +160,7 @@ Content-Type: application/json
   "opensAt": "2026-11-02T00:00:00+07:00",
   "closesAt": "2026-11-15T00:00:00+07:00",
   "status": "published",
-  "acceptingApplications": false,
+  "acceptingApplications": true,
   "positions": [
     {
       "id": "p-content",
@@ -216,7 +218,8 @@ Content-Type: application/json
 | `positions` | array of position inputs | no | No additional limit before publish. |
 
 Each position input has `id`, `department`, `title`, `quota`, `description`,
-and `requirements`; all are optional while the campaign remains a draft.
+and `requirements`; `id` is required when a position is sent, and all other
+position fields are optional while the campaign remains a draft.
 
 **Success — `201 Created`:** the created draft campaign (`c-2027`).
 
@@ -306,7 +309,7 @@ query parameters.
 | `opensAt` | ISO 8601 date-time string with offset | no for a draft; yes for publish | Must be before `closesAt` on publish. |
 | `closesAt` | ISO 8601 date-time string with offset | no for a draft; yes for publish | Must be after `opensAt` on publish. |
 | `positions` | array of position inputs | no for a draft; yes for publish | At least one item on publish. |
-| `positions[].id` | string | yes when a position is sent | Unique within the campaign. |
+| `positions[].id` | string | required when a position is sent | Unique within the campaign. |
 | `positions[].department` | string | yes on publish | No additional limit. |
 | `positions[].title` | string | yes on publish | No additional limit. |
 | `positions[].quota` | number | yes on publish | Positive whole number. |
@@ -662,5 +665,3 @@ Content-Type: application/json
 ```
 
 ## Changes
-
-- 2026-11-27: Documented the current, create, update, and publish campaign endpoints.

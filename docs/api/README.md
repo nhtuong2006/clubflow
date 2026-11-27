@@ -53,7 +53,7 @@ it; anyone else gets `403`. "Signed in" means any role, with a valid token.
 |---|---|---|---|---|
 | `POST` | `/api/auth/login` | Visitor | Signs in with e-mail and password, answers a token and the user | [01-auth.md](./01-auth.md) |
 | `GET` | `/api/auth/me` | Signed in | Answers the user of the token | [01-auth.md](./01-auth.md) |
-| `GET` | `/api/campaigns/current` | Visitor | The current campaign: published for everyone, also the draft for the Executive | [02-campaigns.md](./02-campaigns.md) |
+| `GET` | `/api/campaigns/current` | Visitor | The current campaign (c-2026), the same for every caller | [02-campaigns.md](./02-campaigns.md) |
 | `POST` | `/api/campaigns` | Executive | Creates a campaign as a draft | [02-campaigns.md](./02-campaigns.md) |
 | `PUT` | `/api/campaigns/:id` | Executive | Saves the campaign (draft, or a published one within the limits of the campaign file) | [02-campaigns.md](./02-campaigns.md) |
 | `POST` | `/api/campaigns/:id/publish` | Executive | Checks the campaign and publishes it | [02-campaigns.md](./02-campaigns.md) |
@@ -135,7 +135,7 @@ When a request breaks more than one rule, the first failing check answers:
 | Application status (`status`) | `submitted`, `shortlisted`, `rejected` |
 | Schedule entry status (`status`) | `proposed`, `unassigned` (with a `reason`), `conflict` (with a `reason` that names what overlaps), `confirmed` |
 | Result (`result`) | `pass`, `fail`, or `null` until it is published |
-| Campaign status (`status`) | `draft`, `queued`, `published` |
+| Campaign status (`status`) | `draft`, `queued` (published, but waiting while c-2026 is active), `published` |
 | Schedule (`state`) | `draft`, `confirmed` |
 
 A campaign published while another one is active is queued; it becomes the current campaign when the active one finishes.
