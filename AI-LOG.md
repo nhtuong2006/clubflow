@@ -203,3 +203,27 @@ Changed: Claude first said the long title was in the wrong column (a misplaced <
 Rejected: the first diagnosis (an extra/empty <td>), because the real code did not have it.
 
 By hand: I compared the screenshot with the source before changing anything.
+
+
+---
+
+## PA#3
+
+### Member A — Đào Duy Long (24127443)
+
+(Long ghi các entry của mình ở đây.)
+
+---
+
+### Member B — Nguyễn Hữu Tường (24127584)
+
+### 2026-11-27 — Rules file, FRONTEND.md and the contract README
+Tool: Claude (claude.ai chat).
+
+Asked for: a guide to PA#3 from the rubric and the brief, a split of the work between two members, a rules file (`CLAUDE.md`) for the React app, the contract README (base path, auth header, one error shape, a table of every endpoint with roles and files) and a skeleton of `FRONTEND.md`.
+
+Kept: all results of Claude
+Changed: nothing: I read every file and ran `node tools/contract-check.mjs --repo .`, which read the 29 endpoints of the table
+Rejected: nothing
+
+By hand: I read every line of the three files and checked that the endpoint table has 29 rows.
