@@ -177,3 +177,66 @@ what you could not check.
 Yes. There is no tools/README. Use tools/contract-check.mjs itself (and the contract-check section
 of docs/api/README.md) as the guidance for the contract check. Continue with the request.
 ```
+### Prompt 5 — React foundation in client/: Vite, router, sign-in, guard, shared states, home and login.
+```
+Read first: CLAUDE.md (all of it: stack, API rules, routing, sign-in, forms, semantic and
+responsive rules), FRONTEND.md (Routes, Demo accounts), docs/api/README.md,
+docs/api/01-auth.md, docs/api/02-campaigns.md. The contract is what you follow; call only
+endpoints that are in it. Never edit docs/api/ or mock/. If you need something that the
+contract does not have, stop and tell me.
+
+The PA#2 pages and stylesheet are in this repo (outside client/). Copy the PA#2 stylesheet
+to client/src/styles.css and keep its tokens; do not change the PA#2 files.
+
+Build in client/ (Vite + React + react-router-dom, nothing else; plain CSS):
+1. Project: package.json (scripts dev, build, preview), index.html, vite.config.js with the
+   /api proxy to http://localhost:3001 in both server.proxy and preview.proxy, src/main.jsx.
+   Do not wrap the app in StrictMode (it sends every request twice in development).
+   Add client/.gitignore for node_modules (dist is committed later, not now).
+2. src/api.js: one request function. Relative /api paths only; adds Authorization: Bearer
+   <token> when signed in; reads the error shape of the contract into an ApiError with
+   status, code, message, fields; sends JSON, and FormData without setting Content-Type;
+   answers 204 with no body. No data, no URL of the mock, no password in client/src.
+3. Sign-in state: src/auth/AuthContext.jsx and a useAuth hook. The token is the only thing in
+   sessionStorage. On load, if there is a token, call GET /api/auth/me once (status
+   "loading" while it runs; a 401 clears the token). user = {id, name, role} comes only from
+   that answer or from the login answer. login(email, password) and logout(). Signing out
+   clears the token and the user.
+4. Guard: one component RequireRole (roles prop) written with <Navigate replace>, never
+   a redirect inside useEffect. Signed out -> /login?next=<current path and search>.
+   Wrong role -> the home of the user's own role (/executive, /applicant, /interviewer).
+   While the session is being restored show the loading state. `next` is used after
+   sign-in only if it starts with one "/" and not "//" and has no scheme; otherwise the
+   home of the role.
+5. Shared states in src/components: LoadingState, ErrorState (message + a Retry button
+   that calls a function, no page reload), EmptyState (message). A hook useLoad(fetcher,
+   deps) that sends one request per load, cancels with AbortController when the screen
+   unmounts or deps change, exposes {status: loading|error|empty|ready, data, error, reload}.
+6. Layout: <header> with the product name and a <nav> of <Link>s (Home; by role: the role's
+   own screens listed in FRONTEND.md; Sign in or Sign out as a <button>), <main>, <footer>
+   with one line of text only. Never <a href> to a page of the app.
+7. Routes: every route of the table in FRONTEND.md, plus a not-found screen. Role routes
+   are inside RequireRole. Except for / and /login, each screen is an empty page with its
+   own <h1> (the screen name) and one sentence "This screen is built in a later step";
+   a teammate and I will fill them. Keep each screen in its own file under src/pages/.
+8. /login: form with visible labels (E-mail, Password), checks required fields before
+   sending, one message per field tied with aria-describedby, the API's 400 field
+   messages on the matching fields, one message for a wrong e-mail or password (401, the
+   API's message), the submit button disabled while the request is out, what was typed
+   stays after an error. After success go to `next` or the home of the role.
+9. /: the Visitor's campaign view (C1) from GET /api/campaigns/current: name, club,
+   description, instructions, opens and closes (formatted in Vietnam time, Asia/Ho_Chi_Minh,
+   in a readable form), the positions grouped by department with quota, description and
+   requirements, and counts of positions and openings computed from the data. Apply for a
+   position is a <Link>: signed out -> /login?next=/applicant/apply/<position id>; signed in
+   as Applicant -> /applicant/apply/<position id>; other roles do not see Apply. If
+   acceptingApplications is false show the text "Applications are closed" instead of Apply;
+   never compare a date with the browser's clock. Loading, error with Retry, and empty
+   (404 NOT_FOUND: a message that there is no open campaign, counts 0) states.
+10. CSS: mobile-first, the rules of the "Semantic and responsive rules" of CLAUDE.md (spacing
+    scale on :root, 44 px targets, 360/768/1280, one h1, landmarks, no !important).
+
+Run `npm run build` in client/ and tell me the result. Run `npx vite preview` with the mock
+started and tell me what you opened. Say what you did not check. Do not claim a check you
+did not run. Change only client/ and .gitignore if needed.
+```
