@@ -319,3 +319,54 @@ besides items 1 and 3. If an instruction conflicts with the contract, stop and a
 - **Changed:** Nothing by hand. The assistant made the six changes of the prompt: acceptingApplications true in both GET /api/campaigns/current examples; one sentence that the mock accepts applications for c-2026 from the start; position id "required when a position is sent" in the position-input paragraph and in the PUT table; the first line under "## Changes" removed; the README row for GET /api/campaigns/current; the README Campaign status row with `queued`. One change was not on my list: the README file now ends with a newline (the last comment line shows as changed, its text is the same).
 - **Rejected:** Nothing. I kept the newline change because it does not change any content.
 - **What I ran:** I read the assistant's change view (Last Turn) for both files and compared every changed line with the six items of the prompt; the line counts match (02-campaigns.md +7 −6, README.md +3 −3; the extra README line is the newline). I did not run contract-check; the mock does not exist yet.
+
+### Entry 4 — mock skeleton (server, sign-in, auth, campaigns)
+
+- **Tool:** Codex
+- **Request:** Prompt 4 in brief.md (committed before I sent it), exactly as sent: Read first: CLAUDE.md, FRONTEND.md (How to run, Demo accounts), docs/api/README.md,
+docs/api/01-auth.md, docs/api/02-campaigns.md, tools/README (contract-check).
+The contract is what you follow. Never edit docs/api/. If the contract and what you
+build disagree, stop and tell me.
+
+Create the mock, started with `node mock/server.mjs`. Node built-in modules only (http, fs,
+url, crypto…); no npm package, no package.json needed for the mock.
+
+1. Port from PORT (default 3001). One line in the console per request:
+   method, path, status, milliseconds (this is the request log we use to check
+   that the front end sends no repeated request).
+2. MOCK_MODE = normal | slow | error | empty (default normal), read once at start.
+   - slow: every data endpoint answers after 2000 ms.
+   - error: every data endpoint answers 500 INTERNAL.
+   - empty: lists and records are empty; GET /api/campaigns/current answers
+     404 NOT_FOUND.
+   - Sign-in (POST /api/auth/login) and GET /api/auth/me work in every mode and
+     are never delayed, so a person can always sign in.
+3. State is in memory, built at start; a restart gives the initial state again.
+4. Structure for two people: mock/server.mjs holds the http server, the router, the
+   mode handling, JSON reading, the error shape and the token check. Each contract file has
+   its own module that registers its routes: mock/routes/auth.mjs, mock/routes/campaigns.mjs.
+   My teammate will add mock/routes/applications.mjs, setup.mjs, schedule.mjs and
+   assessments.mjs later, so make adding a route module a one-line import and keep
+   the shared state in mock/state.mjs (one exported object per area).
+5. Implement exactly what docs/api/01-auth.md and 02-campaigns.md say: all 6 endpoints,
+   status codes, error shape, the order of checks of README, the demo accounts of
+   FRONTEND.md (the mock may hold their passwords), tokens token-<user id>, the
+   seed campaign c-2026 (published, acceptingApplications true, the four positions
+   of the contract), POST creating c-2027, publish -> queued while c-2026 is active,
+   and the 409 for removing a position that has applications (seed c-2026 with
+   applications for p-content; the other applications will come from my teammate:
+   keep the check in one function that reads state.applications, which is an empty
+   array for now and will be filled by his module — then p-content cannot be
+   removed only once it has some; tell me if this blocks the last example).
+6. An unknown path under /api answers 404 NOT_FOUND in the error shape; invalid JSON
+   answers 400 INVALID_JSON; never an HTML error page.
+7. Run `node tools/contract-check.mjs` on a freshly started mock and tell me the result.
+   Failures for endpoints whose contract file does not exist yet (03 to 06) are expected;
+   list them separately and tell me about every other failure.
+
+Change only mock/. When done, list the files you made and what you ran, and say
+what you could not check.. Follow-up in brief.md, committed before I sent it: the assistant stopped because Prompt 4 named tools/README, which does not exist; I told it to use tools/contract-check.mjs and the contract-check section of docs/api/README.md.
+- **Changed:** Nothing by hand. The assistant created mock/server.mjs, mock/state.mjs, mock/routes/auth.mjs and mock/routes/campaigns.mjs.
+- **Rejected:** Nothing.
+- **What went wrong:** The stop was my mistake, not the assistant's: I wrote a file name in the prompt without checking that it exists. The assistant did not invent a README; it stopped and asked. The 409 example of 02-campaigns.md (removing p-content) answers 400 because the mock has no applications yet; the assistant said this itself, and contract-check shows it as the only failure of 01 and 02.
+- **What I ran:** `git diff -- docs/api` / `git status` [state what you really ran]; with a freshly started mock, `node tools/contract-check.mjs --base http://localhost:3001` → 16 of 17 examples as written (the 409 example fails as explained; the README line lists the endpoints of files 03 to 06, which do not exist yet). I started the mock in slow, error and empty mode: [write what you saw, with your numbers, e.g. "slow: current about 2 s, sign-in fast; error: current 500 INTERNAL, sign-in works; empty: current 404 NOT_FOUND"].
