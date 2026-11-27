@@ -1,0 +1,67 @@
+const seedPositions = [
+  {
+    id: 'p-content',
+    department: 'Media & Communications',
+    title: 'Content Team Specialist',
+    quota: 3,
+    description: 'Write engaging social media posts, press copy, and brainstorm thematic campaign narratives.',
+    requirements: 'Strong copywriting skills, familiarity with university channels, creative storytelling'
+  },
+  {
+    id: 'p-events',
+    department: 'Logistics & Planning',
+    title: 'Event Operations Coordinator',
+    quota: 5,
+    description: 'Support on-ground logistics, venue booking coordination, and stage management during events.',
+    requirements: 'Teamwork, problem-solving under pressure, on-site event coordination experience'
+  },
+  {
+    id: 'p-design',
+    department: 'Creative Arts',
+    title: 'Media & Visual Designer',
+    quota: 2,
+    description: 'Produce poster designs, stage visuals, digital flyers, and assist with club event photography.',
+    requirements: 'Proficiency in Canva / Adobe Creative Suite, basic photography, visual design portfolio'
+  },
+  {
+    id: 'p-communications',
+    department: 'Media & Communications',
+    title: 'Communications Officer',
+    quota: 2,
+    description: "Write announcements, run the club's social channels and answer applicants' questions.",
+    requirements: 'Clear writing, reliable replies, basic social-media experience.'
+  }
+];
+
+const seedCampaign = () => ({
+  id: 'c-2026',
+  name: 'SAB Recruitment 2026',
+  club: 'Student Activities Board (SAB)',
+  description: 'Join our student community and help organize creative campus events, lead impactful multimedia storytelling, and foster campus life across university cohorts.',
+  instructions: 'complete the form, submit a motivation statement (max 300 words), and attach your CV as a PDF (max 5 MB).',
+  opensAt: '2026-11-02T00:00:00+07:00',
+  closesAt: '2026-11-15T00:00:00+07:00',
+  status: 'published',
+  acceptingApplications: true,
+  positions: seedPositions.map((position) => ({ ...position }))
+});
+
+export const auth = {
+  users: [
+    { id: 'u-exec', name: 'Executive', role: 'executive', email: 'exec@clubflow.test', password: 'exec-demo' },
+    { id: 'u-studenta', name: 'Student A', role: 'applicant', email: 'studenta@clubflow.test', password: 'studenta-demo' },
+    { id: 'u-int-content', name: 'Content Interviewer', role: 'interviewer', email: 'int-content@clubflow.test', password: 'int-content-demo' },
+    { id: 'u-int-comms', name: 'Communications Interviewer', role: 'interviewer', email: 'int-comms@clubflow.test', password: 'int-comms-demo' }
+  ]
+};
+
+export const campaigns = { items: [], nextId: 2027 };
+export const applications = [];
+export const state = { auth, campaigns, applications };
+
+export function resetState({ empty = false } = {}) {
+  campaigns.items.splice(0, campaigns.items.length);
+  applications.splice(0, applications.length);
+  campaigns.nextId = 2027;
+  if (!empty) campaigns.items.push(seedCampaign());
+}
