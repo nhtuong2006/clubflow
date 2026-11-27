@@ -251,3 +251,17 @@ client/. Do not touch docs/api/ or mock/. Then run `npm run build` and tell me
 what you ran; do not say that the page works unless you opened it (npm run dev) and
 saw the campaign.
 ```
+### Prompt 7 — fix the page layout at wide widths.
+```
+In the browser at 1900 px wide (npm run dev) the whole app is squeezed into a column about 280 px
+wide at the left; the rest of the page is empty. The campaign data shows correctly.
+My guess is that the PA#2 stylesheet lays out the direct children of <body> (a grid or flex
+with a 280 px column) and the app now sits inside <div id="root">, which becomes one cell.
+Find the real cause in client/src/styles.css and fix it in CSS (or with the smallest change in
+the layout component). Keep the rules of CLAUDE.md: mobile-first (base styles for 360 px,
+@media (min-width: 768px) and (min-width: 1280px)), the spacing scale, no !important, no
+inline style for layout, no horizontal scroll.
+Check at 360, 768 and 1280 px that the header, nav, main and footer use the full width and that
+document.documentElement.scrollWidth > document.documentElement.clientWidth is false. Change only
+client/. Tell me the cause you found and what you checked; do not claim a width you did not test.
+```
