@@ -227,3 +227,16 @@ Changed: nothing: I read every file and ran `node tools/contract-check.mjs --rep
 Rejected: nothing
 
 By hand: I read every line of the three files and checked that the endpoint table has 29 rows.
+
+### 2026-11-27 — Contract: docs/api/01-auth.md
+Tool: Codex; reviewed by Claude (claude.ai chat).
+
+Asked for: the contract of `POST /api/auth/login` and `GET /api/auth/me` from `docs/api/README.md` and the business specification, with the examples in the form `contract-check` reads. (Full prompt: brief.md, Prompt 1.)
+
+Kept: the whole file as written: both endpoints, the sign-in example first with no `{{token:…}}`, the examples for a wrong password, missing fields, a body that is not JSON, `GET /api/auth/me` with a token and with none, and the role values `executive`, `applicant`, `interviewer`.
+
+Changed: nothing. Claude read the file and found no error. It noted one weakness, which I did not change: the limits of `email` and `password` are written as "no length limit is specified".
+
+Rejected: nothing.
+
+By hand: the mock does not exist yet, so the examples were not sent. I read the file against the endpoint table of `docs/api/README.md` and checked with `git status` that only `docs/api/01-auth.md` was added.
