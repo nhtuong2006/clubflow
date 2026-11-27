@@ -126,3 +126,49 @@ In docs/api/README.md:
 When done, tell me each change in one line, and say whether any example had to change
 besides items 1 and 3. If an instruction conflicts with the contract, stop and ask me.
 ```
+### Prompt 4 — the mock server: skeleton, sign-in, auth and campaigns.
+```
+Read first: CLAUDE.md, FRONTEND.md (How to run, Demo accounts), docs/api/README.md,
+docs/api/01-auth.md, docs/api/02-campaigns.md, tools/README (contract-check).
+The contract is what you follow. Never edit docs/api/. If the contract and what you
+build disagree, stop and tell me.
+
+Create the mock, started with `node mock/server.mjs`. Node built-in modules only (http, fs,
+url, crypto…); no npm package, no package.json needed for the mock.
+
+1. Port from PORT (default 3001). One line in the console per request:
+   method, path, status, milliseconds (this is the request log we use to check
+   that the front end sends no repeated request).
+2. MOCK_MODE = normal | slow | error | empty (default normal), read once at start.
+   - slow: every data endpoint answers after 2000 ms.
+   - error: every data endpoint answers 500 INTERNAL.
+   - empty: lists and records are empty; GET /api/campaigns/current answers
+     404 NOT_FOUND.
+   - Sign-in (POST /api/auth/login) and GET /api/auth/me work in every mode and
+     are never delayed, so a person can always sign in.
+3. State is in memory, built at start; a restart gives the initial state again.
+4. Structure for two people: mock/server.mjs holds the http server, the router, the
+   mode handling, JSON reading, the error shape and the token check. Each contract file has
+   its own module that registers its routes: mock/routes/auth.mjs, mock/routes/campaigns.mjs.
+   My teammate will add mock/routes/applications.mjs, setup.mjs, schedule.mjs and
+   assessments.mjs later, so make adding a route module a one-line import and keep
+   the shared state in mock/state.mjs (one exported object per area).
+5. Implement exactly what docs/api/01-auth.md and 02-campaigns.md say: all 6 endpoints,
+   status codes, error shape, the order of checks of README, the demo accounts of
+   FRONTEND.md (the mock may hold their passwords), tokens token-<user id>, the
+   seed campaign c-2026 (published, acceptingApplications true, the four positions
+   of the contract), POST creating c-2027, publish -> queued while c-2026 is active,
+   and the 409 for removing a position that has applications (seed c-2026 with
+   applications for p-content; the other applications will come from my teammate:
+   keep the check in one function that reads state.applications, which is an empty
+   array for now and will be filled by his module — then p-content cannot be
+   removed only once it has some; tell me if this blocks the last example).
+6. An unknown path under /api answers 404 NOT_FOUND in the error shape; invalid JSON
+   answers 400 INVALID_JSON; never an HTML error page.
+7. Run `node tools/contract-check.mjs` on a freshly started mock and tell me the result.
+   Failures for endpoints whose contract file does not exist yet (03 to 06) are expected;
+   list them separately and tell me about every other failure.
+
+Change only mock/. When done, list the files you made and what you ran, and say
+what you could not check.
+```
