@@ -241,7 +241,7 @@ Rejected: nothing.
 
 By hand: the mock does not exist yet, so the examples were not sent. I read the file against the endpoint table of `docs/api/README.md` and checked with `git status` that only `docs/api/01-auth.md` was added.
 
-### Entry 2 — docs/api/02-campaigns.md (campaigns contract)
+### 2026-11-27 — Entry 2 — docs/api/02-campaigns.md (campaigns contract)
 
 - **Tool:** Codex
 - **Request:** Prompt 2 in brief.md (committed before I sent it), exactly as sent: Read CLAUDE.md first and follow it. Then read docs/api/README.md (conventions, roles,
@@ -293,7 +293,7 @@ a check you did not run.
 - **Also:** CLUBFLOW-DATA.md has no "Communications" position. The assistant stopped and asked instead of inventing one. I answered with exact values (follow-up in brief.md, committed before I sent it).
 - **What I ran:** I checked that every JSON block parses and every example has a request and an answer. I did not run contract-check yet because the mock does not exist; this entry does not claim the examples pass.
 
-### Entry 3 — fixes to 02-campaigns.md and README.md
+### 2026-11-27 — Entry 3 — fixes to 02-campaigns.md and README.md
 
 - **Tool:** Codex
 - **Request:** Prompt 3 in brief.md (committed before I sent it), exactly as sent: Change only what is listed; touch nothing else, and do not change any example that is not listed.
@@ -320,7 +320,7 @@ besides items 1 and 3. If an instruction conflicts with the contract, stop and a
 - **Rejected:** Nothing. I kept the newline change because it does not change any content.
 - **What I ran:** I read the assistant's change view (Last Turn) for both files and compared every changed line with the six items of the prompt; the line counts match (02-campaigns.md +7 −6, README.md +3 −3; the extra README line is the newline). I did not run contract-check; the mock does not exist yet.
 
-### Entry 4 — mock skeleton (server, sign-in, auth, campaigns)
+### 2026-11-27 — Entry 4 — mock skeleton (server, sign-in, auth, campaigns)
 
 - **Tool:** Codex
 - **Request:** Prompt 4 in brief.md (committed before I sent it), exactly as sent: Read first: CLAUDE.md, FRONTEND.md (How to run, Demo accounts), docs/api/README.md,
@@ -371,7 +371,7 @@ what you could not check.. Follow-up in brief.md, committed before I sent it: th
 - **What went wrong:** The stop was my mistake, not the assistant's: I wrote a file name in the prompt without checking that it exists. The assistant did not invent a README; it stopped and asked. The 409 example of 02-campaigns.md (removing p-content) answers 400 because the mock has no applications yet; the assistant said this itself, and contract-check shows it as the only failure of 01 and 02.
 - **What I ran:** `git diff -- docs/api` / `git status` [state what you really ran]; with a freshly started mock, `node tools/contract-check.mjs --base http://localhost:3001` → 16 of 17 examples as written (the 409 example fails as explained; the README line lists the endpoints of files 03 to 06, which do not exist yet). I started the mock in slow, error and empty mode: [write what you saw, with your numbers, e.g. "slow: current about 2 s, sign-in fast; error: current 500 INTERNAL, sign-in works; empty: current 404 NOT_FOUND"].
 
-### Entry 5 — React foundation (Prompt 5)
+### 2026-11-27 — Entry 5 — React foundation (Prompt 5)
 
 - **Tool:** Codex
 - **Request:** Prompt 5 in brief.md (committed before I sent it), exactly as sent: Read first: CLAUDE.md (all of it: stack, API rules, routing, sign-in, forms, semantic and
@@ -439,7 +439,7 @@ did not run. Change only client/ and .gitignore if needed.
 - **What went wrong:** The page was blank in the browser: "Uncaught ReferenceError: React is not defined at main.jsx:44". [If you ran npm run build before this and it passed, add: "npm run build passed, so the build did not catch it; the browser console did."]
 - **What I ran:** `git status` and `git diff -- docs/api mock` (empty); npm install, npm run dev with the mock running; I opened the pages and read the browser console.
 
-### Entry 6 — fix "React is not defined" (Prompt 6)
+### 2026-11-27 — Entry 6 — fix "React is not defined" (Prompt 6)
 
 - **Tool:** Codex
 - **Request:** Prompt 6 in brief.md (committed before I sent it), exactly as sent: In the browser (npm run dev, http://localhost:5173/) the page is blank. Console:
@@ -454,7 +454,7 @@ saw the campaign.
 - **Rejected:** Nothing. 
 - **What I ran:** I restarted npm run dev and reloaded the page; the campaign appeared and npm run build.
 
-### Entry 7 — page layout at wide widths (Prompt 7)
+### 2026-11-27 — Entry 7 — page layout at wide widths (Prompt 7)
 
 - **Tool:** Codex
 - **Request:** Prompt 7 in brief.md (committed before I sent it), exactly as sent: In the browser at 1900 px wide (npm run dev) the whole app is squeezed into a column about 280 px
