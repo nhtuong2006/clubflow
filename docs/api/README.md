@@ -135,8 +135,10 @@ When a request breaks more than one rule, the first failing check answers:
 | Application status (`status`) | `submitted`, `shortlisted`, `rejected` |
 | Schedule entry status (`status`) | `proposed`, `unassigned` (with a `reason`), `conflict` (with a `reason` that names what overlaps), `confirmed` |
 | Result (`result`) | `pass`, `fail`, or `null` until it is published |
-| Campaign status (`status`) | `draft`, `published` |
+| Campaign status (`status`) | `draft`, `queued`, `published` |
 | Schedule (`state`) | `draft`, `confirmed` |
+
+A campaign published while another one is active is queued; it becomes the current campaign when the active one finishes.
 
 Two interviews overlap, and are a `conflict`, when they share the applicant (the
 person, even for two positions), the interviewer or the room and their times
