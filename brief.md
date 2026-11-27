@@ -240,3 +240,14 @@ Run `npm run build` in client/ and tell me the result. Run `npx vite preview` wi
 started and tell me what you opened. Say what you did not check. Do not claim a check you
 did not run. Change only client/ and .gitignore if needed.
 ```
+### Prompt 6 — fix a runtime error of the Prompt 5 code.
+```
+In the browser (npm run dev, http://localhost:5173/) the page is blank. Console:
+"Uncaught ReferenceError: React is not defined at main.jsx:44:52".
+Find the cause and fix it with the smallest change (for example the JSX transform in
+vite.config.js, or a missing import). Do not add a dependency without telling me first;
+if the fix needs one (for example @vitejs/plugin-react), stop and ask me. Change only
+client/. Do not touch docs/api/ or mock/. Then run `npm run build` and tell me
+what you ran; do not say that the page works unless you opened it (npm run dev) and
+saw the campaign.
+```
