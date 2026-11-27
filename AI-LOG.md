@@ -240,3 +240,82 @@ Changed: nothing. Claude read the file and found no error. It noted one weakness
 Rejected: nothing.
 
 By hand: the mock does not exist yet, so the examples were not sent. I read the file against the endpoint table of `docs/api/README.md` and checked with `git status` that only `docs/api/01-auth.md` was added.
+
+### Entry 2 — docs/api/02-campaigns.md (campaigns contract)
+
+- **Tool:** Codex
+- **Request:** Prompt 2 in brief.md (committed before I sent it), exactly as sent: Read CLAUDE.md first and follow it. Then read docs/api/README.md (conventions, roles,
+the endpoint table, the one error shape, the shared words), docs/api/01-auth.md (the
+form of a contract file, the role values and the token) and docs/clubflow-business-spec.md
+(sections 3.1, BR-01 to BR-04, BR-14). Use the campaign data of CLUBFLOW-DATA.md (name,
+club, dates, positions) exactly; if it has no position called Communications, add
+p-communications and tell me.
+
+Write docs/api/02-campaigns.md only. Do not edit any other file.
+
+For each endpoint of the table whose File column is 02-campaigns.md (GET
+/api/campaigns/current, POST /api/campaigns, PUT /api/campaigns/:id, POST
+/api/campaigns/:id/publish) write: who may call it; path and query; body fields (type,
+required, limits); the success answer; every error answer with its status and
+error.code; at least one example. Begin with "The campaign object": id, name, club,
+description, instructions, opensAt, closesAt, status (draft, queued or published),
+acceptingApplications (boolean, decided by the server, so the front end never compares
+dates with the browser's clock), positions[] (id, department, title, quota, description,
+requirements). Rules:
+- GET /api/campaigns/current: anyone; answers the published, active campaign c-2026 for
+  everyone. 404 NOT_FOUND if there is none.
+- POST /api/campaigns: Executive only; creates a DRAFT (id c-2027). A draft only needs a
+  name of 1 to 120 characters; every other field is optional and checked on publish.
+- PUT /api/campaigns/:id: Executive only. A draft is replaced as a whole. A published
+  campaign can only get new positions, a higher quota, a later closing date or an
+  earlier closing date (closing early); removing a position that has applications is a
+  409 CONFLICT that says why (BR-04). 404 for an unknown id.
+- POST /api/campaigns/:id/publish: Executive only. Checks the required fields, that
+  opensAt is before closesAt, at least one position and a quota that is a positive whole
+  number (BR-01). A wrong request is 400 VALIDATION with one message per field, keyed
+  like positions[1].quota. A valid one answers 200 with the campaign: status "queued" if
+  c-2026 is active, so the current campaign does not change. 409 if the campaign is
+  already published or queued.
+Examples run in this order on one freshly started mock: current (200); current with no
+token (still 200); a draft with only a name (201, id c-2027); publish it with missing
+fields (400 with fields); PUT to complete it (200); publish it (200, "queued"); a
+second publish (409); PUT on an unknown id (404); a create without a token (401); a
+create as the Applicant (403); a PUT that removes a position with applications (409, on
+c-2026). Use "Authorization: Bearer {{token:exec}}" and {{token:studentA}}. Use … for
+ids and times the server decides. Do not add an endpoint. End with a "## Changes"
+section. If something is unclear, stop and ask me.
+
+When you finish, tell me which files you changed and which checks you ran. Do not claim
+a check you did not run.
+- **Changed:** Nothing in the file by hand. I committed the assistant's output unchanged ("Contract: campaigns (assistant output)").
+- **Rejected:** Nothing.
+- **What the assistant got wrong:** It set "acceptingApplications": false for the current campaign c-2026 in both GET /api/campaigns/current examples. That contradicts brief step C5 (an applicant must be able to apply, also for a second position), and the applications examples of 04-applications.md need c-2026 to accept applications. I found it by reading the file against C5 in the brief; contract-check could not catch it because it checks status and field names, not meaning.
+- **Also:** CLUBFLOW-DATA.md has no "Communications" position. The assistant stopped and asked instead of inventing one. I answered with exact values (follow-up in brief.md, committed before I sent it).
+- **What I ran:** I checked that every JSON block parses and every example has a request and an answer. I did not run contract-check yet because the mock does not exist; this entry does not claim the examples pass.
+
+### Entry 3 — fixes to 02-campaigns.md and README.md
+
+- **Tool:** Codex
+- **Request:** Prompt 3 in brief.md (committed before I sent it), exactly as sent: Change only what is listed; touch nothing else, and do not change any example that is not listed.
+
+In docs/api/02-campaigns.md:
+1. In both examples of GET /api/campaigns/current, set "acceptingApplications" to true.
+   Reason: step C5 (apply, also for a second position) and the applications examples of
+   04-applications.md need c-2026 to accept applications. Leave false in the draft and queued examples.
+2. Under the campaign object table add one sentence: "In the mock, c-2026 accepts applications
+   from the start; the mock does not read the clock."
+3. Make position `id` required when a position is sent, in both POST /api/campaigns and
+   PUT /api/campaigns/:id (today it is optional in POST and required in PUT).
+4. Remove the line under "## Changes" (nothing has changed yet; the section stays, empty).
+
+In docs/api/README.md:
+5. Endpoint table, row GET /api/campaigns/current, "What it does": replace with
+   "The current campaign (c-2026), the same for every caller".
+6. Shared words, "Campaign status": replace with `draft`, `queued` (published, but waiting
+   while c-2026 is active), `published`.
+
+When done, tell me each change in one line, and say whether any example had to change
+besides items 1 and 3. If an instruction conflicts with the contract, stop and ask me.
+- **Changed:** Nothing by hand. The assistant made the six changes of the prompt: acceptingApplications true in both GET /api/campaigns/current examples; one sentence that the mock accepts applications for c-2026 from the start; position id "required when a position is sent" in the position-input paragraph and in the PUT table; the first line under "## Changes" removed; the README row for GET /api/campaigns/current; the README Campaign status row with `queued`. One change was not on my list: the README file now ends with a newline (the last comment line shows as changed, its text is the same).
+- **Rejected:** Nothing. I kept the newline change because it does not change any content.
+- **What I ran:** I read the assistant's change view (Last Turn) for both files and compared every changed line with the six items of the prompt; the line counts match (02-campaigns.md +7 −6, README.md +3 −3; the extra README line is the newline). I did not run contract-check; the mock does not exist yet.
