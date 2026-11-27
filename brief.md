@@ -90,3 +90,16 @@ When you finish, tell me which files you changed and which checks you ran. Do no
 a check you did not run.
 
 ```
+### Follow-up to Prompt 2
+```
+Keep the three positions of CLUBFLOW-DATA.md unchanged and give the four positions these ids:
+p-content (Content Team Specialist, Media & Communications, quota 3),
+p-events (Event Operations Coordinator, Logistics & Planning, quota 5),
+p-design (Media & Visual Designer, Creative Arts, quota 2).
+Take each one's description and requirements from index.html (the PA#2 page).
+Add p-communications with exactly these values: title "Communications Officer",
+department "Media & Communications", quota 2, description "Write announcements, run the
+club's social channels and answer applicants' questions.", requirements "Clear writing,
+reliable replies, basic social-media experience." The campaign has 4 positions and 12
+openings. Do not invent any other value; if one is missing, stop and ask me.
+```
