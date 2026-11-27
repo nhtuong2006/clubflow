@@ -17,7 +17,7 @@ Assistants: Claude (claude.ai chat) for planning and review; Kiro / Codex (agent
 
 Claude produced the rules file (`CLAUDE.md`), the contract README (`docs/api/README.md`) and a skeleton of `FRONTEND.md`; they are in the first commits of PA#3.
 
-### Prompt 1 — <Kiro or Codex>: write docs/api/01-auth.md
+### Prompt 1 — Codex: write docs/api/01-auth.md
 
 ```
 Read CLAUDE.md first and follow it. Then read docs/api/README.md (conventions, roles,
@@ -42,4 +42,51 @@ Use the demo accounts of FRONTEND.md. Do not add an endpoint. End the file with 
 
 When you finish, tell me which files you changed and which checks you ran. Do not claim
 a check you did not run.
+```
+### Prompt 2 — Codex: write docs/api/02-campaigns.md
+```
+Read CLAUDE.md first and follow it. Then read docs/api/README.md (conventions, roles,
+the endpoint table, the one error shape, the shared words), docs/api/01-auth.md (the
+form of a contract file, the role values and the token) and docs/clubflow-business-spec.md
+(sections 3.1, BR-01 to BR-04, BR-14). Use the campaign data of CLUBFLOW-DATA.md (name,
+club, dates, positions) exactly; if it has no position called Communications, add
+p-communications and tell me.
+
+Write docs/api/02-campaigns.md only. Do not edit any other file.
+
+For each endpoint of the table whose File column is 02-campaigns.md (GET
+/api/campaigns/current, POST /api/campaigns, PUT /api/campaigns/:id, POST
+/api/campaigns/:id/publish) write: who may call it; path and query; body fields (type,
+required, limits); the success answer; every error answer with its status and
+error.code; at least one example. Begin with "The campaign object": id, name, club,
+description, instructions, opensAt, closesAt, status (draft, queued or published),
+acceptingApplications (boolean, decided by the server, so the front end never compares
+dates with the browser's clock), positions[] (id, department, title, quota, description,
+requirements). Rules:
+- GET /api/campaigns/current: anyone; answers the published, active campaign c-2026 for
+  everyone. 404 NOT_FOUND if there is none.
+- POST /api/campaigns: Executive only; creates a DRAFT (id c-2027). A draft only needs a
+  name of 1 to 120 characters; every other field is optional and checked on publish.
+- PUT /api/campaigns/:id: Executive only. A draft is replaced as a whole. A published
+  campaign can only get new positions, a higher quota, a later closing date or an
+  earlier closing date (closing early); removing a position that has applications is a
+  409 CONFLICT that says why (BR-04). 404 for an unknown id.
+- POST /api/campaigns/:id/publish: Executive only. Checks the required fields, that
+  opensAt is before closesAt, at least one position and a quota that is a positive whole
+  number (BR-01). A wrong request is 400 VALIDATION with one message per field, keyed
+  like positions[1].quota. A valid one answers 200 with the campaign: status "queued" if
+  c-2026 is active, so the current campaign does not change. 409 if the campaign is
+  already published or queued.
+Examples run in this order on one freshly started mock: current (200); current with no
+token (still 200); a draft with only a name (201, id c-2027); publish it with missing
+fields (400 with fields); PUT to complete it (200); publish it (200, "queued"); a
+second publish (409); PUT on an unknown id (404); a create without a token (401); a
+create as the Applicant (403); a PUT that removes a position with applications (409, on
+c-2026). Use "Authorization: Bearer {{token:exec}}" and {{token:studentA}}. Use … for
+ids and times the server decides. Do not add an endpoint. End with a "## Changes"
+section. If something is unclear, stop and ask me.
+
+When you finish, tell me which files you changed and which checks you ran. Do not claim
+a check you did not run.
+
 ```
