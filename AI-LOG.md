@@ -370,3 +370,105 @@ what you could not check.. Follow-up in brief.md, committed before I sent it: th
 - **Rejected:** Nothing.
 - **What went wrong:** The stop was my mistake, not the assistant's: I wrote a file name in the prompt without checking that it exists. The assistant did not invent a README; it stopped and asked. The 409 example of 02-campaigns.md (removing p-content) answers 400 because the mock has no applications yet; the assistant said this itself, and contract-check shows it as the only failure of 01 and 02.
 - **What I ran:** `git diff -- docs/api` / `git status` [state what you really ran]; with a freshly started mock, `node tools/contract-check.mjs --base http://localhost:3001` → 16 of 17 examples as written (the 409 example fails as explained; the README line lists the endpoints of files 03 to 06, which do not exist yet). I started the mock in slow, error and empty mode: [write what you saw, with your numbers, e.g. "slow: current about 2 s, sign-in fast; error: current 500 INTERNAL, sign-in works; empty: current 404 NOT_FOUND"].
+
+### Entry 5 — React foundation (Prompt 5)
+
+- **Tool:** Codex
+- **Request:** Prompt 5 in brief.md (committed before I sent it), exactly as sent: Read first: CLAUDE.md (all of it: stack, API rules, routing, sign-in, forms, semantic and
+responsive rules), FRONTEND.md (Routes, Demo accounts), docs/api/README.md,
+docs/api/01-auth.md, docs/api/02-campaigns.md. The contract is what you follow; call only
+endpoints that are in it. Never edit docs/api/ or mock/. If you need something that the
+contract does not have, stop and tell me.
+
+The PA#2 pages and stylesheet are in this repo (outside client/). Copy the PA#2 stylesheet
+to client/src/styles.css and keep its tokens; do not change the PA#2 files.
+
+Build in client/ (Vite + React + react-router-dom, nothing else; plain CSS):
+1. Project: package.json (scripts dev, build, preview), index.html, vite.config.js with the
+   /api proxy to http://localhost:3001 in both server.proxy and preview.proxy, src/main.jsx.
+   Do not wrap the app in StrictMode (it sends every request twice in development).
+   Add client/.gitignore for node_modules (dist is committed later, not now).
+2. src/api.js: one request function. Relative /api paths only; adds Authorization: Bearer
+   <token> when signed in; reads the error shape of the contract into an ApiError with
+   status, code, message, fields; sends JSON, and FormData without setting Content-Type;
+   answers 204 with no body. No data, no URL of the mock, no password in client/src.
+3. Sign-in state: src/auth/AuthContext.jsx and a useAuth hook. The token is the only thing in
+   sessionStorage. On load, if there is a token, call GET /api/auth/me once (status
+   "loading" while it runs; a 401 clears the token). user = {id, name, role} comes only from
+   that answer or from the login answer. login(email, password) and logout(). Signing out
+   clears the token and the user.
+4. Guard: one component RequireRole (roles prop) written with <Navigate replace>, never
+   a redirect inside useEffect. Signed out -> /login?next=<current path and search>.
+   Wrong role -> the home of the user's own role (/executive, /applicant, /interviewer).
+   While the session is being restored show the loading state. `next` is used after
+   sign-in only if it starts with one "/" and not "//" and has no scheme; otherwise the
+   home of the role.
+5. Shared states in src/components: LoadingState, ErrorState (message + a Retry button
+   that calls a function, no page reload), EmptyState (message). A hook useLoad(fetcher,
+   deps) that sends one request per load, cancels with AbortController when the screen
+   unmounts or deps change, exposes {status: loading|error|empty|ready, data, error, reload}.
+6. Layout: <header> with the product name and a <nav> of <Link>s (Home; by role: the role's
+   own screens listed in FRONTEND.md; Sign in or Sign out as a <button>), <main>, <footer>
+   with one line of text only. Never <a href> to a page of the app.
+7. Routes: every route of the table in FRONTEND.md, plus a not-found screen. Role routes
+   are inside RequireRole. Except for / and /login, each screen is an empty page with its
+   own <h1> (the screen name) and one sentence "This screen is built in a later step";
+   a teammate and I will fill them. Keep each screen in its own file under src/pages/.
+8. /login: form with visible labels (E-mail, Password), checks required fields before
+   sending, one message per field tied with aria-describedby, the API's 400 field
+   messages on the matching fields, one message for a wrong e-mail or password (401, the
+   API's message), the submit button disabled while the request is out, what was typed
+   stays after an error. After success go to `next` or the home of the role.
+9. /: the Visitor's campaign view (C1) from GET /api/campaigns/current: name, club,
+   description, instructions, opens and closes (formatted in Vietnam time, Asia/Ho_Chi_Minh,
+   in a readable form), the positions grouped by department with quota, description and
+   requirements, and counts of positions and openings computed from the data. Apply for a
+   position is a <Link>: signed out -> /login?next=/applicant/apply/<position id>; signed in
+   as Applicant -> /applicant/apply/<position id>; other roles do not see Apply. If
+   acceptingApplications is false show the text "Applications are closed" instead of Apply;
+   never compare a date with the browser's clock. Loading, error with Retry, and empty
+   (404 NOT_FOUND: a message that there is no open campaign, counts 0) states.
+10. CSS: mobile-first, the rules of the "Semantic and responsive rules" of CLAUDE.md (spacing
+    scale on :root, 44 px targets, 360/768/1280, one h1, landmarks, no !important).
+
+Run `npm run build` in client/ and tell me the result. Run `npx vite preview` with the mock
+started and tell me what you opened. Say what you did not check. Do not claim a check you
+did not run. Change only client/ and .gitignore if needed.
+- **Changed:** Nothing by hand. The assistant created client/ (Vite config with the /api proxy, api.js, auth context and guard, shared loading/error/empty components, layout, the routes of FRONTEND.md, the login screen and the Visitor campaign view).
+- **Rejected:** Nothing.
+- **What went wrong:** The page was blank in the browser: "Uncaught ReferenceError: React is not defined at main.jsx:44". [If you ran npm run build before this and it passed, add: "npm run build passed, so the build did not catch it; the browser console did."]
+- **What I ran:** `git status` and `git diff -- docs/api mock` (empty); npm install, npm run dev with the mock running; I opened the pages and read the browser console.
+
+### Entry 6 — fix "React is not defined" (Prompt 6)
+
+- **Tool:** Codex
+- **Request:** Prompt 6 in brief.md (committed before I sent it), exactly as sent: In the browser (npm run dev, http://localhost:5173/) the page is blank. Console:
+"Uncaught ReferenceError: React is not defined at main.jsx:44:52".
+Find the cause and fix it with the smallest change (for example the JSX transform in
+vite.config.js, or a missing import). Do not add a dependency without telling me first;
+if the fix needs one (for example @vitejs/plugin-react), stop and ask me. Change only
+client/. Do not touch docs/api/ or mock/. Then run `npm run build` and tell me
+what you ran; do not say that the page works unless you opened it (npm run dev) and
+saw the campaign.
+- **Changed:** Nothing by hand. The assistant's fix: [one line from its answer, e.g. what it changed in vite.config.js or main.jsx; add "I approved adding @vitejs/plugin-react" only if that happened].
+- **Rejected:** Nothing. 
+- **What I ran:** I restarted npm run dev and reloaded the page; the campaign appeared and npm run build.
+
+### Entry 7 — page layout at wide widths (Prompt 7)
+
+- **Tool:** Codex
+- **Request:** Prompt 7 in brief.md (committed before I sent it), exactly as sent: In the browser at 1900 px wide (npm run dev) the whole app is squeezed into a column about 280 px
+wide at the left; the rest of the page is empty. The campaign data shows correctly.
+My guess is that the PA#2 stylesheet lays out the direct children of <body> (a grid or flex
+with a 280 px column) and the app now sits inside <div id="root">, which becomes one cell.
+Find the real cause in client/src/styles.css and fix it in CSS (or with the smallest change in
+the layout component). Keep the rules of CLAUDE.md: mobile-first (base styles for 360 px,
+@media (min-width: 768px) and (min-width: 1280px)), the spacing scale, no !important, no
+inline style for layout, no horizontal scroll.
+Check at 360, 768 and 1280 px that the header, nav, main and footer use the full width and that
+document.documentElement.scrollWidth > document.documentElement.clientWidth is false. Change only
+client/. Tell me the cause you found and what you checked; do not claim a width you did not test.
+- **Changed:** Nothing by hand. The assistant's fix:.
+- **Rejected:** Nothing.
+- **What went wrong:** At 1900 px the whole app was squeezed into a column of about 280 px. I saw it with my own eyes; the build and the console showed nothing.
+- **What I ran:** I checked the page at [the widths you really tested, e.g. 360, 768 and 1280 px] and the scrollWidth test in the console ([false] at each); sign-in and routes with the three accounts; the error mode with Retry; the search in client/src for !important, style=, <a href and demo passwords (nothing found). [Remove what you did not run.]
