@@ -172,3 +172,8 @@ url, crypto…); no npm package, no package.json needed for the mock.
 Change only mock/. When done, list the files you made and what you ran, and say
 what you could not check.
 ```
+### Follow-up to Prompt 4
+```
+Yes. There is no tools/README. Use tools/contract-check.mjs itself (and the contract-check section
+of docs/api/README.md) as the guidance for the contract check. Continue with the request.
+```
