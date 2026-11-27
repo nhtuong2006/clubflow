@@ -103,3 +103,26 @@ club's social channels and answer applicants' questions.", requirements "Clear w
 reliable replies, basic social-media experience." The campaign has 4 positions and 12
 openings. Do not invent any other value; if one is missing, stop and ask me.
 ```
+### Prompt 3 — fix docs/api/02-campaigns.md and two places in docs/api/README.md.
+```
+Change only what is listed; touch nothing else, and do not change any example that is not listed.
+
+In docs/api/02-campaigns.md:
+1. In both examples of GET /api/campaigns/current, set "acceptingApplications" to true.
+   Reason: step C5 (apply, also for a second position) and the applications examples of
+   04-applications.md need c-2026 to accept applications. Leave false in the draft and queued examples.
+2. Under the campaign object table add one sentence: "In the mock, c-2026 accepts applications
+   from the start; the mock does not read the clock."
+3. Make position `id` required when a position is sent, in both POST /api/campaigns and
+   PUT /api/campaigns/:id (today it is optional in POST and required in PUT).
+4. Remove the line under "## Changes" (nothing has changed yet; the section stays, empty).
+
+In docs/api/README.md:
+5. Endpoint table, row GET /api/campaigns/current, "What it does": replace with
+   "The current campaign (c-2026), the same for every caller".
+6. Shared words, "Campaign status": replace with `draft`, `queued` (published, but waiting
+   while c-2026 is active), `published`.
+
+When done, tell me each change in one line, and say whether any example had to change
+besides items 1 and 3. If an instruction conflicts with the contract, stop and ask me.
+```
