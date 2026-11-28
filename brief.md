@@ -311,6 +311,54 @@ Check as the Executive, and that the Applicant is redirected by RequireRole. Bec
 example changes the mock's state, restart the mock before every walk-through.
 ```
 
+### Prompt 8 — Kiro: build C4, the Interview setup screen (/executive/setup)
+
+```
+COMMON RULES. Work in client/ only. Tường's foundation is in place and was checked:
+api.js (JSON and FormData only; it returns { } for 204 and throws ApiError with code,
+message and fields), AuthContext, RequireRole, LoadingState / ErrorState / EmptyState,
+useLoad (returns { status, data, error, reload } with status loading | ready | empty |
+error, aborts on unmount), the layout, main.jsx with the routes, and one stub page per
+screen. Read first: CLAUDE.md (all of it), FRONTEND.md (Routes, Demo accounts),
+docs/api/README.md, the contract files named below, then the existing client/src (api.js,
+useLoad, the shared components, the stub of your screen).
+Never edit docs/api/ or mock/. Do not edit Tường's files (api.js, auth/, components/,
+layout, main.jsx, existing rules of styles.css): put your screen in its own file under
+src/pages/ (replace the stub's content, keep its route and file name) and add your CSS
+as a new numbered section at the end of client/src/styles.css. If you need a change in a
+shared file, or an endpoint that the contract does not have, STOP and tell me instead of
+guessing.
+Rules for every screen: all data through api.js and useLoad (one request per load, no
+repeated request, AbortController on unmount); loading, error with Retry, and empty
+states; one message per field from the API's 400 `fields`, tied with aria-describedby;
+the submit button disabled while a request is out; what the user typed stays after an
+error; times shown in Asia/Ho_Chi_Minh; never compare a date with the browser's clock;
+semantic landmarks and one h1; mobile-first at 360/768/1280, 44 px targets, spacing
+scale, no !important, no inline style for layout, never <a href> to a page of the app;
+the word "verified" never appears.
+When done: run `npm run build`; start the mock fresh (`node mock/server.mjs`), sign in as
+the Executive and walk through the screen; read the mock's request log to confirm there
+is no repeated request; check 360, 768 and 1280 px (scrollWidth > clientWidth is false);
+try MOCK_MODE slow, error and empty. Do not commit. Reply with: the files you created or
+changed, what you ran and saw, every assumption, and what you did not check. Do not claim
+a check you did not run.
+
+Contracts: docs/api/03-setup.md.
+Build C4, the interview setup:
+- Interviewers, each with the positions he or she covers and the slots he or she is
+  available for; the rooms chosen from the existing list; one slot duration of 15, 20 or
+  30 minutes.
+- Load with GET /api/campaigns/:id/interview-setup and GET /api/campaigns/:id/slots as the
+  contract says (one request each, in parallel); save with PUT.
+- The browser checks only that required fields are not empty. Slot times, duplicate rooms
+  and the like come back from the API as 400 VALIDATION with keys such as slots[0].end:
+  show each on its field.
+- A 409 (setup locked after confirmation) is shown as a message and the form becomes
+  read-only.
+- "Continue to Interview Scheduling" is a <Link> to the schedule route of FRONTEND.md and
+  is enabled only after a successful save.
+```
+
 ## Member B — Nguyễn Hữu Tường (24127584)
 
 ### Messages to Claude, before the contract

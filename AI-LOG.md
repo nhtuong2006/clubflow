@@ -323,6 +323,21 @@ What went wrong: Kiro had no browser, so the page was never opened by it; its ch
 
 By hand: I restarted the mock, ran `npm run dev` and signed in as the Executive. I added and removed position rows (the last row cannot be removed); Save Draft with an empty name showed the error on the name field, and with a name it saved, and a second save used PUT, not a second POST; Preview showed the campaign and sent no request; Publish with missing data showed one message per field, `positions[N].quota` on the right row, and what I typed stayed; Publish with complete data showed the status `queued` from the API and disabled the buttons. The mock's request log showed one request per action. Signed in as studentA, opening /executive/campaign redirected to /applicant. With `MOCK_MODE=error`, Save Draft showed an error message and the button worked again. At 360, 768 and 1280 px `scrollWidth > clientWidth` printed false. `git status` showed only CampaignPage.jsx and styles.css changed.
 
+### 2026-11-29 — C4 Interview setup (/executive/setup) (Prompt 8)
+Tool: Kiro.
+
+Asked for: the Executive screen C4: interviewers with the positions they cover and the slots they are available for, rooms, one slot duration (15, 20 or 30 minutes), loaded with GET interview-setup and GET slots in parallel, saved with PUT, API 400 errors shown on their fields, a 409 that makes the form read only, and a "Continue to Interview Scheduling" link enabled only after a successful save, using docs/api/03-setup.md. (Full prompt: brief.md, Member A, Prompt 8.)
+
+Kept: `SetupPage.jsx` (it replaced the stub) and a new section 10 at the end of `client/src/styles.css`; no other file changed (Kiro: `git status`). Decisions that I kept: the page first loads GET /api/campaigns/current to get the campaign id, then the two other requests in parallel (3 requests, none repeated); the slots are sent as `{start, end}` and the server assigns their ids; the Continue link is an inactive element until a save has succeeded and then a real <Link> to /executive/schedule; one `fieldset disabled` makes the form read only; in empty mode the page shows an error state with Retry when there is no campaign.
+
+Changed: nothing by hand. After my checks I did not need to change any file.
+
+Rejected: none of Kiro's decisions. I kept all of them because every check below passed.
+
+What went wrong: Kiro had no browser, so the page was not opened by it; its checks were API calls (setup 200 with 20 minutes, 2 rooms, 2 interviewers, 3 slots; PUT 200; a wrong duration, no slots and no rooms gave 400 with fields), `npm run build` twice (53 modules), and a look at the request count. It said the file to edit was "InterviewSetup.jsx", which is not the stub's name, and used SetupPage.jsx, which main.jsx imports. It did not test the 409 lock, focus or keyboard use, or slow mode, and its API tests changed the data of the running mock, so I restarted the mock before my own checks.
+
+By hand: I restarted the mock, ran `npm run dev` and signed in as the Executive. The page loaded 20 minutes, 2 rooms, 2 interviewers and 3 slots, and the mock log showed 3 requests per load. A save without changes worked and the Continue link became a real link to /executive/schedule. A wrong duration, a slot that ends before it starts and no rooms each showed their message on the right field and what I typed stayed. I deleted the first slot and saved, and the slots of the interviewers stayed correct. After F5 the saved data was still there. At 360, 768 and 1280 px `scrollWidth > clientWidth` printed false. With `MOCK_MODE=error` the page showed an error with Retry, and with `MOCK_MODE=slow` it showed the loading state. Signed in as studentA, opening /executive/setup redirected to /applicant. `Select-String` for the demo password in client/src found nothing, and `git status` showed only SetupPage.jsx and styles.css changed.
+
 ---
 
 ### Member B — Nguyễn Hữu Tường (24127584)
