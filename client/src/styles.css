@@ -1643,3 +1643,144 @@ tr.is-open {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* 11. Page: ApplicationsPage (C7 — Application Review) */
+
+/* Stats row — 5 cards; .stats grid is already defined above, we extend it */
+.apps-stats {
+  /* inherit the shared .stats grid; override column count below at wider widths */
+}
+
+/* Filter summary counts row */
+.apps-summary-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0 0 var(--space-3);
+  font-size: 0.9375rem;
+  color: var(--color-muted);
+}
+
+.apps-summary-counts strong {
+  color: var(--color-text);
+}
+
+/* List area inside the .review grid (the existing .review handles side-by-side) */
+.apps-list-area {
+  min-width: 0;
+}
+
+/* Sort buttons inside <th> */
+.sort-btn {
+  background: none;
+  border: none;
+  padding: var(--space-2) 0;
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-text);
+  cursor: pointer;
+  text-align: left;
+  min-height: var(--control-height);
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.sort-btn:hover {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+.sort-btn:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Application drawer */
+.app-drawer {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+}
+
+.drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--color-line);
+  position: sticky;
+  top: 0;
+  background: var(--color-surface);
+  z-index: 1;
+}
+
+.drawer-title {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.drawer-close {
+  flex: none;
+  min-width: var(--control-height);
+}
+
+.drawer-body {
+  padding: var(--space-3);
+  overflow-y: auto;
+}
+
+.drawer-section {
+  margin-top: var(--space-4);
+}
+
+.drawer-section h3 {
+  margin-top: 0;
+  margin-bottom: var(--space-2);
+}
+
+.drawer-actions {
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-line);
+}
+
+.note-textarea {
+  width: 100%;
+  min-height: 80px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  resize: vertical;
+}
+
+/* stat-label: matches the .stat dt pattern */
+.stat-label {
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+/* Tablet: 768 px */
+@media (min-width: 768px) {
+  .apps-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Laptop: 1280 px */
+@media (min-width: 1280px) {
+  .apps-stats {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  /* Side-by-side list + drawer at 1280 px */
+  .review-with-drawer {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+  }
+}
