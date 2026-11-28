@@ -1318,3 +1318,93 @@ tr.is-open {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* 9. Page: CampaignPage (C3 — Create Recruitment Campaign) */
+
+/* Success feedback (green, matches danger pattern) */
+.form-message-success {
+  color: #15803d;
+  margin: 0 0 var(--space-3);
+}
+
+/* Preview overlay — full-viewport modal */
+.preview-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow-y: auto;
+  padding: var(--space-3);
+}
+
+.preview-panel {
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  width: 100%;
+  max-width: 52rem;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.preview-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.preview-title {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--color-muted);
+}
+
+.preview-body {
+  padding: var(--space-4) var(--space-3);
+  overflow-y: auto;
+}
+
+.preview-campaign-name {
+  margin-bottom: var(--space-2);
+}
+
+.preview-club {
+  color: var(--color-muted);
+  font-weight: 600;
+  margin-bottom: var(--space-2);
+}
+
+.preview-dates {
+  color: var(--color-muted);
+  margin-bottom: var(--space-3);
+}
+
+.preview-section {
+  margin-bottom: var(--space-4);
+}
+
+.preview-section h2 {
+  margin-bottom: var(--space-2);
+}
+
+.preview-position {
+  margin-bottom: var(--space-3);
+}
+
+.preview-position h3 {
+  margin-top: 0;
+  margin-bottom: var(--space-1);
+}
+
+@media (min-width: 768px) {
+  .preview-body {
+    padding: var(--space-4);
+  }
+}
