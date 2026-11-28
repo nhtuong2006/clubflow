@@ -128,11 +128,12 @@ function generateSchedule(campaignId, date, windowStart, windowEnd, slotDuration
     return ta - tb;
   });
 
-  // Track usage: slot+interviewer, slot+room, slot+applicant
-  // Key: `${slotId}:${interviewerId}`, `${slotId}:${roomId}`, `${slotId}:${applicantId}`
+  // Track usage: slot+interviewer, slot+room.
+  // We do NOT block same-applicant reuse during first-fit; the conflict
+  // checker in recomputeStatuses will mark the later entry as "conflict"
+  // (BR-10/BR-11), which is what the contract example requires.
   const usedInterviewerSlots = new Set(); // `slotId:interviewerId`
   const usedRoomSlots = new Set();        // `slotId:roomId`
-  const usedApplicantSlots = new Set();   // `slotId:applicantId`
 
   for (const app of sorted) {
     const entryId = `e-${String(entryCounter++).padStart(2, '0')}`;
@@ -175,10 +176,8 @@ function generateSchedule(campaignId, date, windowStart, windowEnd, slotDuration
       // Try each candidate slot
       for (const slot of candidateSlots) {
         const ivKey = `${slot.id}:${interviewer.userId}`;
-        const appKey = `${slot.id}:${app.applicantId}`;
 
         if (usedInterviewerSlots.has(ivKey)) continue;
-        if (usedApplicantSlots.has(appKey)) continue;
 
         // Find a free room for this slot
         const freeRoom = setup.rooms.find(
@@ -188,7 +187,6 @@ function generateSchedule(campaignId, date, windowStart, windowEnd, slotDuration
 
         // Assign this slot
         usedInterviewerSlots.add(ivKey);
-        usedApplicantSlots.add(appKey);
         usedRoomSlots.add(`${slot.id}:${freeRoom}`);
 
         entries.push({
