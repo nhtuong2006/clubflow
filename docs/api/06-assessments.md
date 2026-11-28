@@ -1,0 +1,700 @@
+# Assessments and results
+
+These examples start from the end state of `05-schedule.md`: campaign `c-2026` has a confirmed schedule with e-01 for A01 / u-int-content, e-02 for A02 / u-int-comms, and e-03 for A25 / u-int-content.
+
+All answers in this file are JSON. Error answers use the shared error shape in
+[README.md](./README.md#the-error-shape). The assessment and result stages are
+separate: an Interviewer may submit one assessment for an assigned confirmed
+interview, and the Executive records and later publishes each final result.
+
+## Assessment object
+
+| Field | Type | Meaning |
+|---|---|---|
+| `interviewId` | string | Confirmed schedule entry id. |
+| `applicationId` | string | Application assessed in that interview. |
+| `comment` | string | Interviewer's required 1–2000-character comment. |
+| `score` | integer or `null` | Optional score from 1 to 5. |
+| `suggestion` | `"pass"`, `"fail"`, or `null` | Optional Interviewer suggestion; it is not the final result. |
+| `submittedAt` | ISO 8601 date-time string with offset | When the assessment was submitted. |
+
+## Additions to the application object
+
+The following fields add to the object documented in
+[04-applications.md](./04-applications.md#the-application-object). They are
+included in the **Executive view** only unless stated otherwise.
+
+| Field | Type | Meaning and visibility |
+|---|---|---|
+| `assessment` | assessment object or `null` | The submitted assessment for the application's confirmed interview, or `null`. Executive only. |
+| `result` | `"pass"`, `"fail"`, or `null` | The recorded final result; `null` until recorded. The Applicant sees it only after publication. |
+| `resultPublished` | boolean | Whether the recorded result has been published. Executive only. |
+
+The Applicant never sees `assessment`, and sees `result` only after
+publication. The Interviewer never sees `result`, `note`, `studentEmail`, or
+`phone`.
+
+## `GET /api/interviews/mine`
+
+**Who may call it:** Interviewer only.
+
+**Path and query:** `/api/interviews/mine`; no path parameters or query
+parameters.
+
+**Request body:** none.
+
+**Success — `200 OK`:** `{ "items": [...] }`, ordered by `start` ascending.
+Each item has the fields in the `05-schedule.md` interview example (`id`,
+`applicationId`, `applicantName`, `positionTitle`, `room`, `start`, and `end`)
+plus `assessment`, which is `null` or an assessment object. Before the schedule
+is confirmed, the answer is `{ "items": [] }`.
+
+**Errors:**
+
+| Status | `error.code` | When |
+|---|---|---|
+| `401` | `UNAUTHENTICATED` | No token or token unknown. |
+| `403` | `FORBIDDEN` | Signed-in user is not an Interviewer. |
+| `500` | `INTERNAL` | Unexpected server error. |
+
+The `GET /api/interviews/mine` example in `05-schedule.md` should add
+`"assessment": null` to each item when its owner next updates that file.
+
+Example — u-int-comms retrieves its one assigned interview (e-02):
+
+```http
+GET /api/interviews/mine
+Authorization: Bearer {{token:int-comms}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "items": [
+    {
+      "id": "e-02",
+      "applicationId": "A02",
+      "applicantName": "Student A",
+      "positionTitle": "Communications Officer",
+      "room": "Room B-202",
+      "start": "2026-11-20T09:40:00+07:00",
+      "end": "2026-11-20T10:00:00+07:00",
+      "assessment": null
+    }
+  ]
+}
+```
+
+## `POST /api/interviews/:id/assessment`
+
+**Who may call it:** only the Interviewer assigned to the confirmed interview.
+
+**Path and query:** `/api/interviews/:id/assessment`, where `id` is the
+schedule entry id (for example, `e-01`), not the application id. No query
+parameters.
+
+**Request body:** JSON object.
+
+| Field | Type | Required | Limits |
+|---|---|---|---|
+| `comment` | string | yes | 1–2000 characters. |
+| `score` | integer | no | 1–5. |
+| `suggestion` | string | no | `pass` or `fail`. |
+
+Score and suggestion are optional; the comment is the simple required
+assessment form. There is one assessment per interview.
+
+**Success — `201 Created`:** the assessment object. An omitted `score` or
+`suggestion` is returned as `null`.
+
+**Errors:**
+
+| Status | `error.code` | When |
+|---|---|---|
+| `400` | `VALIDATION` | `comment`, `score`, or `suggestion` is invalid. |
+| `401` | `UNAUTHENTICATED` | No token or token unknown. |
+| `403` | `FORBIDDEN` | Signed-in user is not the Interviewer assigned to this interview, or is not an Interviewer. |
+| `404` | `NOT_FOUND` | `id` does not identify a schedule entry. |
+| `409` | `CONFLICT` | The schedule is not confirmed, or this interview already has an assessment. |
+| `500` | `INTERNAL` | Unexpected server error. |
+
+Example — u-int-content assesses e-01:
+
+```http
+POST /api/interviews/e-01/assessment
+Authorization: Bearer {{token:int-content}}
+Content-Type: application/json
+
+{
+  "comment": "Clear examples, thoughtful answers, and strong copywriting skills.",
+  "score": 5,
+  "suggestion": "pass"
+}
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{
+  "interviewId": "e-01",
+  "applicationId": "A01",
+  "comment": "Clear examples, thoughtful answers, and strong copywriting skills.",
+  "score": 5,
+  "suggestion": "pass",
+  "submittedAt": "2026-11-20T10:30:00+07:00"
+}
+```
+
+Example — the same assessment again is refused:
+
+```http
+POST /api/interviews/e-01/assessment
+Authorization: Bearer {{token:int-content}}
+Content-Type: application/json
+
+{
+  "comment": "A second assessment must not replace the first."
+}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{
+  "error": {
+    "code": "CONFLICT",
+    "message": "This interview already has an assessment."
+  }
+}
+```
+
+Example — u-int-comms is not assigned to e-01:
+
+```http
+POST /api/interviews/e-01/assessment
+Authorization: Bearer {{token:int-comms}}
+Content-Type: application/json
+
+{
+  "comment": "This interviewer is not assigned to this interview."
+}
+```
+
+```http
+HTTP/1.1 403 Forbidden
+Content-Type: application/json
+
+{
+  "error": {
+    "code": "FORBIDDEN",
+    "message": "You are not assigned to this interview."
+  }
+}
+```
+
+Example — comment is required:
+
+```http
+POST /api/interviews/e-02/assessment
+Authorization: Bearer {{token:int-comms}}
+Content-Type: application/json
+
+{
+  "score": 4
+}
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{
+  "error": {
+    "code": "VALIDATION",
+    "message": "The assessment has invalid fields.",
+    "fields": {
+      "comment": "Comment is required."
+    }
+  }
+}
+```
+
+Example — unknown interview:
+
+```http
+POST /api/interviews/e-99/assessment
+Authorization: Bearer {{token:int-content}}
+Content-Type: application/json
+
+{
+  "comment": "This interview does not exist."
+}
+```
+
+```http
+HTTP/1.1 404 Not Found
+Content-Type: application/json
+
+{
+  "error": {
+    "code": "NOT_FOUND",
+    "message": "Interview e-99 was not found."
+  }
+}
+```
+
+Example — no token:
+
+```http
+POST /api/interviews/e-02/assessment
+Content-Type: application/json
+
+{
+  "comment": "Authentication is required first."
+}
+```
+
+```http
+HTTP/1.1 401 Unauthorized
+Content-Type: application/json
+
+{
+  "error": {
+    "code": "UNAUTHENTICATED",
+    "message": "Authentication is required."
+  }
+}
+```
+
+Example — an Applicant cannot assess an interview:
+
+```http
+POST /api/interviews/e-02/assessment
+Authorization: Bearer {{token:studentA}}
+Content-Type: application/json
+
+{
+  "comment": "Applicants cannot submit assessments."
+}
+```
+
+```http
+HTTP/1.1 403 Forbidden
+Content-Type: application/json
+
+{
+  "error": {
+    "code": "FORBIDDEN",
+    "message": "Only the assigned Interviewer may submit an assessment."
+  }
+}
+```
+
+## `PUT /api/applications/:id/result`
+
+**Who may call it:** Executive only.
+
+**Path and query:** `/api/applications/:id/result`, where `id` is the
+application id. No query parameters.
+
+**Request body:** JSON object.
+
+| Field | Type | Required | Limits |
+|---|---|---|---|
+| `result` | string | yes | `pass` or `fail`. |
+
+The application must be `shortlisted` and its campaign's schedule must be
+confirmed. The Executive may change a recorded result until publication; after
+publication it is read-only. Recording a result does not expose it to the
+Applicant.
+
+**Success — `200 OK`:** the application object in the Executive view.
+
+**Errors:**
+
+| Status | `error.code` | When |
+|---|---|---|
+| `400` | `VALIDATION` | `result` is missing or is not `pass` or `fail`. |
+| `401` | `UNAUTHENTICATED` | No token or token unknown. |
+| `403` | `FORBIDDEN` | Signed-in user is not an Executive. |
+| `404` | `NOT_FOUND` | `id` does not identify an application. |
+| `409` | `CONFLICT` | The application is not shortlisted, the schedule is not confirmed, or results have been published. |
+| `500` | `INTERNAL` | Unexpected server error. |
+
+## `POST /api/campaigns/:id/results/publish`
+
+**Who may call it:** Executive only.
+
+**Path and query:** `/api/campaigns/:id/results/publish`, where `id` is the
+campaign id. No query parameters.
+
+**Request body:** none.
+
+All shortlisted applications must have a recorded result. Publication creates
+one in-app notification for each published result; it sends no e-mail.
+
+**Success — `200 OK`:**
+
+```json
+{ "campaignId": "c-2026", "published": 3 }
+```
+
+**Errors:**
+
+| Status | `error.code` | When |
+|---|---|---|
+| `401` | `UNAUTHENTICATED` | No token or token unknown. |
+| `403` | `FORBIDDEN` | Signed-in user is not an Executive. |
+| `404` | `NOT_FOUND` | `id` does not identify a campaign. |
+| `409` | `CONFLICT` | A shortlisted application has no recorded result (the message names each one), or results were already published. |
+| `500` | `INTERNAL` | Unexpected server error. |
+
+## `GET /api/notifications`
+
+**Who may call it:** Applicant only.
+
+**Path and query:** `/api/notifications`; no path parameters or query
+parameters.
+
+**Request body:** none.
+
+**Success — `200 OK`:** `{ "items": [...] }`, containing only the caller's
+notifications, newest first. Each item has `id`, `applicationId`, `message`,
+and `createdAt`. Before results are published, the answer is `{ "items": [] }`.
+The message names the position and the published result.
+
+**Errors:**
+
+| Status | `error.code` | When |
+|---|---|---|
+| `401` | `UNAUTHENTICATED` | No token or token unknown. |
+| `403` | `FORBIDDEN` | Signed-in user is not an Applicant. |
+| `500` | `INTERNAL` | Unexpected server error. |
+
+Example — Student A has no notifications before publication:
+
+```http
+GET /api/notifications
+Authorization: Bearer {{token:studentA}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{ "items": [] }
+```
+
+Example — publication is refused while every shortlisted application lacks a result:
+
+```http
+POST /api/campaigns/c-2026/results/publish
+Authorization: Bearer {{token:exec}}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{
+  "error": {
+    "code": "CONFLICT",
+    "message": "Results are missing for shortlisted applications A01, A02, A25."
+  }
+}
+```
+
+Example — record A01 as Pass:
+
+```http
+PUT /api/applications/A01/result
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{ "result": "pass" }
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "id": "A01",
+  "campaignId": "c-2026",
+  "positionId": "p-content",
+  "positionTitle": "Content Team Specialist",
+  "applicantId": "u-studenta",
+  "applicantName": "Student A",
+  "studentId": "24127000",
+  "studentEmail": "studenta@clubflow.test",
+  "phone": "0901234567",
+  "statement": "…",
+  "availability": ["s-1", "s-2", "s-3"],
+  "submittedAt": "2026-11-10T08:00:00+07:00",
+  "status": "shortlisted",
+  "note": "Strong copywriting portfolio; references confirmed.",
+  "interview": { "start": "2026-11-20T09:20:00+07:00", "end": "2026-11-20T09:40:00+07:00", "room": "Room B-202" },
+  "assessment": {
+    "interviewId": "e-01",
+    "applicationId": "A01",
+    "comment": "Clear examples, thoughtful answers, and strong copywriting skills.",
+    "score": 5,
+    "suggestion": "pass",
+    "submittedAt": "2026-11-20T10:30:00+07:00"
+  },
+  "result": "pass",
+  "resultPublished": false
+}
+```
+
+Example — record A02 as Fail:
+
+```http
+PUT /api/applications/A02/result
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{ "result": "fail" }
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "id": "A02",
+  "campaignId": "c-2026",
+  "positionId": "p-communications",
+  "positionTitle": "Communications Officer",
+  "applicantId": "u-studenta",
+  "applicantName": "Student A",
+  "studentId": "24127000",
+  "studentEmail": "studenta@clubflow.test",
+  "phone": "0901234567",
+  "statement": "…",
+  "availability": ["s-1", "s-2", "s-3"],
+  "submittedAt": "2026-11-10T08:05:00+07:00",
+  "status": "shortlisted",
+  "note": null,
+  "interview": { "start": "2026-11-20T09:40:00+07:00", "end": "2026-11-20T10:00:00+07:00", "room": "Room B-202" },
+  "assessment": null,
+  "result": "fail",
+  "resultPublished": false
+}
+```
+
+Example — record A25 as Pass:
+
+```http
+PUT /api/applications/A25/result
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{ "result": "pass" }
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "id": "A25",
+  "campaignId": "c-2026",
+  "positionId": "p-events",
+  "positionTitle": "Event Operations Coordinator",
+  "applicantId": "u-studenta",
+  "applicantName": "Student A",
+  "studentId": "24127000",
+  "studentEmail": "studenta@clubflow.test",
+  "phone": "0901234567",
+  "statement": "…",
+  "availability": ["s-1", "s-3"],
+  "submittedAt": "…",
+  "status": "shortlisted",
+  "note": null,
+  "interview": { "start": "2026-11-20T09:00:00+07:00", "end": "2026-11-20T09:20:00+07:00", "room": "Room A-101" },
+  "assessment": null,
+  "result": "pass",
+  "resultPublished": false
+}
+```
+
+Example — result must be Pass or Fail:
+
+```http
+PUT /api/applications/A01/result
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{ "result": "maybe" }
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{
+  "error": {
+    "code": "VALIDATION",
+    "message": "The result has invalid fields.",
+    "fields": {
+      "result": "Must be pass or fail."
+    }
+  }
+}
+```
+
+Example — an Applicant cannot record a result:
+
+```http
+PUT /api/applications/A01/result
+Authorization: Bearer {{token:studentA}}
+Content-Type: application/json
+
+{ "result": "pass" }
+```
+
+```http
+HTTP/1.1 403 Forbidden
+Content-Type: application/json
+
+{
+  "error": {
+    "code": "FORBIDDEN",
+    "message": "Only an Executive may record results."
+  }
+}
+```
+
+Example — publish the three recorded results:
+
+```http
+POST /api/campaigns/c-2026/results/publish
+Authorization: Bearer {{token:exec}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{ "campaignId": "c-2026", "published": 3 }
+```
+
+Example — results cannot be published twice:
+
+```http
+POST /api/campaigns/c-2026/results/publish
+Authorization: Bearer {{token:exec}}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{
+  "error": {
+    "code": "CONFLICT",
+    "message": "Results have already been published."
+  }
+}
+```
+
+Example — Student A sees one newest-first in-app notification per result:
+
+```http
+GET /api/notifications
+Authorization: Bearer {{token:studentA}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "items": [
+    {
+      "id": "n-03",
+      "applicationId": "A25",
+      "message": "Your result for Event Operations Coordinator is Pass.",
+      "createdAt": "2026-11-20T12:00:02+07:00"
+    },
+    {
+      "id": "n-02",
+      "applicationId": "A02",
+      "message": "Your result for Communications Officer is Fail.",
+      "createdAt": "2026-11-20T12:00:01+07:00"
+    },
+    {
+      "id": "n-01",
+      "applicationId": "A01",
+      "message": "Your result for Content Team Specialist is Pass.",
+      "createdAt": "2026-11-20T12:00:00+07:00"
+    }
+  ]
+}
+```
+
+Example — Student A's applications now show only the published results:
+
+```http
+GET /api/applications/mine
+Authorization: Bearer {{token:studentA}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "items": [
+    {
+      "id": "A01",
+      "campaignId": "c-2026",
+      "positionId": "p-content",
+      "positionTitle": "Content Team Specialist",
+      "submittedAt": "2026-11-10T08:00:00+07:00",
+      "status": "shortlisted",
+      "interview": {
+        "start": "2026-11-20T09:20:00+07:00",
+        "end": "2026-11-20T09:40:00+07:00",
+        "room": "Room B-202"
+      },
+      "result": "pass"
+    },
+    {
+      "id": "A02",
+      "campaignId": "c-2026",
+      "positionId": "p-communications",
+      "positionTitle": "Communications Officer",
+      "submittedAt": "2026-11-10T08:05:00+07:00",
+      "status": "shortlisted",
+      "interview": {
+        "start": "2026-11-20T09:40:00+07:00",
+        "end": "2026-11-20T10:00:00+07:00",
+        "room": "Room B-202"
+      },
+      "result": "fail"
+    },
+    {
+      "id": "A25",
+      "campaignId": "c-2026",
+      "positionId": "p-events",
+      "positionTitle": "Event Operations Coordinator",
+      "submittedAt": "…",
+      "status": "shortlisted",
+      "interview": {
+        "start": "2026-11-20T09:00:00+07:00",
+        "end": "2026-11-20T09:20:00+07:00",
+        "room": "Room A-101"
+      },
+      "result": "pass"
+    }
+  ]
+}
+```
+
+## Changes
