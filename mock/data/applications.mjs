@@ -500,6 +500,33 @@ export const seedApplications = () => [
   }
 ];
 
+// A25 — used only by the "schedule" scenario seed.
+// Fields match the 201 answer in the apply example of 04-applications.md,
+// except status is "shortlisted" (as required by the scenario description and
+// by the "Shortlist A25 before generating" section of 05-schedule.md).
+// submittedAt is fixed to a plausible timestamp later than A01/A02 so that
+// sort-by-submittedAt ordering places A01 < A02 < A25, matching the generate
+// example in 05-schedule.md (e-01=A01, e-02=A02, e-03=A25).
+export const seedA25 = () => ({
+  id: 'A25',
+  campaignId: 'c-2026',
+  positionId: 'p-events',
+  positionTitle: 'Event Operations Coordinator',
+  applicantId: 'u-studenta',
+  applicantName: 'Student A',
+  studentId: '24127000',
+  studentEmail: 'studenta@clubflow.test',
+  phone: '0901234567',
+  statement: 'I am passionate about event operations and would love to contribute to campus life logistics.',
+  availability: ['s-1', 's-3'],
+  submittedAt: '2026-11-10T10:30:00+07:00',
+  status: 'shortlisted',
+  note: null,
+  interview: null,
+  result: null,
+  cvData: STUB_PDF
+});
+
 // Extra student users (u-studentb through u-studentw) needed in auth.users
 export const seedStudentUsers = [
   { id: 'u-studentb', name: 'Student B', role: 'applicant', email: 'studentb@clubflow.test', password: 'studentb-demo' },

@@ -1,4 +1,4 @@
-import { seedApplications, seedStudentUsers } from './data/applications.mjs';
+import { seedApplications, seedStudentUsers, seedA25 } from './data/applications.mjs';
 import { seedSetup } from './data/setup.mjs';
 
 const seedPositions = [
@@ -64,7 +64,21 @@ export const setup = { data: null };
 export const schedule = { data: null };
 export const state = { auth, campaigns, applications, setup, schedule };
 
-export function resetState({ empty = false } = {}) {
+// Apply the "schedule" scenario: the state the examples of 04 and 05 create
+// before Generate — A01 and A02 shortlisted, A25 (Student A / p-events,
+// availability s-1 and s-3) existing and shortlisted. Nothing else changes;
+// counts and statistics are derived from the rows, so they stay consistent
+// (total 25, shortlisted 3, rejected 22, submitted 0, applicants 23).
+function applyScenario(scenario) {
+  if (scenario !== 'schedule') return;
+  const a01 = applications.find((a) => a.id === 'A01');
+  if (a01) a01.status = 'shortlisted';
+  const a02 = applications.find((a) => a.id === 'A02');
+  if (a02) a02.status = 'shortlisted';
+  applications.push(seedA25());
+}
+
+export function resetState({ empty = false, scenario = null } = {}) {
   campaigns.items.splice(0, campaigns.items.length);
   applications.splice(0, applications.length);
   campaigns.nextId = 2027;
@@ -75,5 +89,6 @@ export function resetState({ empty = false } = {}) {
     const seeded = seedApplications();
     applications.push(...seeded);
     setup.data = seedSetup();
+    applyScenario(scenario);
   }
 }

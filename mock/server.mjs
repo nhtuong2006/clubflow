@@ -9,7 +9,8 @@ import { registerScheduleRoutes } from './routes/schedule.mjs';
 
 const port = Number(process.env.PORT || 3001);
 const mode = ['normal', 'slow', 'error', 'empty'].includes(process.env.MOCK_MODE) ? process.env.MOCK_MODE : 'normal';
-resetState({ empty: mode === 'empty' });
+const scenario = process.env.MOCK_SCENARIO === 'schedule' ? 'schedule' : null;
+resetState({ empty: mode === 'empty', scenario });
 
 class ApiError extends Error {
   constructor(status, code, message, fields, extra) {
@@ -134,4 +135,4 @@ const server = http.createServer(async (request, response) => {
   }
 });
 
-server.listen(port, () => console.log(`ClubFlow mock listening on port ${port} (mode: ${mode})`));
+server.listen(port, () => console.log(`ClubFlow mock listening on port ${port} (mode: ${mode}${scenario ? `, scenario: ${scenario}` : ''})`));
