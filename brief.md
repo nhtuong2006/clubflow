@@ -199,6 +199,66 @@ and what you could not check (for example, no browser was opened). Do not claim 
 you did not run.
 ```
 
+### Prompt 5 — Kiro: check that Tường's React foundation is in the repository (no file changed)
+
+```
+Check only. Do not create, edit or delete any file, and do not commit. You may run
+git fetch, git status, git log, ls, npm install and npm run build.
+
+Goal: tell me whether Tường's React foundation is in this repository, so that I can
+start my screens (C3, C4, C7, C8, C9, C11).
+
+1. Run `git fetch origin`, `git status` and `git log HEAD..origin/<current branch>
+   --oneline`. If origin has commits that are not in my working tree, list them and say
+   that I must pull first.
+2. In client/, check that each of these exists, and say yes or no for each:
+   package.json (scripts dev, build, preview); vite.config.js with the /api proxy in
+   both server.proxy and preview.proxy; src/main.jsx with the routes of the table in
+   FRONTEND.md; src/api.js; src/auth/AuthContext.jsx; the RequireRole guard; the
+   LoadingState, ErrorState and EmptyState components; the useLoad hook; the layout
+   (header, nav, main, footer); and one stub page under src/pages/ for each of
+   these screens: campaign, setup, applications, application detail, schedule,
+   results, interviewer home, interview detail.
+3. Run `npm install` and then `npm run build` in client/. Give the result.
+4. Read src/api.js and tell me in 3 lines what it can do (JSON, FormData, text or Blob
+   answers, how it reads the error shape) and what useLoad returns.
+5. Say whether main.jsx wraps the app in StrictMode, and whether any rule of CLAUDE.md
+   is already broken in what exists (!important, <a href> to an app page, a mock URL
+   or a password in client/src).
+
+Reply with a table: item, yes/no, file. Then one line: "Foundation OK" if 1 to 3 are all
+fine, or "Foundation NOT READY" with the list of what is missing or failing. Do not
+build the missing part. Do not claim a check you did not run.
+```
+
+### Prompt 6 — Kiro: make Generate return the Conflict and Unassigned entries of the contract example (mock/routes/schedule.mjs)
+
+```
+Change only mock/routes/schedule.mjs (and mock/data/ if needed). Do not touch docs/api/,
+client/ or the other route modules. Do not commit.
+
+First, without changing anything: start the mock fresh and run
+`node tools/contract-check.mjs --base http://localhost:3001`. The result must be 58 of 58
+examples, and the only FAIL is the README coverage of 06. If not, STOP and report the
+first FAIL line only.
+
+Problem: POST /api/campaigns/c-2026/schedule/generate uses first-fit, so the draft has no
+Conflict (proposed 2, conflict 0). The contract example in docs/api/05-schedule.md (the
+generate example) has A01 and A02 of the same applicant both at 09:00-09:20 (a real
+overlap, status conflict with the reason shown there), A25 unassigned with its reason,
+and summary proposed 1 / unassigned 1 / conflict 1. The front end cannot show the
+Resolve and + Assign Slot steps without it.
+
+Make the generated draft equal that example field by field (entries, statuses, reasons,
+summary), computed from the rows, not hard-coded text in the answer. Then make the
+confirm-refused message use the wording of its example. Restart the mock and run
+`node tools/contract-check.mjs --base http://localhost:3001` again: the 58 examples must
+still pass, and the NOTEs about generate, schedule and confirm should be gone. If matching
+the example breaks a later example (the PATCH sequence), STOP and tell me which one.
+Reply with: the files changed, the result of both runs, every assumption. Do not claim a
+check you did not run.
+```
+
 ## Member B — Nguyễn Hữu Tường (24127584)
 
 ### Messages to Claude, before the contract

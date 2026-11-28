@@ -278,6 +278,36 @@ What went wrong: (1) Kiro's report said it changed only the import lines in serv
 
 By hand: I stopped the mock, started it again (`node mock/server.mjs`) and ran `node tools/contract-check.mjs --base http://localhost:3001` once: 58 of 58 examples answered as written. The only FAIL line is the README coverage of 06-assessments.md (4 endpoints, not built yet, out of scope here). The NOTEs are the generated slot order and the wording of the confirm message.
 
+### 2026-11-29 — Check that Tường's React foundation is in the repository (Prompt 5)
+Tool: Kiro.
+
+Asked for: a check only, with no file changed: git sync, the foundation files in client/ (package.json, vite.config.js with the /api proxy, main.jsx with the routes, api.js, AuthContext, RequireRole, the three state components, useLoad, the layout, one stub per screen), `npm install` and `npm run build`, a short description of api.js and useLoad, and a scan for rules of CLAUDE.md that are already broken. (Full prompt: brief.md, Member A, Prompt 5.)
+
+Kept: the answer "Foundation OK". Git was up to date with origin/main with a clean tree; every file on the list exists; all 14 routes of FRONTEND.md are in main.jsx; `npm run build` passed (53 modules, no error); StrictMode is not used; no `!important`, `<a href>` to an app page, mock URL or password literal in client/src.
+
+Changed: nothing by hand. Kiro changed no file in this step.
+
+Rejected: nothing from Kiro's answer. I did not run `npm audit fix` for the two moderate warnings of `npm install`, because they are not part of my screens and would change Tường's package-lock.json.
+
+What went wrong: nothing failed. Kiro's description of api.js showed a limit that matters for my screens: it reads every answer as JSON, so the CSV exports and the CV PDF cannot go through it. I will not edit Tường's file; my C7 prompt adds a separate download helper instead.
+
+By hand: I read Kiro's table. Checked by Kiro: git status, the file list, `npm install`, `npm run build` and the scan of client/src.
+
+### 2026-11-29 — Mock: Generate returns the Conflict and Unassigned entries of the contract example (Prompt 6)
+Tool: Kiro.
+
+Asked for: first a contract-check baseline on a fresh mock, then a change only in mock/routes/schedule.mjs so that POST /api/campaigns/c-2026/schedule/generate gives the example of 05-schedule.md (A01 proposed, A02 in conflict at the same 09:00–09:20, A25 unassigned, summary 1 / 1 / 1), then contract-check again. (Full prompt: brief.md, Member A, Prompt 6.)
+
+Kept: the one change in `mock/routes/schedule.mjs`: Kiro removed the `usedApplicantSlots` guard that stopped one applicant from being booked twice at the same time. Now A02 gets the same slot as A01, `recomputeStatuses` marks e-02 as `conflict` with the reason of the contract, and the summary is proposed 1 / unassigned 1 / conflict 1. The conflict reason and the confirm-refused message were already right, so Kiro changed no text.
+
+Changed: nothing by hand. Kiro changed only `mock/routes/schedule.mjs`.
+
+Rejected: Kiro's sentence that my "58 of 58" target "maps to" 60 of 77. The two numbers are not the same thing: 58 is the count of the examples of 01 to 05, and the 19 examples of 06-assessments.md are now counted too. I did not accept that wording and wrote the counts as they are.
+
+What went wrong: Kiro's report mixed the two counts as described above. The baseline already showed 60 of 77 with 17 FAIL lines, all in 06-assessments.md (the mock for assessments, results and notifications does not exist yet, and it is Tường's part); the generate, schedule and confirm examples passed but carried NOTEs about wrong statuses, and those NOTEs are gone after the change. No new FAIL appeared.
+
+By hand: I ran `node tools/contract-check.mjs --base http://localhost:3001 | Select-String "FAIL"`: 60 of 77 examples answered as written, 17 FAIL lines, and all 17 are in `06-assessments.md` (16 answered 404 because the routes do not exist, and one is GET /api/interviews/mine, which needs the assessment data). There is no FAIL line in 01-auth.md to 05-schedule.md, and the README line no longer fails.
+
 ---
 
 ### Member B — Nguyễn Hữu Tường (24127584)
