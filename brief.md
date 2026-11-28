@@ -259,6 +259,58 @@ Reply with: the files changed, the result of both runs, every assumption. Do not
 check you did not run.
 ```
 
+### Prompt 7 — Kiro: build C3, the Create campaign screen (/executive/campaign)
+
+```
+COMMON RULES. Work in client/ only. Tường's foundation is in place and was checked:
+api.js (JSON and FormData only; it returns { } for 204 and throws ApiError with code,
+message and fields), AuthContext, RequireRole, LoadingState / ErrorState / EmptyState,
+useLoad (returns { status, data, error, reload } with status loading | ready | empty |
+error, aborts on unmount), the layout, main.jsx with the routes, and one stub page per
+screen. Read first: CLAUDE.md (all of it), FRONTEND.md (Routes, Demo accounts),
+docs/api/README.md, the contract files named below, then the existing client/src (api.js,
+useLoad, the shared components, the stub of your screen).
+Never edit docs/api/ or mock/. Do not edit Tường's files (api.js, auth/, components/,
+layout, main.jsx, existing rules of styles.css): put your screen in its own file under
+src/pages/ (replace the stub's content, keep its route and file name) and add your CSS
+as a new numbered section at the end of client/src/styles.css. If you need a change in a
+shared file, or an endpoint that the contract does not have, STOP and tell me instead of
+guessing.
+Rules for every screen: all data through api.js and useLoad (one request per load, no
+repeated request, AbortController on unmount); loading, error with Retry, and empty
+states; one message per field from the API's 400 `fields`, tied with aria-describedby;
+the submit button disabled while a request is out; what the user typed stays after an
+error; times shown in Asia/Ho_Chi_Minh; never compare a date with the browser's clock;
+semantic landmarks and one h1; mobile-first at 360/768/1280, 44 px targets, spacing
+scale, no !important, no inline style for layout, never <a href> to a page of the app;
+the word "verified" never appears.
+When done: run `npm run build`; start the mock fresh (`node mock/server.mjs`), sign in as
+the Executive and walk through the screen; read the mock's request log to confirm there
+is no repeated request; check 360, 768 and 1280 px (scrollWidth > clientWidth is false);
+try MOCK_MODE slow, error and empty. Do not commit. Reply with: the files you created or
+changed, what you ran and saw, every assumption, and what you did not check. Do not claim
+a check you did not run.
+
+Contracts: docs/api/02-campaigns.md (and the error shape in docs/api/README.md).
+Build the Executive screen C3, the route of FRONTEND.md for creating a campaign:
+- A form for the campaign object: name, club, description, instructions, opens and closes
+  (date-times in Vietnam time), and a list of position rows (department, title, quota,
+  description, requirements). The position id is required when a position is sent:
+  generate it as the contract says. Add row and Remove row buttons; at least one row
+  always stays.
+- Save Draft: POST /api/campaigns the first time (the draft needs only the name, 1 to 120
+  characters: the only check made in the browser), then PUT /api/campaigns/:id.
+- Preview: shows the campaign as the Visitor will see it, built from the form state only.
+  Do not add an endpoint and do not send a request for it.
+- Publish: save first, then POST /api/campaigns/:id/publish. A 400 VALIDATION shows one
+  message per field on the matching input, including keys like positions[1].quota on the
+  right row. A 409 shows its message. Success shows the status the API returned
+  ("queued" or "published") as text. Never decide queued vs published in the browser.
+- Load an existing draft only if FRONTEND.md says the route does so; otherwise start empty.
+Check as the Executive, and that the Applicant is redirected by RequireRole. Because each
+example changes the mock's state, restart the mock before every walk-through.
+```
+
 ## Member B — Nguyễn Hữu Tường (24127584)
 
 ### Messages to Claude, before the contract

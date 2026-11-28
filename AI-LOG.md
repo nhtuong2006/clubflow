@@ -308,6 +308,21 @@ What went wrong: Kiro's report mixed the two counts as described above. The base
 
 By hand: I ran `node tools/contract-check.mjs --base http://localhost:3001 | Select-String "FAIL"`: 60 of 77 examples answered as written, 17 FAIL lines, and all 17 are in `06-assessments.md` (16 answered 404 because the routes do not exist, and one is GET /api/interviews/mine, which needs the assessment data). There is no FAIL line in 01-auth.md to 05-schedule.md, and the README line no longer fails.
 
+### 2026-11-29 — C3 Create campaign (/executive/campaign) (Prompt 7)
+Tool: Kiro.
+
+Asked for: the Executive screen C3: a campaign form with add and remove rows for positions, Save Draft (POST then PUT), Preview built from the form only, and Publish with one error message per field, using docs/api/02-campaigns.md. (Full prompt: brief.md, Member A, Prompt 7.)
+
+Kept: the new page `CampaignPage.jsx` and a new section 9 at the end of `client/src/styles.css`; no other file changed (Kiro: `git diff -- docs/api mock` is empty). Kiro's decisions that I kept: the form starts empty (the contract has no GET for a draft by id); position ids are made in the browser as `p-` plus 8 hex characters; the datetime-local values are sent with the +07:00 offset; Save then Publish are two requests that use the id of the save answer; after the API answers `queued` or `published` the Save and Publish buttons are disabled.
+
+Changed: nothing by hand. After my checks I did not need to change any file.
+
+Rejected: none of Kiro's decisions. I kept all of them because every check below passed.
+
+What went wrong: Kiro had no browser, so the page was never opened by it; its checks were API calls to the mock (draft 201, PUT 200, publish `queued`, second publish 409, incomplete draft 400 with fields, quota 0 gives `positions[0].quota`, Applicant 403) and `npm run build` (53 modules). Kiro did not run MOCK_MODE slow, error or empty, did not check the request log, and its report did not mention Preview or the add and remove rows. Its API tests also left the campaigns c-2028 and c-2029 in the running mock, so I restarted the mock before my own checks.
+
+By hand: I restarted the mock, ran `npm run dev` and signed in as the Executive. I added and removed position rows (the last row cannot be removed); Save Draft with an empty name showed the error on the name field, and with a name it saved, and a second save used PUT, not a second POST; Preview showed the campaign and sent no request; Publish with missing data showed one message per field, `positions[N].quota` on the right row, and what I typed stayed; Publish with complete data showed the status `queued` from the API and disabled the buttons. The mock's request log showed one request per action. Signed in as studentA, opening /executive/campaign redirected to /applicant. With `MOCK_MODE=error`, Save Draft showed an error message and the button worked again. At 360, 768 and 1280 px `scrollWidth > clientWidth` printed false. `git status` showed only CampaignPage.jsx and styles.css changed.
+
 ---
 
 ### Member B — Nguyễn Hữu Tường (24127584)
