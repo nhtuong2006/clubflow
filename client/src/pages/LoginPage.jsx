@@ -9,7 +9,7 @@ function safeNext(value) {
 }
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { login, sessionMessage } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
@@ -42,7 +42,7 @@ export default function LoginPage() {
   return <section className="login-page">
     <div className="page-title"><div><h1>Sign in</h1><p>Use the account issued for your ClubFlow role.</p></div></div>
     <form className="card login-form" onSubmit={submit} noValidate>
-      {message && <p className="form-message" role="alert">{message}</p>}
+      {(sessionMessage || message) && <p className="form-message" role="alert">{sessionMessage || message}</p>}
       <div className="field">
         <label htmlFor="email">E-mail</label>
         <input id="email" name="email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} aria-describedby={fieldErrors.email ? 'email-error' : undefined} />

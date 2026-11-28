@@ -1,17 +1,23 @@
 let tokenGetter = () => null;
+let sessionExpiredHandler = () => {};
 
 export class ApiError extends Error {
-  constructor(status, code, message, fields = {}) {
+  constructor(status, code, message, fields = {}, details = {}) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.code = code;
     this.fields = fields;
+    Object.assign(this, details);
   }
 }
 
 export function setTokenGetter(getter) {
   tokenGetter = getter;
+}
+
+export function setSessionExpiredHandler(handler) {
+  sessionExpiredHandler = handler;
 }
 
 export async function request(path, { method = 'GET', body, signal } = {}) {
@@ -40,7 +46,8 @@ export async function request(path, { method = 'GET', body, signal } = {}) {
   }
   if (!response.ok) {
     const error = data?.error;
-    throw new ApiError(response.status, error?.code || 'INTERNAL', error?.message || 'The request failed.', error?.fields || {});
+    if (response.status === 401 && token) sessionExpiredHandler();
+    throw new ApiError(response.status, error?.code || 'INTERNAL', error?.message || 'The request failed.', error?.fields || {}, error || {});
   }
   return data;
 }
