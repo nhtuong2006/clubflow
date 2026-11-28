@@ -353,6 +353,21 @@ What went wrong: Kiro's report checked the screen in a headless browser (no side
 
 By hand: I restarted the mock, ran `npm run dev` and signed in as the Executive. The statistics matched `GET /api/applications/stats`, and the mock log showed one stats and one list request per load. Typing a search quickly sent one request after I stopped. Filters reset the page to 1, sort changed direction, page 2 worked, and after F5 the filters and the page were still there. Opening a row sent one `GET /api/applications/:id` and moved the focus into the drawer; closing it with the button or Escape sent no request, kept the filters and returned the focus to the row. A shortlist or reject changed the status in the drawer and the row, and the internal note was saved and shown again. The CSV export downloaded a file with the rows of the current filters, and the CV opened as a PDF. With `MOCK_MODE=error` the page showed an error with Retry, with `slow` the loading state, and with `empty` the empty state with zero counts. At 360, 768 and 1280 px `scrollWidth > clientWidth` printed false. `Select-String` for the demo password in client/src found nothing, and `git status` showed only download.js, ApplicationsPage.jsx and styles.css changed (not counting dist).
 
+### 2026-11-29 — Mock: optional MOCK_SCENARIO=schedule with shortlisted A01, A02 and A25 (Prompt 10)
+Tool: Kiro.
+
+Asked for: an optional environment variable `MOCK_SCENARIO=schedule` that starts the mock with A01 and A02 shortlisted and A25 (Student A, p-events) submitted and shortlisted, so that the schedule screens C8 and C9 can be built and tested; without the variable the mock must behave exactly as before; and two checks: contract-check without the variable, and the whole schedule sequence of 05-schedule.md with it. (Full prompt: brief.md, Member A, Prompt 10.)
+
+Kept: all changes of Kiro, in three files of mock/: `server.mjs` reads MOCK_SCENARIO once next to MOCK_MODE (only the value `schedule` is used) and writes it in the startup log; `state.mjs` applies the scenario after the normal seed; `data/applications.mjs` has a new `seedA25()` with the fields of the apply example of 04 and a fixed `submittedAt` (2026-11-10T10:30:00+07:00, because the contract shows `…`). With the scenario the statistics are total 25, shortlisted 3, rejected 22.
+
+Changed: nothing by hand.
+
+Rejected: nothing from Kiro. I kept one small deviation that Kiro reported: after the PATCH of e-01 the reason of e-03 stays "No free slot matches both the applicant's availability and the interviewer's available slots." while the example of 05 shows "No slot assigned yet; assign one manually.". It is the same wording difference that contract-check already shows as a NOTE at 05-schedule.md:500; the status and every other field match, so I did not ask for a change.
+
+What went wrong: nothing failed in Kiro's work. Its two checks were run through API calls, not on a screen, and with the variable contract-check is expected to fail because A25 already exists, so Kiro did not use it as a pass/fail test. The two files server.mjs and state.mjs belong to Tường's mock, so I told him about the new variable. My own first test calls failed because of my mistakes, not the mock: Generate answered 409 on a mock that had already confirmed a schedule, then 400 because I sent no body; after a restart with the variable and the body of the generate example it answered as the contract shows.
+
+By hand: I ran `git status` and `git diff --stat`: only the three files of mock/ changed. I restarted the mock without the variable and ran `node tools/contract-check.mjs --base http://localhost:3001`: 60 of 77 examples answered as written, 17 FAIL lines, all in 06-assessments.md, the same as before. I restarted the mock with `MOCK_SCENARIO=schedule`, signed in as the Executive and called Generate with the body of the example of 05 (date 2026-11-20, 09:00 to 12:00, 20 minutes): e-01 (A01) proposed 09:00–09:20 in Room A-101, e-02 (A02) conflict with the reason "Student A already has an interview at 09:00–09:20 (e-01).", e-03 (A25) unassigned with its reason, and the summary proposed 1 / unassigned 1 / conflict 1.
+
 ---
 
 ### Member B — Nguyễn Hữu Tường (24127584)

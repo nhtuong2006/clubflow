@@ -422,6 +422,40 @@ Build C7, the applications review:
   Applicant or Interviewer screen could show.
 ```
 
+### Prompt 10 — Kiro: add MOCK_SCENARIO=schedule to the mock (shortlisted A01, A02 and A25)
+
+```
+Change only mock/ (server.mjs, state.mjs, mock/data/ or the route modules). Do not touch
+docs/api/ or client/. Do not commit.
+
+Problem: to build and test the schedule screens (C8, C9) the front end needs the state that
+the examples of 04 and 05 create before Generate: A01 and A02 shortlisted, and A25
+(Student A, p-events, availability s-1 and s-3) submitted and shortlisted. A fresh mock does
+not have this and must not have it by default: the apply example of 04 creates A25, so
+seeding A25 would turn that 201 into a 409 and break contract-check.
+
+Add an optional environment variable MOCK_SCENARIO, read once at start like MOCK_MODE.
+- When it is absent the mock must behave exactly as it does now.
+- When it is "schedule", the initial state is: A01 and A02 shortlisted; A25 exists with the
+  fields that the 201 answer of the apply example in 04-applications.md shows (the same id,
+  position, availability and submittedAt shape), status shortlisted. Nothing else changes
+  (campaign, setup, slots, other applications). The counts and statistics must stay
+  consistent with the rows (total 25, shortlisted 3, and so on).
+
+Checks, restart the mock before each:
+1. Without the variable: `node tools/contract-check.mjs --base http://localhost:3001` gives
+   the same result as before (60 of 77, the 17 FAIL lines only in 06-assessments.md).
+2. With MOCK_SCENARIO=schedule, sign in as the Executive and call POST
+   /api/campaigns/c-2026/schedule/generate: e-01 proposed, e-02 conflict, e-03 unassigned,
+   summary proposed 1 / unassigned 1 / conflict 1. Then run the contract's PATCH sequence of
+   05-schedule.md (resolve, edit, assign), save, close applications and confirm, and tell me
+   whether each answer matches the example.
+   (contract-check is expected to FAIL with this variable, because A25 already exists; do
+   not try to fix that.)
+Reply with: the files changed, the result of both checks, every assumption. Do not claim a
+check you did not run.
+```
+
 ## Member B — Nguyễn Hữu Tường (24127584)
 
 ### Messages to Claude, before the contract
