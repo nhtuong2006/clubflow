@@ -570,3 +570,46 @@ Rejected: nothing.
 What went wrong: nothing that I could find in the file. Two points that are not mistakes of the assistant, found when I reviewed the file with Claude: the Executive list in 04-applications.md has no `result` or `resultPublished`, so the Results screen would need one request per application; the `GET /api/interviews/mine` example in 05-schedule.md has no `"assessment": null` (06 says so itself). I will ask Long to decide on both.
 
 By hand: I counted the ```http blocks in the file with Select-String: 38, which is 19 request/answer pairs. I pasted the file into Claude and read it against my checklist: five endpoints and no other, the limits of comment, score and suggestion, the 403 and 409 rules, what each role sees, the order of the examples.
+
+### 2026-11-28 — Applicant C5/C6 and expired-session handling
+Tool: Codex.
+
+Asked for: build the Applicant application form at `/applicant/apply/:positionId`
+(C5), the My applications page at `/applicant` (C6), and shared handling of a
+401 response while a token exists. The task was limited to `client/`; the API
+contract and mock were read but not edited.
+
+Kept: the existing Vite/React/React Router structure, `request` helper,
+`AuthContext`, `RequireRole`, `useLoad`, shared loading/error/empty states, and
+the stylesheet's existing tokens and responsive breakpoints. The guard remains
+the place that redirects signed-out users with `<Navigate replace>`.
+
+Changed: Codex replaced the two placeholder Applicant pages. The apply page
+loads the current campaign and its slots, has labelled fields, per-field client
+and API errors, a live statement word count, an availability fieldset, PDF/5 MB
+CV validation, multipart submission, and 201/400/409 handling. The list page
+loads `GET /api/applications/mine`, has a captioned table with status/interview/
+result text, an empty-state link, and highlights the application named by
+`?open=`. In `api.js` and `AuthContext.jsx`, a 401 received with a token clears
+the session and saves “Your session has expired. Please sign in again.” for the
+login page; it is cleared by the next successful sign-in. CSS was added only
+for the application form, availability choices, and opened-row mark.
+
+Rejected: nothing. I did not ask Codex to add an endpoint, dependency, API
+documentation change, or mock change.
+
+What went wrong: browser automation was unavailable in the Codex chat, so it
+could not visually inspect a protected Applicant page, submit the form in a
+browser, or observe the 401 redirect and message end to end. Codex reported
+that limitation rather than claiming those checks.
+
+By hand: I still need to open `/applicant` and `/applicant/apply/p-content`
+after signing in as `studentA`, verify the form's success/duplicate/closed
+campaign paths, and force an expired-token response to check the redirect and
+login message.
+
+What Codex ran: `npm run build` in `client/` (passed); `git diff --check`
+(passed); `git diff -- docs/api mock` (no changes); started the mock and Vite
+dev server; requested `/applicant` and `/applicant/apply/p-content` from the
+dev server (both HTTP 200); and read the current campaign, its slots, and
+Student A's applications from the mock without changing data.
