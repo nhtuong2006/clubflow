@@ -306,241 +306,91 @@ Rejected: nothing.
 
 By hand: the mock does not exist yet, so the examples were not sent. I read the file against the endpoint table of `docs/api/README.md` and checked with `git status` that only `docs/api/01-auth.md` was added.
 
-### 2026-11-27 — Entry 2 — docs/api/02-campaigns.md (campaigns contract)
+### 2026-11-27 — Contract: docs/api/02-campaigns.md
+Tool: Codex.
 
-- **Tool:** Codex
-- **Request:** Prompt 2 in brief.md (committed before I sent it), exactly as sent: Read CLAUDE.md first and follow it. Then read docs/api/README.md (conventions, roles,
-the endpoint table, the one error shape, the shared words), docs/api/01-auth.md (the
-form of a contract file, the role values and the token) and docs/clubflow-business-spec.md
-(sections 3.1, BR-01 to BR-04, BR-14). Use the campaign data of CLUBFLOW-DATA.md (name,
-club, dates, positions) exactly; if it has no position called Communications, add
-p-communications and tell me.
+Asked for: docs/api/02-campaigns.md only: the contract of the four endpoints of the README table whose File column is 02-campaigns.md (GET /api/campaigns/current, POST /api/campaigns, PUT /api/campaigns/:id, POST /api/campaigns/:id/publish), starting with "The campaign object", with 11 examples in a fixed order, from the README, 01-auth.md and the business specification; the campaign data from CLUBFLOW-DATA.md, adding p-communications if it is missing and telling me. (Full prompt: brief.md, Prompt 2; the answer I gave when the assistant asked about the missing position: brief.md, "Follow-up to Prompt 2". Both committed before I sent them.)
 
-Write docs/api/02-campaigns.md only. Do not edit any other file.
+Kept: the whole file as written: the four endpoints, the campaign object (`status` draft, queued or published; `acceptingApplications` decided by the server), the four positions (p-content, p-events, p-design and p-communications with the values I gave), the 11 examples in the order I asked.
 
-For each endpoint of the table whose File column is 02-campaigns.md (GET
-/api/campaigns/current, POST /api/campaigns, PUT /api/campaigns/:id, POST
-/api/campaigns/:id/publish) write: who may call it; path and query; body fields (type,
-required, limits); the success answer; every error answer with its status and
-error.code; at least one example. Begin with "The campaign object": id, name, club,
-description, instructions, opensAt, closesAt, status (draft, queued or published),
-acceptingApplications (boolean, decided by the server, so the front end never compares
-dates with the browser's clock), positions[] (id, department, title, quota, description,
-requirements). Rules:
-- GET /api/campaigns/current: anyone; answers the published, active campaign c-2026 for
-  everyone. 404 NOT_FOUND if there is none.
-- POST /api/campaigns: Executive only; creates a DRAFT (id c-2027). A draft only needs a
-  name of 1 to 120 characters; every other field is optional and checked on publish.
-- PUT /api/campaigns/:id: Executive only. A draft is replaced as a whole. A published
-  campaign can only get new positions, a higher quota, a later closing date or an
-  earlier closing date (closing early); removing a position that has applications is a
-  409 CONFLICT that says why (BR-04). 404 for an unknown id.
-- POST /api/campaigns/:id/publish: Executive only. Checks the required fields, that
-  opensAt is before closesAt, at least one position and a quota that is a positive whole
-  number (BR-01). A wrong request is 400 VALIDATION with one message per field, keyed
-  like positions[1].quota. A valid one answers 200 with the campaign: status "queued" if
-  c-2026 is active, so the current campaign does not change. 409 if the campaign is
-  already published or queued.
-Examples run in this order on one freshly started mock: current (200); current with no
-token (still 200); a draft with only a name (201, id c-2027); publish it with missing
-fields (400 with fields); PUT to complete it (200); publish it (200, "queued"); a
-second publish (409); PUT on an unknown id (404); a create without a token (401); a
-create as the Applicant (403); a PUT that removes a position with applications (409, on
-c-2026). Use "Authorization: Bearer {{token:exec}}" and {{token:studentA}}. Use … for
-ids and times the server decides. Do not add an endpoint. End with a "## Changes"
-section. If something is unclear, stop and ask me.
+Changed: nothing by hand. I committed the assistant's output unchanged ("Contract: campaigns (assistant output)"); the fix is the next entry.
 
-When you finish, tell me which files you changed and which checks you ran. Do not claim
-a check you did not run.
-- **Changed:** Nothing in the file by hand. I committed the assistant's output unchanged ("Contract: campaigns (assistant output)").
-- **Rejected:** Nothing.
-- **What the assistant got wrong:** It set "acceptingApplications": false for the current campaign c-2026 in both GET /api/campaigns/current examples. That contradicts brief step C5 (an applicant must be able to apply, also for a second position), and the applications examples of 04-applications.md need c-2026 to accept applications. I found it by reading the file against C5 in the brief; contract-check could not catch it because it checks status and field names, not meaning.
-- **Also:** CLUBFLOW-DATA.md has no "Communications" position. The assistant stopped and asked instead of inventing one. I answered with exact values (follow-up in brief.md, committed before I sent it).
-- **What I ran:** I checked that every JSON block parses and every example has a request and an answer. I did not run contract-check yet because the mock does not exist; this entry does not claim the examples pass.
+Rejected: nothing.
 
-### 2026-11-27 — Entry 3 — fixes to 02-campaigns.md and README.md
+What went wrong: the assistant set "acceptingApplications": false for the current campaign c-2026 in both GET /api/campaigns/current examples. That contradicts brief step C5 (an applicant must be able to apply, also for a second position), and the applications examples of 04-applications.md need c-2026 to accept applications. I found it by reading the file against C5; contract-check could not catch it, because it checks status and field names, not meaning. Not a mistake: CLUBFLOW-DATA.md has no "Communications" position, and the assistant stopped and asked instead of inventing one.
 
-- **Tool:** Codex
-- **Request:** Prompt 3 in brief.md (committed before I sent it), exactly as sent: Change only what is listed; touch nothing else, and do not change any example that is not listed.
+By hand: I checked that every JSON block parses and every example has a request and an answer. I did not run contract-check; the mock did not exist yet, so this entry does not claim the examples pass.
 
-In docs/api/02-campaigns.md:
-1. In both examples of GET /api/campaigns/current, set "acceptingApplications" to true.
-   Reason: step C5 (apply, also for a second position) and the applications examples of
-   04-applications.md need c-2026 to accept applications. Leave false in the draft and queued examples.
-2. Under the campaign object table add one sentence: "In the mock, c-2026 accepts applications
-   from the start; the mock does not read the clock."
-3. Make position `id` required when a position is sent, in both POST /api/campaigns and
-   PUT /api/campaigns/:id (today it is optional in POST and required in PUT).
-4. Remove the line under "## Changes" (nothing has changed yet; the section stays, empty).
+### 2026-11-27 — Fixes to docs/api/02-campaigns.md and docs/api/README.md
+Tool: Codex.
 
-In docs/api/README.md:
-5. Endpoint table, row GET /api/campaigns/current, "What it does": replace with
-   "The current campaign (c-2026), the same for every caller".
-6. Shared words, "Campaign status": replace with `draft`, `queued` (published, but waiting
-   while c-2026 is active), `published`.
+Asked for: six listed changes and nothing else: `acceptingApplications` true in both current-campaign examples; one sentence that the mock accepts applications for c-2026 from the start; position `id` required when a position is sent, in POST and PUT; the line under "## Changes" removed; the README row for GET /api/campaigns/current; the README "Campaign status" row with `queued`. (Full prompt: brief.md, Prompt 3, committed before I sent it.)
 
-When done, tell me each change in one line, and say whether any example had to change
-besides items 1 and 3. If an instruction conflicts with the contract, stop and ask me.
-- **Changed:** Nothing by hand. The assistant made the six changes of the prompt: acceptingApplications true in both GET /api/campaigns/current examples; one sentence that the mock accepts applications for c-2026 from the start; position id "required when a position is sent" in the position-input paragraph and in the PUT table; the first line under "## Changes" removed; the README row for GET /api/campaigns/current; the README Campaign status row with `queued`. One change was not on my list: the README file now ends with a newline (the last comment line shows as changed, its text is the same).
-- **Rejected:** Nothing. I kept the newline change because it does not change any content.
-- **What I ran:** I read the assistant's change view (Last Turn) for both files and compared every changed line with the six items of the prompt; the line counts match (02-campaigns.md +7 −6, README.md +3 −3; the extra README line is the newline). I did not run contract-check; the mock does not exist yet.
+Kept: all six changes.
 
-### 2026-11-27 — Entry 4 — mock skeleton (server, sign-in, auth, campaigns)
+Changed: nothing by hand. The assistant made the six changes. One change was not on my list: the README now ends with a newline (the last comment line shows as changed, its text is the same).
 
-- **Tool:** Codex
-- **Request:** Prompt 4 in brief.md (committed before I sent it), exactly as sent: Read first: CLAUDE.md, FRONTEND.md (How to run, Demo accounts), docs/api/README.md,
-docs/api/01-auth.md, docs/api/02-campaigns.md, tools/README (contract-check).
-The contract is what you follow. Never edit docs/api/. If the contract and what you
-build disagree, stop and tell me.
+Rejected: nothing. I kept the newline change because it does not change any content.
 
-Create the mock, started with `node mock/server.mjs`. Node built-in modules only (http, fs,
-url, crypto…); no npm package, no package.json needed for the mock.
+By hand: I read the assistant's change view (Last Turn) for both files and compared every changed line with the six items; the line counts match (02-campaigns.md +7 −6, README.md +3 −3; the extra README line is the newline). I did not run contract-check; the mock did not exist yet.
 
-1. Port from PORT (default 3001). One line in the console per request:
-   method, path, status, milliseconds (this is the request log we use to check
-   that the front end sends no repeated request).
-2. MOCK_MODE = normal | slow | error | empty (default normal), read once at start.
-   - slow: every data endpoint answers after 2000 ms.
-   - error: every data endpoint answers 500 INTERNAL.
-   - empty: lists and records are empty; GET /api/campaigns/current answers
-     404 NOT_FOUND.
-   - Sign-in (POST /api/auth/login) and GET /api/auth/me work in every mode and
-     are never delayed, so a person can always sign in.
-3. State is in memory, built at start; a restart gives the initial state again.
-4. Structure for two people: mock/server.mjs holds the http server, the router, the
-   mode handling, JSON reading, the error shape and the token check. Each contract file has
-   its own module that registers its routes: mock/routes/auth.mjs, mock/routes/campaigns.mjs.
-   My teammate will add mock/routes/applications.mjs, setup.mjs, schedule.mjs and
-   assessments.mjs later, so make adding a route module a one-line import and keep
-   the shared state in mock/state.mjs (one exported object per area).
-5. Implement exactly what docs/api/01-auth.md and 02-campaigns.md say: all 6 endpoints,
-   status codes, error shape, the order of checks of README, the demo accounts of
-   FRONTEND.md (the mock may hold their passwords), tokens token-<user id>, the
-   seed campaign c-2026 (published, acceptingApplications true, the four positions
-   of the contract), POST creating c-2027, publish -> queued while c-2026 is active,
-   and the 409 for removing a position that has applications (seed c-2026 with
-   applications for p-content; the other applications will come from my teammate:
-   keep the check in one function that reads state.applications, which is an empty
-   array for now and will be filled by his module — then p-content cannot be
-   removed only once it has some; tell me if this blocks the last example).
-6. An unknown path under /api answers 404 NOT_FOUND in the error shape; invalid JSON
-   answers 400 INVALID_JSON; never an HTML error page.
-7. Run `node tools/contract-check.mjs` on a freshly started mock and tell me the result.
-   Failures for endpoints whose contract file does not exist yet (03 to 06) are expected;
-   list them separately and tell me about every other failure.
+### 2026-11-27 — Mock skeleton: server, sign-in, auth, campaigns
+Tool: Codex.
 
-Change only mock/. When done, list the files you made and what you ran, and say
-what you could not check.. Follow-up in brief.md, committed before I sent it: the assistant stopped because Prompt 4 named tools/README, which does not exist; I told it to use tools/contract-check.mjs and the contract-check section of docs/api/README.md.
-- **Changed:** Nothing by hand. The assistant created mock/server.mjs, mock/state.mjs, mock/routes/auth.mjs and mock/routes/campaigns.mjs.
-- **Rejected:** Nothing.
-- **What went wrong:** The stop was my mistake, not the assistant's: I wrote a file name in the prompt without checking that it exists. The assistant did not invent a README; it stopped and asked. The 409 example of 02-campaigns.md (removing p-content) answers 400 because the mock has no applications yet; the assistant said this itself, and contract-check shows it as the only failure of 01 and 02.
-- **What I ran:** I started the mock and ran `node tools/contract-check.mjs --base http://localhost:3001` myself: 16 of 17 examples answered as written. My first run, with no mock running, printed ECONNREFUSED for all 17; I started the mock and ran it again. The 409 example fails as explained; the README line lists the endpoints of files 03 to 06, which do not exist yet. I started the mock in slow, error and empty mode and tried the campaign request and sign-in; the results were as expected (slow: the campaign answer is delayed and sign-in is not; error: 500 INTERNAL for the campaign, sign-in works; empty: 404 NOT_FOUND for the current campaign).
+Asked for: mock/server.mjs started with `node mock/server.mjs`, Node built-in modules only; the modes normal, slow, error and empty; a request log; sign-in and GET /api/auth/me working in every mode; the six endpoints of 01 and 02; the routes in one module per contract file (mock/routes/auth.mjs, mock/routes/campaigns.mjs) and the shared state in mock/state.mjs so that my teammate can add his modules. (Full prompt: brief.md, Prompt 4; the follow-up I sent when the assistant stopped: brief.md, "Follow-up to Prompt 4". Both committed before I sent them.)
 
-### 2026-11-27 — Entry 5 — React foundation (Prompt 5)
+Kept: all of it: mock/server.mjs, mock/state.mjs, mock/routes/auth.mjs, mock/routes/campaigns.mjs.
 
-- **Tool:** Codex
-- **Request:** Prompt 5 in brief.md (committed before I sent it), exactly as sent: Read first: CLAUDE.md (all of it: stack, API rules, routing, sign-in, forms, semantic and
-responsive rules), FRONTEND.md (Routes, Demo accounts), docs/api/README.md,
-docs/api/01-auth.md, docs/api/02-campaigns.md. The contract is what you follow; call only
-endpoints that are in it. Never edit docs/api/ or mock/. If you need something that the
-contract does not have, stop and tell me.
+Changed: nothing by hand.
 
-The PA#2 pages and stylesheet are in this repo (outside client/). Copy the PA#2 stylesheet
-to client/src/styles.css and keep its tokens; do not change the PA#2 files.
+Rejected: nothing.
 
-Build in client/ (Vite + React + react-router-dom, nothing else; plain CSS):
-1. Project: package.json (scripts dev, build, preview), index.html, vite.config.js with the
-   /api proxy to http://localhost:3001 in both server.proxy and preview.proxy, src/main.jsx.
-   Do not wrap the app in StrictMode (it sends every request twice in development).
-   Add client/.gitignore for node_modules (dist is committed later, not now).
-2. src/api.js: one request function. Relative /api paths only; adds Authorization: Bearer
-   <token> when signed in; reads the error shape of the contract into an ApiError with
-   status, code, message, fields; sends JSON, and FormData without setting Content-Type;
-   answers 204 with no body. No data, no URL of the mock, no password in client/src.
-3. Sign-in state: src/auth/AuthContext.jsx and a useAuth hook. The token is the only thing in
-   sessionStorage. On load, if there is a token, call GET /api/auth/me once (status
-   "loading" while it runs; a 401 clears the token). user = {id, name, role} comes only from
-   that answer or from the login answer. login(email, password) and logout(). Signing out
-   clears the token and the user.
-4. Guard: one component RequireRole (roles prop) written with <Navigate replace>, never
-   a redirect inside useEffect. Signed out -> /login?next=<current path and search>.
-   Wrong role -> the home of the user's own role (/executive, /applicant, /interviewer).
-   While the session is being restored show the loading state. `next` is used after
-   sign-in only if it starts with one "/" and not "//" and has no scheme; otherwise the
-   home of the role.
-5. Shared states in src/components: LoadingState, ErrorState (message + a Retry button
-   that calls a function, no page reload), EmptyState (message). A hook useLoad(fetcher,
-   deps) that sends one request per load, cancels with AbortController when the screen
-   unmounts or deps change, exposes {status: loading|error|empty|ready, data, error, reload}.
-6. Layout: <header> with the product name and a <nav> of <Link>s (Home; by role: the role's
-   own screens listed in FRONTEND.md; Sign in or Sign out as a <button>), <main>, <footer>
-   with one line of text only. Never <a href> to a page of the app.
-7. Routes: every route of the table in FRONTEND.md, plus a not-found screen. Role routes
-   are inside RequireRole. Except for / and /login, each screen is an empty page with its
-   own <h1> (the screen name) and one sentence "This screen is built in a later step";
-   a teammate and I will fill them. Keep each screen in its own file under src/pages/.
-8. /login: form with visible labels (E-mail, Password), checks required fields before
-   sending, one message per field tied with aria-describedby, the API's 400 field
-   messages on the matching fields, one message for a wrong e-mail or password (401, the
-   API's message), the submit button disabled while the request is out, what was typed
-   stays after an error. After success go to `next` or the home of the role.
-9. /: the Visitor's campaign view (C1) from GET /api/campaigns/current: name, club,
-   description, instructions, opens and closes (formatted in Vietnam time, Asia/Ho_Chi_Minh,
-   in a readable form), the positions grouped by department with quota, description and
-   requirements, and counts of positions and openings computed from the data. Apply for a
-   position is a <Link>: signed out -> /login?next=/applicant/apply/<position id>; signed in
-   as Applicant -> /applicant/apply/<position id>; other roles do not see Apply. If
-   acceptingApplications is false show the text "Applications are closed" instead of Apply;
-   never compare a date with the browser's clock. Loading, error with Retry, and empty
-   (404 NOT_FOUND: a message that there is no open campaign, counts 0) states.
-10. CSS: mobile-first, the rules of the "Semantic and responsive rules" of CLAUDE.md (spacing
-    scale on :root, 44 px targets, 360/768/1280, one h1, landmarks, no !important).
+What went wrong: the stop was my mistake, not the assistant's: I wrote the file name tools/README in the prompt without checking that it exists. The assistant did not invent a README; it stopped and asked, and I told it to use tools/contract-check.mjs and the contract-check section of docs/api/README.md. The 409 example of 02-campaigns.md (removing p-content) answered 400 because the mock had no applications yet; the assistant said so itself.
 
-Run `npm run build` in client/ and tell me the result. Run `npx vite preview` with the mock
-started and tell me what you opened. Say what you did not check. Do not claim a check you
-did not run. Change only client/ and .gitignore if needed.
-- **Changed:** Nothing by hand. The assistant created client/ (Vite config with the /api proxy, api.js, auth context and guard, shared loading/error/empty components, layout, the routes of FRONTEND.md, the login screen and the Visitor campaign view).
-- **Rejected:** Nothing.
-- **What went wrong:** The page was blank in the browser: "Uncaught ReferenceError: React is not defined at main.jsx:44".
-- **Commit:** Prompts 5, 6 and 7 are in one commit: I committed after the third request, not after each.
-- **What I ran:** `npm install` and `npm run dev` with the mock running; I opened the pages and read the browser console. After the fixes of the next two entries I went through the pages again: home page; Apply asks to sign in; a protected route when signed out goes to /login?next=…; sign-in with the three roles; reload keeps the session; a role opening another role's route goes to its own home; sign-out; an unknown path; Session Storage holds only the token; the mock's log shows one request per page load; `npm run build`; the mock in error mode with Retry after it was back to normal.
+By hand: I started the mock and ran `node tools/contract-check.mjs --base http://localhost:3001` myself: 16 of 17 examples answered as written. My first run, with no mock running, printed ECONNREFUSED for all 17; I started the mock and ran it again. The 409 example was the only failure of 01 and 02, as explained; the README line listed the endpoints of files 03 to 06, which did not exist yet. I started the mock in slow, error and empty mode and tried the campaign request and sign-in: slow delayed the campaign answer and not sign-in; error answered 500 INTERNAL for the campaign and sign-in worked; empty answered 404 NOT_FOUND for the current campaign.
 
-### 2026-11-27 — Entry 6 — fix "React is not defined" (Prompt 6)
+### 2026-11-27 — React foundation: router, sign-in, guard, home
+Tool: Codex.
 
-- **Tool:** Codex
-- **Request:** Prompt 6 in brief.md (committed before I sent it), exactly as sent: In the browser (npm run dev, http://localhost:5173/) the page is blank. Console:
-"Uncaught ReferenceError: React is not defined at main.jsx:44:52".
-Find the cause and fix it with the smallest change (for example the JSX transform in
-vite.config.js, or a missing import). Do not add a dependency without telling me first;
-if the fix needs one (for example @vitejs/plugin-react), stop and ask me. Change only
-client/. Do not touch docs/api/ or mock/. Then run `npm run build` and tell me
-what you ran; do not say that the page works unless you opened it (npm run dev) and
-saw the campaign.
-- **Changed:** Nothing by hand. The assistant's fix, in client/src/styles.css (+4 −1): the grid layout that the PA#2 stylesheet set on `body` (`grid-template-columns: 14rem minmax(0, 1fr)` in the `@media (min-width: 1280px)` block) now has `#root` as its selector, and a `#root { display: grid; … }` rule was added. The React app sits inside `<div id="root">`, so the header, nav, main and footer are now the grid items instead of `#root` being one cell.
-- **Rejected:** Nothing.
-- **Commit:** same commit as Prompt 5.
-- **What I ran:** I restarted npm run dev and reloaded the page; the campaign appeared. I ran npm run build.
+Asked for: client/ with Vite, React Router and plain CSS from PA#2; one request function (api.js); the sign-in state in a context with the token in sessionStorage; one guard for the three roles with `<Navigate replace>`; shared loading, error (with Retry) and empty states and a `useLoad` hook; the layout; every route of FRONTEND.md (empty screens for my teammate and me to fill); the sign-in screen; and the Visitor's campaign view. (Full prompt: brief.md, Prompt 5, committed before I sent it.)
 
-### 2026-11-27 — Entry 7 — page layout at wide widths (Prompt 7)
+Kept: all of it: the Vite config with the /api proxy, api.js, the auth context and guard, the shared components, the layout, the routes, the sign-in screen and the campaign view.
 
-- **Tool:** Codex
-- **Request:** Prompt 7 in brief.md (committed before I sent it), exactly as sent: In the browser at 1900 px wide (npm run dev) the whole app is squeezed into a column about 280 px
-wide at the left; the rest of the page is empty. The campaign data shows correctly.
-My guess is that the PA#2 stylesheet lays out the direct children of <body> (a grid or flex
-with a 280 px column) and the app now sits inside <div id="root">, which becomes one cell.
-Find the real cause in client/src/styles.css and fix it in CSS (or with the smallest change in
-the layout component). Keep the rules of CLAUDE.md: mobile-first (base styles for 360 px,
-@media (min-width: 768px) and (min-width: 1280px)), the spacing scale, no !important, no
-inline style for layout, no horizontal scroll.
-Check at 360, 768 and 1280 px that the header, nav, main and footer use the full width and that
-document.documentElement.scrollWidth > document.documentElement.clientWidth is false. Change only
-client/. Tell me the cause you found and what you checked; do not claim a width you did not test.
-- **Changed:** Nothing by hand. The assistant's fix, in client/src/styles.css (+4 −1): the grid layout that the PA#2 stylesheet set on `body` (`grid-template-columns: 14rem minmax(0, 1fr)` in the `@media (min-width: 1280px)` block) now has `#root` as its selector, and a `#root { display: grid; … }` rule was added. The React app sits inside `<div id="root">`, so the header, nav, main and footer are now the grid items instead of `#root` being one cell.
-- **Rejected:** Nothing.
-- **What went wrong:** At 1900 px the whole app was squeezed into a column of about 280 px. I saw it with my own eyes; the build and the console showed nothing.
-- **Commit:** same commit as Prompt 5.
-- **What I ran:** I checked the page at 360, 768 and 1280 px and ran `document.documentElement.scrollWidth > document.documentElement.clientWidth` in the console (false at each width); sign-in and routes with the three accounts; the mock in error mode with Retry; a search of client/src for `!important`, `style=`, `<a href` and demo passwords (nothing found).
+Changed: nothing by hand. Prompts 5, 6 and 7 are in one commit: I committed after the third request, not after each.
 
+Rejected: nothing.
+
+What went wrong: the page was blank in the browser: "Uncaught ReferenceError: React is not defined at main.jsx:44". I saw it in the browser console when I ran `npm run dev`.
+
+By hand: I ran `npm install` and `npm run dev` with the mock running, opened the pages and read the browser console. After the fixes of the next two entries I went through the pages again: the home page; Apply asks to sign in; a protected route when signed out goes to /login?next=…; sign-in with the three roles; a reload keeps the session; a role opening another role's route goes to its own home; sign-out; an unknown path; Session Storage holds only the token; the mock's log shows one request per page load; `npm run build`; the mock in error mode with Retry after it was back to normal.
+
+### 2026-11-27 — Fix "React is not defined"
+Tool: Codex.
+
+Asked for: find the cause of the blank page and fix it with the smallest change; no new dependency without asking. (Full prompt: brief.md, Prompt 6, committed before I sent it.)
+
+Kept: the fix.
+
+Changed: nothing by hand. The assistant's fix: one line added to client/vite.config.js, `esbuild: { jsx: 'automatic' }` inside `defineConfig` (+1 −0), so JSX no longer needs `React` in scope. No dependency was added. Same commit as Prompt 5.
+
+Rejected: nothing.
+
+By hand: I restarted `npm run dev` and reloaded the page; the campaign appeared. I ran `npm run build`.
+
+### 2026-11-27 — Page layout at wide widths
+Tool: Codex.
+
+Asked for: find the cause of the layout at 1900 px, where the whole app sat in a column of about 280 px, and fix it in CSS (or with the smallest change in the layout component), keeping the rules of CLAUDE.md; check at 360, 768 and 1280 px. (Full prompt: brief.md, Prompt 7, committed before I sent it.)
+
+Kept: the fix.
+
+Changed: nothing by hand. The assistant's fix, in client/src/styles.css (+4 −1): the grid layout that the PA#2 stylesheet set on `body` (`grid-template-columns: 14rem minmax(0, 1fr)` in the `@media (min-width: 1280px)` block) now has `#root` as its selector, and a `#root { display: grid; … }` rule was added. The React app sits inside `<div id="root">`, so the header, nav, main and footer are now the grid items instead of `#root` being one cell. Same commit as Prompt 5.
+
+Rejected: nothing.
+
+What went wrong: at 1900 px the whole app was squeezed into a column of about 280 px. I saw it with my own eyes; the build and the console showed nothing.
+
+By hand: I checked the page at 360, 768 and 1280 px and ran `document.documentElement.scrollWidth > document.documentElement.clientWidth` in the console (false at each width); sign-in and routes with the three accounts; the mock in error mode with Retry; a search of client/src for `!important`, `style=`, `<a href` and demo passwords (nothing found).
 ### 2026-11-28 — Contract: docs/api/06-assessments.md
 Tool: Codex.
 
