@@ -5,6 +5,138 @@ Assistants: Claude (claude.ai chat) for planning and review; Kiro / Codex (agent
 
 ## Member A — Đào Duy Long (24127443)
 
+### Prompt 1 — Kiro: write docs/api/03-setup.md, 04-applications.md and 05-schedule.md
+ 
+```
+You are helping with CSC13008 PA#3 (ClubFlow). We work contract-first: today you write
+ONLY the API contract. Do not write or change any code.
+ 
+READ FIRST, in this order: CLAUDE.md, docs/clubflow-business-spec.md, docs/api/README.md,
+docs/api/01-auth.md, docs/api/02-campaigns.md, tools/contract-check-README.md (the format
+rules the grader's tool uses), and mock/data/ (read-only, to see the ids already used).
+ 
+TASK: create exactly three files and nothing else:
+ 
+- docs/api/03-setup.md: interviewers with the positions they cover and their available slots;
+  rooms chosen from the existing list; one slot duration for the campaign (15, 20 or 30 minutes).
+ 
+- docs/api/04-applications.md: list with search, filter, sort, pagination and statistics; CSV
+  export; one application (role-aware); apply with the fixed form (student info, CV as PDF up
+  to 5 MB, statement up to 300 words, availability chosen from the club's slots) as a curl/sh
+  multipart example; duplicate application for the same position; campaign closed; shortlist or
+  reject one application; internal note; CV download.
+ 
+- docs/api/05-schedule.md: generate a draft (date, time window, duration); read the draft;
+  Edit and Resolve an entry; + Assign Slot for an Unassigned application; Save Changes (keeps
+  the draft only); export the table as CSV; the closing of applications; Approve & Confirm;
+  the interviewer's assigned interviews; what the applicant sees once confirmed.
+ 
+You may also add the rows for these endpoints to the endpoint table in docs/api/README.md.
+Do not touch anything else (mock/, client/, 01, 02, 06).
+ 
+SHARED FACTS: campaign c-2026; users u-exec, u-studenta, u-int-content (Nam),
+u-int-comms (Hân); token names exec, studentA, int-content, int-comms (check FRONTEND.md
+for any other); positions with the p-… ids already in 02; interview ids e-01 (A01) and
+e-02 (A02), and an interview id is the id of its schedule entry. Applications are A01–A24:
+A01 = Student A / Content, A02 = Student A / Communications, both submitted when the mock
+starts. Statuses: submitted, shortlisted, rejected. Schedule row statuses: proposed,
+unassigned (with a reason), conflict (naming what overlaps). Use the error shape, field
+naming and style of README and 02. Keep ids and names exactly as they are there.
+ 
+FOR EVERY ENDPOINT: who may call it (roles); path and query parameters; body fields with
+type, required or not, and limits; the success answer; every error answer that can happen
+(400 with a message per field, 401, 403, 404, 409 where they apply); at least one example.
+At the end of each file add a "## Changes" section (empty list with a header line is fine
+for now).
+ 
+RULES THAT MATTER:
+ 
+1. Examples follow tools/contract-check-README.md exactly: a request block then its answer
+   block, both fenced http; {{token:name}} for tokens; no "…" in request bodies; "…" only
+   where the answer may vary. The tool compares the status and every field name at every
+   depth, so the answer example must show exactly the fields the server will return.
+ 
+2. All examples run in file order on one fresh mock: README, then 01 … 06, top to bottom.
+   Write them so they work in that order. State left by 02: c-2026 published and still
+   accepting applications. 04 must end with A01 and A02 both shortlisted and each decided
+   by its own request (show that deciding A01 leaves A02 unchanged). A successful apply by
+   studentA goes to a third position (not Content, not Communications) and returns the next
+   id (A25); applying again to Content opens A01 (409, per the README error shape, with the
+   existing application id).
+ 
+3. In 05, the Approve & Confirm example that is REFUSED (409, naming the Unassigned and
+   Conflict applications) comes BEFORE the one that succeeds. Use the brief's story: A01
+   and A02 both at 09:00–09:20 gives a real overlap (same applicant) and blocks
+   confirmation; one is moved, the draft is checked again, then the campaign's applications
+   are closed, then confirm succeeds. At the end of 05, A01 and A02 are confirmed at
+   different times, and edits or regeneration answer 409.
+ 
+4. Counts are always computed from the rows: in every example, the numbers in a summary or
+   statistics object must add up to the rows shown (proposed + unassigned + conflict = rows).
+   No person is both an applicant and an interviewer. A Conflict is a real overlap of the
+   same applicant, interviewer or room. Internal notes are never shown to applicants or
+   interviewers. The word "verified" never appears.
+ 
+5. Errors that depend on a later state (for example editing after confirmation) may be
+   described in prose and shown by an example only where the state exists.
+ 
+6. Do not invent endpoints the screens do not need. Do not edit 01, 02 or 06; if something
+   there blocks you (for example no endpoint to close applications, or an error shape that
+   cannot carry the existing application id), STOP and list it at the top of your reply
+   instead of guessing.
+ 
+When done, reply with: the endpoint table (method, path, roles, file) you added; every
+assumption you made; and every conflict with 01 or 02.
+```
+ 
+### Prompt 2 — Kiro: fix 03-setup.md, 04-applications.md and 05-schedule.md (four problems)
+ 
+```
+Fix docs/api/04-applications.md and 05-schedule.md and 03-setup.md only.
+Do not touch other files.
+ 
+(a) The mock will seed 24 applications A01-A24 (A01 and A02 = Student A, both submitted;
+the others belong to other applicants, none shortlisted). Update every example in 04 so
+totals, summaries, stats and the p-design filter are consistent with 24 applications; the
+apply example still returns A25.
+ 
+(b) Interviewer assignment in 03/05 must respect positions: the manual assignment of e-03
+must use an interviewer who covers p-events; add p-events to that interviewer in 03 and
+change the Unassigned reason to a missing slot or room.
+ 
+(c) Use only rooms listed in the 03 PUT example in 05.
+ 
+(d) Remove the "…" body from the CSV export answers.
+ 
+List every change you made. If you think an endpoint is missing, stop and say so.
+```
+ 
+### Prompt 3 — Kiro: fix 05-schedule.md only: availability-respecting edit sequence
+ 
+```
+Fix only docs/api/05-schedule.md. Do not touch other files.
+ 
+Problem: after "+ Assign Slot", e-03 (A25, u-int-content) sits at s-3 but u-int-content
+is only available s-1 and s-2 (03-setup.md). A manual edit must still respect both
+parties' availability.
+ 
+New edit sequence, all valid at every step:
+ 
+1. PATCH e-02 body {"slotId":"s-3"} (resolves the conflict). e-01 stays at s-1,
+   e-03 stays unassigned.
+ 
+2. PATCH e-01 body {"slotId":"s-2","room":"Room B-202"}. This frees s-1.
+ 
+3. PATCH e-03 body {"slotId":"s-1","room":"Room A-101"}; status becomes proposed.
+ 
+Final: e-03 = 09:00-09:20 Room A-101, e-01 = 09:20-09:40 Room B-202,
+e-02 = 09:40-10:00 Room B-202. Update every later answer to match: the intermediate PATCH
+answers, Save, Confirm success, post-confirm 409 examples, GET /api/interviews/mine
+(u-int-content sees e-03 then e-01, ordered by start), GET /api/applications/mine
+(A01 09:20 Room B-202, A02 09:40 Room B-202, A25 09:00 Room A-101), and any prose
+describing the sequence. Keep summary counts equal to the rows. List every change.
+```
+
 ## Member B — Nguyễn Hữu Tường (24127584)
 
 ### Messages to Claude, before the contract

@@ -211,7 +211,57 @@ By hand: I compared the screenshot with the source before changing anything.
 
 ### Member A — Đào Duy Long (24127443)
 
-(Long ghi các entry của mình ở đây.)
+### 2026-11-28 — Contract: docs/api/03-setup.md, 04-applications.md, 05-schedule.md (first version)
+Tool: Kiro (agentic session in the repository).
+
+Asked for: the three contract files for interview setup (03), applications (04) and schedule (05), with the shared facts (campaign c-2026, users, positions, application ids A01–A24, slot ids, entry ids e-01 and e-02) and six rules about example order, format, counts and state progression. (Full prompt: brief.md, Member A, Prompt 1.)
+
+Kept: all three files as written. The endpoint table in docs/api/README.md already had every row (it was written earlier with all 29 endpoints), so README needed no edit. Design decisions kept: 03 defines slots with start and end and a server-assigned id (s-1, s-2, s-3), duration 20 minutes, rooms Room A-101 and Room B-202; 04 uses `multipart/form-data` for POST /api/applications and returns `error.existingId` on the duplicate-position 409; 05 puts the refused confirm before the PATCH fixes, and shows the closed-campaign apply error in 05, where that state exists (rule 5).
+
+Changed: nothing by hand. The assistant created all three files (10 681, 22 276 and 33 162 bytes).
+
+Rejected: no file. I kept all three as written, because the structure and the field names were right; only the examples needed fixing.
+
+What went wrong: the assistant made one assumption and left four errors, all caught in the next round. (1) The mock seeds no applications, but the examples assumed A01 and A02 exist; the assistant noted this as an assumption. (2) GET /api/applications showed total 2 (only A01 and A02) instead of 24, and the stats showed totalApplicants 1. (3) e-03 (A25 / p-events) was assigned to u-int-content, but 03 did not give u-int-content p-events, so the Unassigned reason "No interviewer is assigned to this position" contradicted the setup. (4) The Edit PATCH example moved e-01 to Room A-102, which is not in the room list of the 03 PUT example. (5) The CSV export answer blocks had a bare `…` body.
+
+By hand: I read every example block by block to check request → answer pairing, field names, and that no request body contains `…`. I ran `git diff -- docs/api/01-auth.md docs/api/02-campaigns.md mock/ client/`: empty, so the assistant touched only the three new files.
+
+### 2026-11-28 — Fix 03/04/05: 24-application counts, p-events coverage, rooms, CSV bodies
+Tool: Kiro.
+
+Asked for: four fixes. (a) Make every total, summary and statistic in 04 consistent with 24 seeded applications (A01 and A02 are Student A's, both submitted; none of the others shortlisted), and the apply example still returns A25. (b) Give the interviewer who takes e-03 p-events in 03, and change the Unassigned reason to a missing slot or room. (c) Use only rooms from the 03 PUT example in 05. (d) Remove the `…` body from the CSV export answers. (Full prompt: brief.md, Member A, Prompt 2.)
+
+Kept: all example structures, field names and status codes.
+
+Changed: nothing by hand. The assistant's changes:
+- 03-setup.md: u-int-content positions `["p-content","p-design"]` → `["p-content","p-design","p-events"]`.
+- 04-applications.md: list example total 2 → 24, summary submitted 2 / rejected 0 → 2 / 22; stats total 2 → 24, rejected 0 → 22, totalApplicants 1 → 23; the p-design filter example replaced with 4 rejected applications (A05, A09, A14, A20); an empty-state example (`q=nobody`) added; the CSV export answer's `…` body removed.
+- 05-schedule.md: the e-03 Unassigned reason changed to "No free slot matches both the applicant's availability and the interviewer's available slots." in the generate, GET schedule and Resolve answers; the Edit PATCH body `{"room":"Room A-102"}` → `{"room":"Room B-202"}`; every schedule object that had e-01 in Room A-102 updated to Room B-202 (Edit, Save, Confirm success, post-confirm PATCH 409, generate 409, GET /api/interviews/mine, GET /api/applications/mine); the CSV export answer's `…` body removed.
+
+Not in the prompt (the assistant's own choices; I did not ask for these): A03–A24 are `rejected` (the prompt said only "none shortlisted"); u-int-content availableSlots reduced from `["s-1","s-2","s-3"]` to `["s-1","s-2"]` in 03; A25's availability reduced from `["s-1","s-2","s-3"]` to `["s-1","s-3"]` in 04 and 05. These led to the problem fixed in the next entry.
+
+Rejected: none of the four fixes. I also kept the three extra choices; the availability limits caused the problem that the next entry fixes.
+
+By hand: I checked request → answer pairing (18 pairs in 04, 16 in 05, 7 in 03, all matching); `grep` for Room A-102 in 05 (empty); `git diff -- docs/api/01-auth.md docs/api/02-campaigns.md mock/ client/` (empty).
+
+### 2026-11-28 — Fix 05-schedule.md: availability-respecting edit sequence
+Tool: Kiro.
+
+Asked for: a new edit sequence in 05 where every step respects both parties' availability, because after "+ Assign Slot" e-03 (A25, u-int-content) sat at s-3 but u-int-content is available only at s-1 and s-2. New sequence: (1) PATCH e-02 → s-3; (2) PATCH e-01 → s-2 and Room B-202, which frees s-1; (3) PATCH e-03 → s-1 and Room A-101. Final: e-03 09:00–09:20 Room A-101, e-01 09:20–09:40 Room B-202, e-02 09:40–10:00 Room B-202, with every later answer updated and the summary counts equal to the rows. (Full prompt: brief.md, Member A, Prompt 3.)
+
+Kept: all endpoints, field names and status codes; the refused-confirm example; the closing and second-confirm examples.
+
+Changed: nothing by hand. The assistant's changes:
+- Resolve PATCH e-02: body `{"slotId":"s-2"}` → `{"slotId":"s-3"}`; e-02 now 09:40–10:00; e-03 stays unassigned; summary proposed 2 / unassigned 1 / conflict 0.
+- Edit PATCH e-01: body `{"slotId":"s-2","room":"Room B-202"}`; e-01 now 09:20–09:40; e-03 still unassigned, reason "No slot assigned yet; assign one manually."; summary 2 / 1 / 0.
+- + Assign Slot PATCH e-03: body `{"slotId":"s-1","room":"Room A-101"}`; all three proposed; summary 3 / 0 / 0.
+- Save, Confirm success and the post-confirm prose updated to the final times; Confirm summary confirmed 3.
+- GET /api/interviews/mine: u-int-content sees e-03 (09:00) then e-01 (09:20). GET /api/applications/mine: A01 09:20 Room B-202, A02 09:40 Room B-202, A25 09:00 Room A-101.
+- The PATCH description now says slotId must be in both the applicant's availability and the interviewer's available slots, otherwise 400 VALIDATION; the state preamble gained a paragraph with the setup constraints from 03.
+
+Rejected: no step of Kiro's rewrite. I had told it to leave the endpoints, the refused-confirm example and the closing example as they were, and they stayed unchanged.
+
+By hand: I checked request → answer pairing (16 pairs, all matching) and grepped for Room A-102 (empty). Availability check: s-3 ∈ u-int-comms `["s-1","s-2","s-3"]`; s-2 ∈ u-int-content `["s-1","s-2"]`; s-1 is in both A25 `["s-1","s-3"]` and u-int-content, and free after e-01 moved. `git diff -- docs/api/01-auth.md docs/api/02-campaigns.md mock/ client/` (empty).
 
 ---
 
