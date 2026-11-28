@@ -459,3 +459,47 @@ Check at 360, 768 and 1280 px that the header, nav, main and footer use the full
 document.documentElement.scrollWidth > document.documentElement.clientWidth is false. Change only
 client/. Tell me the cause you found and what you checked; do not claim a width you did not test.
 ```
+### Prompt 9 — write docs/api/06-assessments.md.
+```
+Read first: CLAUDE.md, docs/api/README.md (conventions, roles, the endpoint table, the error shape, order of
+checks), 01-auth.md (form of a file), 04-applications.md (application object and what each role sees),
+05-schedule.md (entries, the interview id is the entry id, the end state: schedule confirmed with
+e-01 = A01 / u-int-content, e-02 = A02 / u-int-comms, e-03 = A25 / u-int-content; the example of
+GET /api/interviews/mine already in 05) and docs/clubflow-business-spec.md (assessments, results, notifications).
+Write docs/api/06-assessments.md only. Do not edit any other file. If you think 04 or 05 must change, stop and
+tell me what and why: my teammate owns them. Do not add an endpoint. Say in one sentence at the top which
+state the examples start from (the end of 05-schedule.md).
+
+Endpoints of the table whose File column is 06-assessments.md:
+1. GET /api/interviews/mine - Interviewer only. Items have the fields of the example in 05-schedule.md plus
+   `assessment` (null, or the assessment object). Ordered by start. Empty `{"items": []}` before the schedule is
+   confirmed. Tell me that the example in 05 needs "assessment": null; write your own example for u-int-comms.
+2. POST /api/interviews/:id/assessment - only the Interviewer assigned to that interview (:id is the schedule
+   entry id). Body: `comment` (string, required, 1-2000 characters), `score` (integer 1-5, optional),
+   `suggestion` ("pass" or "fail", optional). Decision Q-04: a simple comment form, score and suggestion are
+   optional. Refused with 409 until the schedule is confirmed, and with 409 when this interview already has an
+   assessment (one per interview). Another interviewer: 403. Unknown id: 404. 201 answers the assessment:
+   interviewId, applicationId, comment, score, suggestion (null when not sent), submittedAt.
+3. PUT /api/applications/:id/result - Executive only. Body: `result` ("pass" or "fail"). Only for a shortlisted
+   application whose schedule is confirmed (409 otherwise); can be changed until results are published (409
+   after). The applicant does not see it before publication. Answers the application object, Executive view.
+4. POST /api/campaigns/:id/results/publish - Executive only, no body. 409 naming every shortlisted application
+   without a recorded result; 409 when already published. Success 200: {"campaignId": "…", "published": <number>}.
+   It creates one in-app notification for each published result (decision Q-05: in-app only, no e-mail).
+5. GET /api/notifications - Applicant only: {"items": [{"id", "applicationId", "message", "createdAt"}]},
+   newest first, only the caller's, empty before publication. The message names the position and the result.
+
+Additions to the application object, for the Executive view only (write them in a section "Additions to the
+application object"): `assessment` (the assessment object or null), `result` is the recorded value (null until
+recorded), `resultPublished` (boolean). The Applicant sees `result` only after publication; the Interviewer never
+sees `result`, `note`, e-mail or phone.
+
+Examples, in this order, with {{token:int-content}}, {{token:int-comms}}, {{token:exec}}, {{token:studentA}}:
+mine for int-comms (e-02); assessment on e-01 by int-content with comment, score and suggestion (201); the same
+again (409); int-comms on e-01 (403); assessment without a comment (400, fields); unknown interview (404); with no
+token (401); as studentA (403); notifications for studentA before publication (empty); publish before all results
+are recorded (409 naming them); record results for A01 pass, A02 fail, A25 pass; one invalid result value (400);
+a result recorded by studentA (403); publish (200); publish again (409); notifications for studentA (three items);
+GET /api/applications/mine for studentA showing the results. End with an empty "## Changes".
+When you finish, tell me which files you changed and which checks you ran. Do not claim a check you did not run.
+```
