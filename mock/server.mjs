@@ -3,17 +3,21 @@ import { URL } from 'node:url';
 import { resetState, state } from './state.mjs';
 import { registerAuthRoutes } from './routes/auth.mjs';
 import { registerCampaignRoutes } from './routes/campaigns.mjs';
+import { registerSetupRoutes } from './routes/setup.mjs';
+import { registerApplicationRoutes } from './routes/applications.mjs';
+import { registerScheduleRoutes } from './routes/schedule.mjs';
 
 const port = Number(process.env.PORT || 3001);
 const mode = ['normal', 'slow', 'error', 'empty'].includes(process.env.MOCK_MODE) ? process.env.MOCK_MODE : 'normal';
 resetState({ empty: mode === 'empty' });
 
 class ApiError extends Error {
-  constructor(status, code, message, fields) {
+  constructor(status, code, message, fields, extra) {
     super(message);
     this.status = status;
     this.code = code;
     this.fields = fields;
+    this.extra = extra;
   }
 }
 
@@ -32,13 +36,16 @@ const router = {
 // Adding another contract module is one import above and one registration here.
 registerAuthRoutes(router);
 registerCampaignRoutes(router);
+registerSetupRoutes(router);
+registerApplicationRoutes(router);
+registerScheduleRoutes(router);
 
 const json = (response, status, body) => {
   response.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
   response.end(JSON.stringify(body));
 };
 
-const errorBody = (code, message, fields) => ({ error: { code, message, ...(fields ? { fields } : {}) } });
+const errorBody = (code, message, fields, extra) => ({ error: { code, message, ...(fields ? { fields } : {}), ...(extra || {}) } });
 const delay = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 
 function readJson(request) {
@@ -81,7 +88,7 @@ function requestContext(request, route, params) {
     requireRole: (user, role) => {
       if (user.role !== role) throw new ApiError(403, 'FORBIDDEN', `You may not ${role === 'executive' ? 'create campaigns' : 'call this endpoint'}.`);
     },
-    fail: (status, code, message, fields) => { throw new ApiError(status, code, message, fields); },
+    fail: (status, code, message, fields, extra) => { throw new ApiError(status, code, message, fields, extra); },
     validation: (fields, message) => { throw new ApiError(400, 'VALIDATION', message, fields); }
   };
 }
@@ -102,7 +109,18 @@ const server = http.createServer(async (request, response) => {
     const result = await route.handler(requestContext(request, route, params));
     if (route.options.data && mode === 'slow') await delay(2000);
     status = result.status;
-    json(response, status, result.body);
+    if (result.csv) {
+      response.writeHead(status, { 'Content-Type': 'text/csv; charset=utf-8' });
+      response.end(result.body);
+    } else if (result.pdf) {
+      response.writeHead(status, {
+        'Content-Type': 'application/pdf',
+        'Content-Disposition': `attachment; filename="cv-${result.id}.pdf"`
+      });
+      response.end(result.body);
+    } else {
+      json(response, status, result.body);
+    }
   } catch (error) {
     const apiError = error instanceof ApiError ? error : new ApiError(500, 'INTERNAL', 'An unexpected server error occurred.');
     if (!response.headersSent && mode === 'slow') {
@@ -110,7 +128,7 @@ const server = http.createServer(async (request, response) => {
       if (route?.options.data) await delay(2000);
     }
     status = apiError.status;
-    json(response, status, errorBody(apiError.code, apiError.message, apiError.fields));
+    json(response, status, errorBody(apiError.code, apiError.message, apiError.fields, apiError.extra));
   } finally {
     console.log(`${request.method} ${url.pathname} ${status} ${Date.now() - started}ms`);
   }

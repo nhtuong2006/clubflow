@@ -133,6 +133,12 @@ export function registerCampaignRoutes(router) {
       assertPublishedChangesAllowed(ctx, previous, replacement);
     }
     const index = ctx.state.campaigns.items.indexOf(previous);
+    if (previous.status === 'published' || previous.status === 'queued') {
+      // Recompute acceptingApplications when closesAt changes
+      if (replacement.closesAt) {
+        replacement.acceptingApplications = Date.parse(replacement.closesAt) > Date.now();
+      }
+    }
     ctx.state.campaigns.items[index] = replacement;
     return { status: 200, body: replacement };
   });

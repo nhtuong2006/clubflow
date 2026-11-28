@@ -1,3 +1,6 @@
+import { seedApplications, seedStudentUsers } from './data/applications.mjs';
+import { seedSetup } from './data/setup.mjs';
+
 const seedPositions = [
   {
     id: 'p-content',
@@ -46,22 +49,31 @@ const seedCampaign = () => ({
   positions: seedPositions.map((position) => ({ ...position }))
 });
 
-export const auth = {
-  users: [
-    { id: 'u-exec', name: 'Executive', role: 'executive', email: 'exec@clubflow.test', password: 'exec-demo' },
-    { id: 'u-studenta', name: 'Student A', role: 'applicant', email: 'studenta@clubflow.test', password: 'studenta-demo' },
-    { id: 'u-int-content', name: 'Content Interviewer', role: 'interviewer', email: 'int-content@clubflow.test', password: 'int-content-demo' },
-    { id: 'u-int-comms', name: 'Communications Interviewer', role: 'interviewer', email: 'int-comms@clubflow.test', password: 'int-comms-demo' }
-  ]
-};
+const baseUsers = [
+  { id: 'u-exec', name: 'Executive', role: 'executive', email: 'exec@clubflow.test', password: 'exec-demo' },
+  { id: 'u-studenta', name: 'Student A', role: 'applicant', email: 'studenta@clubflow.test', password: 'studenta-demo' },
+  { id: 'u-int-content', name: 'Content Interviewer', role: 'interviewer', email: 'int-content@clubflow.test', password: 'int-content-demo' },
+  { id: 'u-int-comms', name: 'Communications Interviewer', role: 'interviewer', email: 'int-comms@clubflow.test', password: 'int-comms-demo' }
+];
+
+export const auth = { users: [...baseUsers, ...seedStudentUsers] };
 
 export const campaigns = { items: [], nextId: 2027 };
 export const applications = [];
-export const state = { auth, campaigns, applications };
+export const setup = { data: null };
+export const schedule = { data: null };
+export const state = { auth, campaigns, applications, setup, schedule };
 
 export function resetState({ empty = false } = {}) {
   campaigns.items.splice(0, campaigns.items.length);
   applications.splice(0, applications.length);
   campaigns.nextId = 2027;
-  if (!empty) campaigns.items.push(seedCampaign());
+  setup.data = null;
+  schedule.data = null;
+  if (!empty) {
+    campaigns.items.push(seedCampaign());
+    const seeded = seedApplications();
+    applications.push(...seeded);
+    setup.data = seedSetup();
+  }
 }
