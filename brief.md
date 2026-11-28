@@ -359,6 +359,69 @@ Build C4, the interview setup:
   is enabled only after a successful save.
 ```
 
+### Prompt 9 — Kiro: build C7, the Applications review screen (/executive/applications)
+
+```
+COMMON RULES. Work in client/ only. Tường's foundation is in place and was checked:
+api.js (JSON and FormData only; it returns { } for 204 and throws ApiError with code,
+message and fields), AuthContext, RequireRole, LoadingState / ErrorState / EmptyState,
+useLoad (returns { status, data, error, reload } with status loading | ready | empty |
+error, aborts on unmount), the layout, main.jsx with the routes, and one stub page per
+screen. Read first: CLAUDE.md (all of it), FRONTEND.md (Routes, Demo accounts),
+docs/api/README.md, the contract files named below, then the existing client/src (api.js,
+useLoad, the shared components, the stub of your screen).
+Never edit docs/api/ or mock/. Do not edit Tường's files (api.js, auth/, components/,
+layout, main.jsx, existing rules of styles.css): put your screen in its own file under
+src/pages/ (replace the stub's content, keep its route and file name) and add your CSS
+as a new numbered section at the end of client/src/styles.css. If you need a change in a
+shared file, or an endpoint that the contract does not have, STOP and tell me instead of
+guessing.
+Rules for every screen: all data through api.js and useLoad (one request per load, no
+repeated request, AbortController on unmount); loading, error with Retry, and empty
+states; one message per field from the API's 400 `fields`, tied with aria-describedby;
+the submit button disabled while a request is out; what the user typed stays after an
+error; times shown in Asia/Ho_Chi_Minh; never compare a date with the browser's clock;
+semantic landmarks and one h1; mobile-first at 360/768/1280, 44 px targets, spacing
+scale, no !important, no inline style for layout, never <a href> to a page of the app;
+the word "verified" never appears.
+When done: run `npm run build`; start the mock fresh (`node mock/server.mjs`), sign in as
+the Executive and walk through the screen; read the mock's request log to confirm there
+is no repeated request; check 360, 768 and 1280 px (scrollWidth > clientWidth is false);
+try MOCK_MODE slow, error and empty. Do not commit. Reply with: the files you created or
+changed, what you ran and saw, every assumption, and what you did not check. Do not claim
+a check you did not run.
+
+Contracts: docs/api/04-applications.md.
+
+First, a helper. api.js only returns JSON, so it cannot download the CSV exports or the CV
+PDF. Do NOT edit api.js. Create one new file, client/src/download.js, with one function
+that sends a GET to a relative /api path with the same Authorization: Bearer token that
+api.js uses (read how AuthContext stores the token; do not copy the token anywhere else),
+reads the answer as a Blob, and starts the download from a temporary object URL that is
+revoked afterwards. On an error answer it reads the JSON error shape and throws an
+ApiError like api.js does (import ApiError from api.js; if it is not exported, STOP and
+tell me). List this new file in your reply so that I can tell Tường.
+
+Build C7, the applications review:
+- Statistics from GET /api/applications/stats and the list from GET /api/applications, in
+  parallel on load. Every count shown comes from the answer, not from the browser.
+- Search with a 300 ms debounce, filter (position, status), sort and pagination. Keep every
+  one of them in the URL query string (useSearchParams) so that they survive closing the
+  drawer, Back and a reload. Use the query names of the contract. Changing a filter resets
+  the page to 1 and sends one request.
+- CSV: GET /api/applications/export with the current filters, through download.js.
+- Drawer: opening a row calls GET /api/applications/:id. The CV is downloaded through GET
+  /api/applications/:id/cv with download.js. Shortlist or reject through POST
+  /api/applications/:id/decision. The internal note through POST
+  /api/applications/:id/note. The drawer updates from each answer.
+- Closing the drawer must NOT call the list again and must keep the filters. The drawer is
+  a section with a heading; focus moves into it when it opens and back to the row when it
+  closes; Escape closes it.
+- Statuses are submitted, shortlisted and rejected, shown as text and not by colour alone.
+- The internal note is shown only to the Executive: never put it in any text that an
+  Applicant or Interviewer screen could show.
+```
+
 ## Member B — Nguyễn Hữu Tường (24127584)
 
 ### Messages to Claude, before the contract
