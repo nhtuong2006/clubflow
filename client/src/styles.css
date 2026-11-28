@@ -1408,3 +1408,238 @@ tr.is-open {
     padding: var(--space-4);
   }
 }
+
+/* 10. Page: SetupPage (C4 — Interview Setup) */
+
+/* Page wrapper */
+.setup-page {
+  max-width: 52rem;
+}
+
+/* Section card — extends the shared .form-section shape */
+.setup-section {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  padding: var(--space-4) var(--space-3);
+  margin-bottom: var(--space-4);
+  background: var(--color-surface);
+  /* reset fieldset defaults */
+  min-width: 0;
+}
+
+/* Section heading row: number circle + label */
+.setup-section-legend,
+.setup-section-legend-static {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 700;
+  font-size: 1.125rem;
+  margin-bottom: var(--space-3);
+  /* fieldset legend must be a block to pick up the bottom margin */
+  float: none;
+  width: 100%;
+  padding: 0;
+}
+
+.setup-section-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+/* Slot duration radios */
+.setup-radios {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.setup-radio-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.setup-radio-label input[type="radio"] {
+  flex: none;
+  width: var(--space-3);
+  height: var(--space-3);
+}
+
+/* Room checkboxes */
+.setup-checks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+/* Interviewer list */
+.setup-interviewer-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* Interviewer card */
+.setup-interviewer-card {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  padding: var(--space-3);
+}
+
+.setup-interviewer-header {
+  margin-bottom: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.setup-interviewer-name {
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.setup-interviewer-section {
+  margin-bottom: var(--space-3);
+}
+
+.setup-interviewer-label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: var(--space-2);
+}
+
+/* Position tags */
+.setup-tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.setup-tag {
+  display: inline-block;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius);
+  background: #eff6ff;
+  color: #1e3a8a;
+  font-size: 0.875rem;
+  font-weight: 600;
+  min-height: var(--space-4);
+  line-height: var(--space-4);
+}
+
+/* Slot availability fieldset (inside interviewer card) */
+.setup-slots-fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.setup-slot-checks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+/* Bottom action bar */
+.setup-bottom-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--color-line);
+  margin-top: var(--space-2);
+}
+
+/* "Continue" link in disabled state */
+.setup-link-disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Info / locked / error banners */
+.setup-banner {
+  padding: var(--space-3);
+  border-radius: var(--radius);
+  margin-bottom: var(--space-4);
+  border: 2px solid transparent;
+}
+
+.setup-banner p {
+  margin: 0;
+}
+
+.setup-banner--locked {
+  background: #fef3c7;
+  border-color: #fcd34d;
+  color: #78350f;
+}
+
+.setup-banner--error {
+  background: #fee2e2;
+  border-color: #f87171;
+  color: #7f1d1d;
+}
+
+/* Tablet: 768 px */
+@media (min-width: 768px) {
+  .setup-section {
+    padding: var(--space-4);
+  }
+
+  .setup-radios {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .setup-checks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .setup-slot-checks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Laptop: 1280 px */
+@media (min-width: 1280px) {
+  .setup-section {
+    padding: var(--space-5);
+  }
+
+  .setup-checks {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .setup-slot-checks {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .setup-interviewer-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
