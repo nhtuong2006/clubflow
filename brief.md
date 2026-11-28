@@ -137,6 +137,68 @@ answers, Save, Confirm success, post-confirm 409 examples, GET /api/interviews/m
 describing the sequence. Keep summary counts equal to the rows. List every change.
 ```
 
+### Prompt 4 — Kiro: build mock/routes/setup.mjs, applications.mjs and schedule.mjs with mock/data/, then run contract-check
+
+```
+You are helping with CSC13008 PA#3 (ClubFlow). We work contract-first. The contract
+files in docs/api/ are DONE and are the source of truth: you build the mock to match
+them. Never edit docs/api/, client/ or CLAUDE.md.
+
+READ FIRST, in this order: CLAUDE.md, docs/api/README.md (conventions, roles, order of
+checks, the error shape, the contract-check section), docs/api/03-setup.md,
+04-applications.md, 05-schedule.md, then mock/server.mjs, mock/state.mjs,
+mock/routes/auth.mjs and mock/routes/campaigns.mjs (my teammate wrote these; follow
+their style), and tools/contract-check.mjs (the grader's tool). If
+tools/contract-check-README.md exists, read it too. Do not assume any other file exists.
+
+TASK: build the mock for the endpoints of 03, 04 and 05 only. Do not build 06
+(assessments): that is my teammate's.
+
+1. One route module per contract file, same shape as auth.mjs and campaigns.mjs:
+   mock/routes/setup.mjs (03), mock/routes/applications.mjs (04),
+   mock/routes/schedule.mjs (05).
+
+2. Seed data in mock/data/ (applications, setup; add a file for the schedule only if
+   it needs one). Seed exactly the state that the contract says at the start of its
+   examples. Take every id, name, position, status, count and date from the examples of
+   04 so that totals and statistics add up (24 applications A01-A24; A01 = Student A /
+   Content and A02 = Student A / Communications, both submitted; no person is both an
+   applicant and an interviewer). Interviewers, positions, slots and rooms come from 03.
+
+3. mock/state.mjs: add exports for your areas only (applications, setup, schedule). Do
+   not change existing exports. state.applications must be the array that the removal
+   check in campaigns.mjs reads, so the 02 example "remove a position that has
+   applications" (409 on c-2026) now passes.
+
+4. Behaviour: everything the three files say. Roles and the 400/401/403/404/409 answers
+   in the order of checks of README. Multipart parsing with Node built-ins only (no npm
+   package): CV is a PDF up to 5 MB, statement up to 300 words, availability chosen from
+   the club's slots. Duplicate application for the same position is 409 with the
+   existing id as the contract shows. Campaign closed. CSV exports. CV download.
+   Internal notes are never shown to applicants or interviewers. The schedule (generate,
+   edit and resolve with availability checks, assign slot, save, close applications,
+   confirm refused with 409 and then confirm success, 409 on edits after confirmation,
+   interviews/mine, applications/mine) computes every summary from the rows, so
+   proposed + unassigned + conflict = rows. The word "verified" never appears. The four
+   MOCK_MODE values (normal, slow, error, empty) must work: reuse the shared handling of
+   server.mjs.
+
+5. server.mjs belongs to my teammate. Add ONLY the import and register lines for your
+   three modules, change nothing else, and tell me the exact lines you added.
+
+6. Run: start the mock fresh (state is in memory and the examples change it, so restart
+   before every run), then `node tools/contract-check.mjs --base http://localhost:3001`.
+   Repeat until there is no FAIL for README and files 01 to 05. FAILs for 06 are expected
+   (assessments not built): list them separately. For every other FAIL say which side is
+   wrong: the mock (fix it) or the contract (STOP: do not edit docs/api/, list the
+   contract line and why).
+
+Do not commit. When done, reply with: the files you created or changed; the contract-check
+summary of the last run; every assumption you made; every conflict with the contract;
+and what you could not check (for example, no browser was opened). Do not claim a check
+you did not run.
+```
+
 ## Member B — Nguyễn Hữu Tường (24127584)
 
 ### Messages to Claude, before the contract

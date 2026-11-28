@@ -263,6 +263,21 @@ Rejected: no step of Kiro's rewrite. I had told it to leave the endpoints, the r
 
 By hand: I checked request → answer pairing (16 pairs, all matching) and grepped for Room A-102 (empty). Availability check: s-3 ∈ u-int-comms `["s-1","s-2","s-3"]`; s-2 ∈ u-int-content `["s-1","s-2"]`; s-1 is in both A25 `["s-1","s-3"]` and u-int-content, and free after e-01 moved. `git diff -- docs/api/01-auth.md docs/api/02-campaigns.md mock/ client/` (empty).
 
+### 2026-11-28 — Mock routes and data for 03, 04 and 05 (Prompt 4)
+Tool: Kiro.
+
+Asked for: the mock for the endpoints of 03-setup, 04-applications and 05-schedule only (one route module each, seed data in mock/data/, state exports, only import lines in server.mjs), then `contract-check` on a fresh mock until no FAIL remains. Not 06. (Full prompt: brief.md, Member A, Prompt 4.)
+
+Kept: the three route modules (setup.mjs, applications.mjs, schedule.mjs), the seed data (24 applications A01–A24, 22 extra student users, the seeded setup) and the state exports.
+
+Changed: nothing by hand. The assistant also changed three things I had not asked for: `server.mjs` (extended ApiError for `existingId`, added CSV and PDF answers), `campaigns.mjs` (it now recomputes `acceptingApplications` when `closesAt` changes on PUT), and `state.mjs`.
+
+Rejected: none of Kiro's changes. I kept the changes to server.mjs, campaigns.mjs and state.mjs, because with them `contract-check` passes 58 of 58 on a fresh mock.
+
+What went wrong: (1) Kiro's report said it changed only the import lines in server.mjs, but it also listed the ApiError and CSV/PDF changes, and it edited campaigns.mjs, which belongs to Tường. (2) My first run of `contract-check` gave 38 of 58 with 21 FAIL lines, although Kiro had reported 58 of 58. The cause was mine: the examples change the state of the mock (the second campaign got id c-2028, the schedule was already confirmed, A25 already existed), and I had not restarted the mock after an earlier run. (3) Kiro's schedule generator uses first-fit, so the generated draft has no Conflict (proposed 2 / conflict 0), while the contract example has one (A01 and A02 both at 09:00). `contract-check` reports this as a NOTE, not a FAIL, but the Resolve step would not appear in the app.
+
+By hand: I stopped the mock, started it again (`node mock/server.mjs`) and ran `node tools/contract-check.mjs --base http://localhost:3001` once: 58 of 58 examples answered as written. The only FAIL line is the README coverage of 06-assessments.md (4 endpoints, not built yet, out of scope here). The NOTEs are the generated slot order and the wording of the confirm message.
+
 ---
 
 ### Member B — Nguyễn Hữu Tường (24127584)
