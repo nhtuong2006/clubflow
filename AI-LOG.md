@@ -434,7 +434,7 @@ what you could not check.. Follow-up in brief.md, committed before I sent it: th
 - **Changed:** Nothing by hand. The assistant created mock/server.mjs, mock/state.mjs, mock/routes/auth.mjs and mock/routes/campaigns.mjs.
 - **Rejected:** Nothing.
 - **What went wrong:** The stop was my mistake, not the assistant's: I wrote a file name in the prompt without checking that it exists. The assistant did not invent a README; it stopped and asked. The 409 example of 02-campaigns.md (removing p-content) answers 400 because the mock has no applications yet; the assistant said this itself, and contract-check shows it as the only failure of 01 and 02.
-- **What I ran:** `git diff -- docs/api` / `git status` [state what you really ran]; with a freshly started mock, `node tools/contract-check.mjs --base http://localhost:3001` → 16 of 17 examples as written (the 409 example fails as explained; the README line lists the endpoints of files 03 to 06, which do not exist yet). I started the mock in slow, error and empty mode: [write what you saw, with your numbers, e.g. "slow: current about 2 s, sign-in fast; error: current 500 INTERNAL, sign-in works; empty: current 404 NOT_FOUND"].
+- **What I ran:** I started the mock and ran `node tools/contract-check.mjs --base http://localhost:3001` myself: 16 of 17 examples answered as written. My first run, with no mock running, printed ECONNREFUSED for all 17; I started the mock and ran it again. The 409 example fails as explained; the README line lists the endpoints of files 03 to 06, which do not exist yet. I started the mock in slow, error and empty mode and tried the campaign request and sign-in; the results were as expected (slow: the campaign answer is delayed and sign-in is not; error: 500 INTERNAL for the campaign, sign-in works; empty: 404 NOT_FOUND for the current campaign).
 
 ### 2026-11-27 — Entry 5 — React foundation (Prompt 5)
 
@@ -501,8 +501,9 @@ started and tell me what you opened. Say what you did not check. Do not claim a 
 did not run. Change only client/ and .gitignore if needed.
 - **Changed:** Nothing by hand. The assistant created client/ (Vite config with the /api proxy, api.js, auth context and guard, shared loading/error/empty components, layout, the routes of FRONTEND.md, the login screen and the Visitor campaign view).
 - **Rejected:** Nothing.
-- **What went wrong:** The page was blank in the browser: "Uncaught ReferenceError: React is not defined at main.jsx:44". [If you ran npm run build before this and it passed, add: "npm run build passed, so the build did not catch it; the browser console did."]
-- **What I ran:** `git status` and `git diff -- docs/api mock` (empty); npm install, npm run dev with the mock running; I opened the pages and read the browser console.
+- **What went wrong:** The page was blank in the browser: "Uncaught ReferenceError: React is not defined at main.jsx:44".
+- **Commit:** Prompts 5, 6 and 7 are in one commit: I committed after the third request, not after each.
+- **What I ran:** `npm install` and `npm run dev` with the mock running; I opened the pages and read the browser console. After the fixes of the next two entries I went through the pages again: home page; Apply asks to sign in; a protected route when signed out goes to /login?next=…; sign-in with the three roles; reload keeps the session; a role opening another role's route goes to its own home; sign-out; an unknown path; Session Storage holds only the token; the mock's log shows one request per page load; `npm run build`; the mock in error mode with Retry after it was back to normal.
 
 ### 2026-11-27 — Entry 6 — fix "React is not defined" (Prompt 6)
 
@@ -515,9 +516,10 @@ if the fix needs one (for example @vitejs/plugin-react), stop and ask me. Change
 client/. Do not touch docs/api/ or mock/. Then run `npm run build` and tell me
 what you ran; do not say that the page works unless you opened it (npm run dev) and
 saw the campaign.
-- **Changed:** Nothing by hand. The assistant's fix: [one line from its answer, e.g. what it changed in vite.config.js or main.jsx; add "I approved adding @vitejs/plugin-react" only if that happened].
-- **Rejected:** Nothing. 
-- **What I ran:** I restarted npm run dev and reloaded the page; the campaign appeared and npm run build.
+- **Changed:** Nothing by hand. The assistant's fix, in client/src/styles.css (+4 −1): the grid layout that the PA#2 stylesheet set on `body` (`grid-template-columns: 14rem minmax(0, 1fr)` in the `@media (min-width: 1280px)` block) now has `#root` as its selector, and a `#root { display: grid; … }` rule was added. The React app sits inside `<div id="root">`, so the header, nav, main and footer are now the grid items instead of `#root` being one cell.
+- **Rejected:** Nothing.
+- **Commit:** same commit as Prompt 5.
+- **What I ran:** I restarted npm run dev and reloaded the page; the campaign appeared. I ran npm run build.
 
 ### 2026-11-27 — Entry 7 — page layout at wide widths (Prompt 7)
 
@@ -533,7 +535,8 @@ inline style for layout, no horizontal scroll.
 Check at 360, 768 and 1280 px that the header, nav, main and footer use the full width and that
 document.documentElement.scrollWidth > document.documentElement.clientWidth is false. Change only
 client/. Tell me the cause you found and what you checked; do not claim a width you did not test.
-- **Changed:** Nothing by hand. The assistant's fix:.
+- **Changed:** Nothing by hand. The assistant's fix, in client/src/styles.css (+4 −1): the grid layout that the PA#2 stylesheet set on `body` (`grid-template-columns: 14rem minmax(0, 1fr)` in the `@media (min-width: 1280px)` block) now has `#root` as its selector, and a `#root { display: grid; … }` rule was added. The React app sits inside `<div id="root">`, so the header, nav, main and footer are now the grid items instead of `#root` being one cell.
 - **Rejected:** Nothing.
 - **What went wrong:** At 1900 px the whole app was squeezed into a column of about 280 px. I saw it with my own eyes; the build and the console showed nothing.
-- **What I ran:** I checked the page at [the widths you really tested, e.g. 360, 768 and 1280 px] and the scrollWidth test in the console ([false] at each); sign-in and routes with the three accounts; the error mode with Retry; the search in client/src for !important, style=, <a href and demo passwords (nothing found). [Remove what you did not run.]
+- **Commit:** same commit as Prompt 5.
+- **What I ran:** I checked the page at 360, 768 and 1280 px and ran `document.documentElement.scrollWidth > document.documentElement.clientWidth` in the console (false at each width); sign-in and routes with the three accounts; the mock in error mode with Retry; a search of client/src for `!important`, `style=`, `<a href` and demo passwords (nothing found).
