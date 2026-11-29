@@ -844,6 +844,40 @@ again); reload on /executive/applications/A01; Back; /executive/applications/A99
 360, 768 and 1280 px.
 ````
 
+### Prompt 19 — Kiro: fix the aria-label on a div in CampaignPage.jsx (W3C error)
+
+````
+Change only client/src/pages/CampaignPage.jsx. Do not touch docs/api/, mock/, main.jsx,
+api.js, auth/, components/, the layout, or styles.css. Do not commit.
+
+Problem: the W3C validator (rendered HTML of /executive/campaign, copied from a clean
+Chrome window) reports one error:
+
+The aria-label attribute must not be specified on any div element unless the
+element has a role value other than caption, code, deletion, emphasis, generic,
+insertion, paragraph, presentation, strong, subscript, or superscript.
+Snippet: <div class="position-card" aria-label="Position 1">
+
+Fix: give that element role="group" and keep its aria-label exactly as it is, so each
+position card keeps its accessible name. This is the smallest change: do not turn the
+div into another element and do not rename any class.
+
+The position cards are repeated once per row, so the fix goes in the JSX that renders
+a row, not in each output row. Apply the same fix to every other place in
+CampaignPage.jsx where aria-label or aria-labelledby is on a div or span without a role.
+
+Then search ExecutiveHome.jsx, SetupPage.jsx, ApplicationsPage.jsx, SchedulePage.jsx and
+ResultsPage.jsx for the same pattern (aria-label or aria-labelledby on a div or span with
+no role). Do not edit them: list each place as file:line and the element.
+
+Do not change any text, label, id, route, query name, or value sent to the API. Do not
+change the use of aria-describedby for field errors.
+
+Run npm run build. Reply with: the file changed, the old and the new line, the list of
+other places found in my other files (file:line), and what you did not check. Do not
+claim a check you did not run (you cannot run the W3C validator).
+````
+
 ## Member B — Nguyễn Hữu Tường (24127584)
 
 ### Messages to Claude, before the contract
