@@ -576,6 +576,21 @@ What went wrong: the mistake was in my prompt, not in Kiro's work: I wrote it fr
 
 By hand: I read Kiro's report and compared it with CampaignPage.jsx. I searched `client/src` for `LaterPage` and `ApplicationDetailPage`: the only matches were in `ApplicationDetailPage.jsx` (the import and its use) and in `LaterPage.jsx` itself. I opened /executive/campaign with the mock running, copied the rendered HTML with `copy('<!DOCTYPE html>\n' + document.documentElement.outerHTML)` in the Console and checked it in the W3C validator: no errors.
 
+### 2026-11-29 — Delete two unused page files and rebuild dist (Prompt 24)
+Tool: Kiro.
+
+Asked for: delete `client/src/pages/LaterPage.jsx` and `client/src/pages/ApplicationDetailPage.jsx` after a search of every `.js` and `.jsx` file of `client/src` that shows no other use of them, and rebuild `client/dist` with `npm run build`, without changing any other source file. (Full prompt: brief.md, Member A, Prompt 24.)
+
+Kept: Kiro's work. Its search found `LaterPage` and `ApplicationDetailPage` only in the two files themselves (`ApplicationDetailPage.jsx` imported `LaterPage`), so it deleted both. `npm run build` passed with 52 modules (two fewer than before) and no warning. In `client/dist` three files changed: `index-DmfFoa9v.css`, `index-qHw7zfAG.js` and `index.html`. Kiro also checked that all 13 page imports of `main.jsx` resolve to existing files and logged in as the Executive on a fresh mock.
+
+Changed: nothing by hand.
+
+Rejected: nothing from Kiro, except one sentence of its report. It wrote that the two pages "were never registered in main.jsx", which is not exact: the import of `ApplicationDetailPage` was in `main.jsx` until Prompt 18 replaced the two routes of the Applications screen with one route. I did not copy that sentence into this log, and the result it described (no reference left) was true.
+
+What went wrong: nothing failed. Kiro did not open a browser, so it did not check that the seven Executive screens render, and it created a task file under `.agents/` that does not belong to the project, which I did not commit.
+
+By hand: I ran `git status`: the two files were deleted and `client/dist` had the three changed files above. `Test-Path` returned False for both deleted files. A search of `client/src` for `LaterPage` and `ApplicationDetailPage` found nothing, and a case-sensitive search for the demo password found nothing. I opened /executive, /executive/campaign, /executive/applications, /executive/applications/A01, /executive/setup, /executive/schedule and /executive/results with the mock running: every screen rendered and none was blank.
+
 ---
 
 ### Member B — Nguyễn Hữu Tường (24127584)
