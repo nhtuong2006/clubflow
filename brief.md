@@ -1384,3 +1384,15 @@ Do not: use !important or inline style=; change docs/api, mock; change markup un
 
 Check: npm run build passes; at 360 px the measurement above prints []; 360, 768 and 1280 px have no horizontal scroll and the layout looks as before.
 ```
+### Prompt 16 — W3C: ids built from department names on the home page
+```
+Read first: CLAUDE.md and the home (Visitor) page in client/src/ (route /).
+
+Problem: the W3C checker, run on the rendered HTML of /, reports "Bad value `department-Media & Communications` for attribute `id` on element `h2`: An ID must not contain whitespace" (also for "Logistics & Planning" and "Creative Arts"). The ids are built from the department names that the API returns.
+
+Do: build the ids from something without spaces or special characters: the index of the department in the list, or a slug of the name (lower case, every run of characters that are not letters or digits replaced by one hyphen). Keep the aria-labelledby (or htmlFor) that points to each id in step with the new id. Then search client/src/ for any other id, htmlFor, aria-labelledby or aria-describedby built from API data (template strings with a name, title or other text) and fix them the same way; list what you found.
+
+Do not: change what the page shows, CSS, docs/api, mock; add a dependency.
+
+Check: npm run build passes; rendered HTML of / in the W3C checker (window without extensions, from npx vite preview): 0 errors; the page looks the same at 360, 768 and 1280 px; in empty mode (no positions) it still shows the empty message.
+```
