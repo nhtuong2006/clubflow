@@ -307,7 +307,6 @@ function GenerateForm({ setupSlotDuration, hasExistingDraft, onGenerated }) {
               value={form.date}
               onChange={handleChange}
               required
-              aria-required="true"
               disabled={busy}
               aria-describedby={fieldErrors.date ? `${uid}-date-err` : undefined}
             />
@@ -327,7 +326,6 @@ function GenerateForm({ setupSlotDuration, hasExistingDraft, onGenerated }) {
               value={form.windowStart}
               onChange={handleChange}
               required
-              aria-required="true"
               disabled={busy}
               aria-describedby={fieldErrors.windowStart ? `${uid}-ws-err` : undefined}
             />
@@ -347,7 +345,6 @@ function GenerateForm({ setupSlotDuration, hasExistingDraft, onGenerated }) {
               value={form.windowEnd}
               onChange={handleChange}
               required
-              aria-required="true"
               disabled={busy}
               aria-describedby={fieldErrors.windowEnd ? `${uid}-we-err` : undefined}
             />
@@ -366,7 +363,6 @@ function GenerateForm({ setupSlotDuration, hasExistingDraft, onGenerated }) {
               value={form.slotDuration}
               onChange={handleChange}
               required
-              aria-required="true"
               disabled={busy}
               aria-describedby={fieldErrors.slotDuration ? `${uid}-dur-err` : undefined}
             >
@@ -765,19 +761,19 @@ export default function SchedulePage() {
 
   if (status === 'loading') {
     return (
-      <main className="app-main" id="main-content">
+      <div className="app-main">
         <h1>Interview Schedule</h1>
         <LoadingState message="Loading the interview schedule…" />
-      </main>
+      </div>
     );
   }
 
   if (status === 'error') {
     return (
-      <main className="app-main" id="main-content">
+      <div className="app-main">
         <h1>Interview Schedule</h1>
         <ErrorState message={error?.message || 'Could not load the data.'} onRetry={reload} />
-      </main>
+      </div>
     );
   }
 
@@ -786,7 +782,7 @@ export default function SchedulePage() {
   const confirmed = schedule?.state === 'confirmed';
 
   return (
-    <main className="app-main" id="main-content">
+    <div className="app-main">
       {/* Modal for Edit / Resolve / + Assign Slot */}
       {editEntry && setup && (
         <EntryModal
@@ -886,6 +882,6 @@ export default function SchedulePage() {
           onConfirm={handleConfirmed}
         />
       )}
-    </main>
+    </div>
   );
 }
