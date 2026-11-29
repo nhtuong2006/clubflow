@@ -57,7 +57,7 @@ A role that opens another role's path goes to the home of its own role.
 
 ## 5. Product owner decisions
 
-Posted by the product owners under *ClubFlow — questions for the product owners* (course Facebook group): <LINK TO THE POST AND DATE>
+Posted by the product owners under *ClubFlow — questions for the product owners* (course Facebook group), posted on 2026-11-05: https://www.facebook.com/groups/wad.fit.hcmus/posts/28572271735804960
 
 - Q-01: first-fit scheduling over Shortlisted applications, earliest submission first; no optimisation.
 - Q-02: Vietnam time (UTC+7); a closing day closes at 00:00 of the next day.
@@ -75,4 +75,4 @@ Posted by the product owners under *ClubFlow — questions for the product owner
 
 ## 7. Not done
 
-<LIST ANY STEP OR PART OF A STEP THAT DOES NOT WORK — fill in at the end, honestly>
+Nothing known to fail: steps C1–C11 were run end to end on a freshly started mock, and each screen was checked in the four mock modes (normal, slow, error, empty). Not built, as agreed with the product owners (Q-06): an applicant editing or withdrawing an application, and an interviewer editing an assessment.
