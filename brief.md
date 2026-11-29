@@ -1001,6 +1001,65 @@ files (file:line), and what you did not check. Do not claim a check you did not 
 (you cannot run the W3C validator).
 ````
 
+### Prompt 23 — Kiro: remove the redundant aria-required in CampaignPage.jsx and delete two unused page files
+
+````
+COMMON RULES. Work in client/ only. Tường's foundation is in place and was checked:
+api.js (JSON and FormData only; it returns { } for 204 and throws ApiError with code,
+message and fields), AuthContext, RequireRole, LoadingState / ErrorState / EmptyState,
+useLoad (returns { status, data, error, reload } with status loading | ready | empty |
+error, aborts on unmount), the layout, main.jsx with the routes, and one stub page per
+screen. Read first: CLAUDE.md (all of it), FRONTEND.md (Routes, Demo accounts),
+docs/api/README.md, the contract files named below, then the existing client/src (api.js,
+useLoad, the shared components, the stub of your screen).
+Never edit docs/api/ or mock/. Do not edit Tường's files (api.js, auth/, components/,
+layout, main.jsx, existing rules of styles.css): put your screen in its own file under
+src/pages/ (replace the stub's content, keep its route and file name) and add your CSS
+as a new numbered section at the end of client/src/styles.css. If you need a change in a
+shared file, or an endpoint that the contract does not have, STOP and tell me instead of
+guessing.
+Rules for every screen: all data through api.js and useLoad (one request per load, no
+repeated request, AbortController on unmount); loading, error with Retry, and empty
+states; one message per field from the API's 400 `fields`, tied with aria-describedby;
+the submit button disabled while a request is out; what the user typed stays after an
+error; times shown in Asia/Ho_Chi_Minh; never compare a date with the browser's clock;
+semantic landmarks and one h1; mobile-first at 360/768/1280, 44 px targets, spacing
+scale, no !important, no inline style for layout, never <a href> to a page of the app;
+the word "verified" never appears.
+When done: run `npm run build`; start the mock fresh (`node mock/server.mjs`), sign in as
+the Executive and walk through the screen; read the mock's request log to confirm there
+is no repeated request; check 360, 768 and 1280 px (scrollWidth > clientWidth is false);
+try MOCK_MODE slow, error and empty. Do not commit. Reply with: the files you created or
+changed, what you ran and saw, every assumption, and what you did not check. Do not claim
+a check you did not run.
+
+Task: three small clean-ups. Change only client/src/pages/CampaignPage.jsx, delete the
+two files named in step 3, and rebuild client/dist with npm run build. This overrides "do
+not edit Tường's files" only for the deletion of those two files.
+1. In CampaignPage.jsx remove the attribute aria-required="true" from the four elements
+   that have it (they are near lines 204, 220, 238 and 527; find them by searching for
+   aria-required, because the line numbers may have moved). Remove it only where the same
+   element also has the native `required` attribute (W3C reports it as redundant). If one
+   of them has aria-required but no native `required`, do not remove it: report it to me
+   with the line. Change nothing else in the file; the schedule page was already fixed in
+   the same way.
+2. Before deleting anything, search client/src (every .js and .jsx file, main.jsx
+   included) for LaterPage and ApplicationDetailPage, in imports and in JSX. If either
+   name is still used anywhere, STOP: do not delete that file, list file:line of each
+   use, and tell me. Delete only the files that have no use left.
+3. Delete client/src/pages/LaterPage.jsx and client/src/pages/ApplicationDetailPage.jsx
+   (only those that passed step 2).
+4. Run `npm run build` in client/ and tell me the result (modules, any warning). Run
+   `git status` and list every file under client/dist that changed, was added or was
+   deleted. Do not commit.
+Check: search client/src for aria-required (the only ones left are the ones you reported);
+start the mock fresh, sign in as the Executive and open /executive/campaign: the form
+still loads, a required field left empty still shows its message, Save Draft and Publish
+still work as before; open /executive, /executive/applications and /executive/schedule
+and check that no page is blank. Reply with the files changed or deleted, what you ran and
+saw, and what you did not check. Do not claim a check you did not run.
+````
+
 ## Member B — Nguyễn Hữu Tường (24127584)
 
 ### Messages to Claude, before the contract
