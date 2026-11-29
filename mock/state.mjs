@@ -49,6 +49,38 @@ const seedCampaign = () => ({
   positions: seedPositions.map((position) => ({ ...position }))
 });
 
+const emptyCampaign = () => ({
+  ...seedCampaign(),
+  positions: []
+});
+
+const emptyApplication = () => {
+  const application = seedApplications()[0];
+  return {
+    ...application,
+    availability: [],
+    cvData: Buffer.from('%PDF-1.4\n%%EOF\n')
+  };
+};
+
+const emptySetup = () => ({
+  campaignId: 'c-2026',
+  slotDuration: null,
+  slots: [],
+  rooms: [],
+  interviewers: []
+});
+
+const emptySchedule = () => ({
+  campaignId: 'c-2026',
+  state: 'draft',
+  date: '2026-11-20',
+  windowStart: '09:00',
+  windowEnd: '10:00',
+  slotDuration: 20,
+  entries: []
+});
+
 const baseUsers = [
   { id: 'u-exec', name: 'Executive', role: 'executive', email: 'exec@clubflow.test', password: 'exec-demo' },
   { id: 'u-studenta', name: 'Student A', role: 'applicant', email: 'studenta@clubflow.test', password: 'studenta-demo' },
@@ -65,7 +97,7 @@ export const schedule = { data: null };
 export const assessments = [];
 export const notifications = [];
 export let resultsPublished = false;
-export const state = { auth, campaigns, applications, setup, schedule, assessments, notifications, get resultsPublished() { return resultsPublished; }, set resultsPublished(v) { resultsPublished = v; } };
+export const state = { auth, campaigns, applications, setup, schedule, assessments, notifications, empty: false, get resultsPublished() { return resultsPublished; }, set resultsPublished(v) { resultsPublished = v; } };
 
 // Apply the "schedule" scenario: the state the examples of 04 and 05 create
 // before Generate — A01 and A02 shortlisted, A25 (Student A / p-events,
@@ -89,8 +121,14 @@ export function resetState({ empty = false, scenario = null } = {}) {
   campaigns.nextId = 2027;
   setup.data = null;
   schedule.data = null;
+  state.empty = empty;
   state.resultsPublished = false;
-  if (!empty) {
+  if (empty) {
+    campaigns.items.push(emptyCampaign());
+    applications.push(emptyApplication());
+    setup.data = emptySetup();
+    schedule.data = emptySchedule();
+  } else {
     campaigns.items.push(seedCampaign());
     const seeded = seedApplications();
     applications.push(...seeded);

@@ -217,7 +217,7 @@ export function registerApplicationRoutes(router) {
   router.add('GET', '/api/applications/stats', { data: true }, async (ctx) => {
     const user = ctx.requireUser();
     if (user.role !== 'executive') ctx.fail(403, 'FORBIDDEN', 'You may not view application statistics.');
-    const apps = ctx.state.applications;
+    const apps = ctx.state.empty ? [] : ctx.state.applications;
     const submitted = apps.filter((a) => a.status === 'submitted').length;
     const shortlisted = apps.filter((a) => a.status === 'shortlisted').length;
     const rejected = apps.filter((a) => a.status === 'rejected').length;
@@ -243,7 +243,7 @@ export function registerApplicationRoutes(router) {
     const positionId = url.searchParams.get('positionId') || '';
     const status = url.searchParams.get('status') || '';
 
-    let apps = applyFilters(ctx.state.applications, { q, positionId, status });
+    let apps = applyFilters(ctx.state.empty ? [] : ctx.state.applications, { q, positionId, status });
     apps = sortApps(apps, 'submittedAt', 'asc');
 
     const header = 'id,positionTitle,applicantName,studentId,studentEmail,phone,submittedAt,status';
@@ -262,7 +262,7 @@ export function registerApplicationRoutes(router) {
   router.add('GET', '/api/applications/mine', { data: true }, async (ctx) => {
     const user = ctx.requireUser();
     if (user.role !== 'applicant') ctx.fail(403, 'FORBIDDEN', 'You may not view this resource.');
-    const apps = ctx.state.applications.filter((a) => a.applicantId === user.id);
+    const apps = (ctx.state.empty ? [] : ctx.state.applications).filter((a) => a.applicantId === user.id);
     return {
       status: 200,
       body: {
@@ -294,7 +294,8 @@ export function registerApplicationRoutes(router) {
     const page = Math.max(1, parseInt(url.searchParams.get('page') || '1', 10));
     const limit = Math.min(50, Math.max(1, parseInt(url.searchParams.get('limit') || '10', 10)));
 
-    let filtered = applyFilters(ctx.state.applications, { q, positionId, status });
+    const allApplications = ctx.state.empty ? [] : ctx.state.applications;
+    let filtered = applyFilters(allApplications, { q, positionId, status });
     filtered = sortApps(filtered, sortBy, sortDir);
 
     const total = filtered.length;
@@ -302,7 +303,7 @@ export function registerApplicationRoutes(router) {
     const items = filtered.slice(start, start + limit).map(toSummaryObject);
 
     // summary counts within the current filter scope
-    const allFiltered = applyFilters(ctx.state.applications, { q, positionId, status });
+    const allFiltered = applyFilters(allApplications, { q, positionId, status });
     const summary = {
       submitted: allFiltered.filter((a) => a.status === 'submitted').length,
       shortlisted: allFiltered.filter((a) => a.status === 'shortlisted').length,
