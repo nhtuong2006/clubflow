@@ -383,6 +383,21 @@ What went wrong: Kiro had no browser, so the screens were not opened by it; its 
 
 By hand: I restarted the mock with `MOCK_SCENARIO=schedule`, ran `npm run dev` and signed in as the Executive. On load the mock log showed 3 GET requests. Generate with the example body (09:00 to 12:00, 20 minutes) gave the table with e-01 proposed, e-02 conflict and e-03 unassigned, the reasons in the rows and the summary 1 / 1 / 1. I closed the applications and pressed Confirm while e-02 and e-03 were unresolved: it showed the message with A02 and A25, and the draft stayed editable. I resolved the entries through the modal with the three steps of the contract (e-02 to s-3, e-01 to s-2 in Room B-202, e-03 to s-1 in Room A-101); the summary became 3 / 0 / 0 and the log had no GET after any PATCH. A slot outside the interviewer's availability showed its error next to the field. The modal closed with Escape and the focus came back to the button. Save Changes worked and Export CSV downloaded a file with three rows. Confirm showed the confirmed banner and no Generate, Edit, Save or Confirm controls, and after F5 the page was still read only; /executive/setup was read only too. With `MOCK_MODE=error` the page showed an error with Retry and with `slow` the loading state. At 360, 768 and 1280 px `scrollWidth > clientWidth` printed false. `git status` showed only SchedulePage.jsx and styles.css changed (not counting dist).
 
+### 2026-11-29 — Mock: assessments, results and notifications for 06-assessments.md (Prompt 12)
+Tool: Kiro.
+
+Asked for: the mock for the four endpoints of 06-assessments.md (interview assessment, result of an application, publishing the results, notifications) and what their examples need on the existing endpoints, with only the import and register lines added to server.mjs, and `contract-check` on a fresh mock until 77 of 77 examples pass. (Full prompt: brief.md, Member A, Prompt 12.)
+
+Kept: the new file `mock/routes/assessments.mjs` with the four endpoints; in `mock/state.mjs` the new `assessments`, `notifications` and `resultsPublished` state, which `resetState()` clears; in `mock/routes/schedule.mjs` the `assessment` field in `GET /api/interviews/mine`, as 06 requires; in `mock/routes/applications.mjs` the `result` field that an Applicant sees, which stays `null` until the results are published; and two lines in `server.mjs` (the import and `registerAssessmentRoutes(router);`).
+
+Changed: one change by hand in `docs/api/05-schedule.md`. Kiro's last run gave 76 of 77. It said the only FAIL was in the contract and not in the mock: the example `GET /api/interviews/mine` in 05 (line 1056) had no `assessment` field, while the mock returns it as 06 requires. I read 06-assessments.md (line 60) and it says that 05 should add `"assessment": null` to each item when its owner next updates the file. I own 05, so I added `"assessment": null` to the two items (e-03 and e-01) of that example.
+
+Rejected: nothing from Kiro. I did not accept its answer as true until I had read the line in 06 myself, and I did not let Kiro edit docs/api/.
+
+What went wrong: my first contract-check run after Kiro's work gave 51 of 77 with 26 FAIL lines. The cause was mine: I ran it on a mock that had not been restarted since the earlier runs, and the examples change the state (the schedule was already confirmed, A01 and A02 already had a result, c-2027 was already queued). On a mock started fresh the result was 76 of 77 with one FAIL, as Kiro had reported. Kiro's session also left files in the project folder that do not belong to my work (a `.agents/` task folder, mock log and pid files, a root package.json with node_modules), and I did not commit them.
+
+By hand: I restarted the mock without `MOCK_SCENARIO` and ran `node tools/contract-check.mjs --base http://localhost:3001`: 76 of 77, the only FAIL at 05-schedule.md:1056 (the `assessment` field in the answer but not in the example). After my change in 05-schedule.md and a new fresh start, it answered 77 of 77 examples as written with no FAIL line. `git status` showed that the changed files were mock/routes/applications.mjs, mock/routes/assessments.mjs (new), mock/routes/schedule.mjs, mock/server.mjs, mock/state.mjs and docs/api/05-schedule.md, and I committed only those.
+
 ---
 
 ### Member B — Nguyễn Hữu Tường (24127584)

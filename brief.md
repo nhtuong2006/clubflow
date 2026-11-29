@@ -517,6 +517,35 @@ sequence; close the applications; confirm. Restart the mock with the scenario be
 walk-through.
 ```
 
+### Prompt 12 — Kiro: build mock/routes/assessments.mjs for 06-assessments.md
+
+````
+Change only mock/ (a new mock/routes/assessments.mjs, mock/state.mjs, mock/data/ if needed,
+and the register lines in mock/server.mjs). Do not touch docs/api/ or client/. Do not
+commit. Do not change the behaviour of the 01 to 05 routes.
+
+Read first: CLAUDE.md, docs/api/README.md, docs/api/06-assessments.md, then
+mock/server.mjs, mock/state.mjs, mock/routes/applications.mjs and schedule.mjs (follow
+their style), and tools/contract-check.mjs.
+
+Build the mock for every endpoint of 06-assessments.md (POST /api/interviews/:id/assessment,
+PUT /api/applications/:id/result, POST /api/campaigns/:id/results/publish,
+GET /api/notifications) and what its examples need on the existing endpoints (for
+example GET /api/interviews/mine, which today fails its example at 06-assessments.md:65).
+Roles, status codes, the order of checks of README, and the error shapes: exactly as the
+contract says. Every count and flag is computed from the rows. The four MOCK_MODE values
+must keep working. In server.mjs add only the import and register lines for the new module
+and tell me the exact lines.
+
+Checks, restart the mock fresh (no MOCK_SCENARIO) before each run:
+`node tools/contract-check.mjs --base http://localhost:3001` must give 77 of 77 examples
+answered as written, with no FAIL line. For every FAIL say which side is wrong: the mock
+(fix it) or the contract (STOP; do not edit docs/api/, list the contract line and why).
+Reply with: the files changed, the exact lines added to server.mjs, the result of the
+last run, every assumption, and what you could not check. Do not claim a check you did
+not run.
+````
+
 ## Member B — Nguyễn Hữu Tường (24127584)
 
 ### Messages to Claude, before the contract
