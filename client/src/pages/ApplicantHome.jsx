@@ -22,19 +22,21 @@ export default function ApplicantHome() {
     return stored;
   });
   const fetchApplications = useCallback((signal) => request('/api/applications/mine', { signal }), []);
-  const { status, data, error, reload } = useLoad(fetchApplications, []);
-  if (status === 'loading') return <LoadingState message="Loading your applications…" />;
-  if (status === 'error') return <ErrorState message={error.message} onRetry={reload} />;
-  if (status === 'empty') return <section><div className="page-title"><div><h1>My applications</h1></div></div><EmptyState message={<><span>You have not applied yet. </span><Link to="/">View the campaign</Link></>} /></section>;
+  const fetchNotifications = useCallback((signal) => request('/api/notifications', { signal }), []);
+  const applications = useLoad(fetchApplications, []);
+  const notifications = useLoad(fetchNotifications, []);
 
   return <section>
     <div className="page-title"><div><h1>My applications</h1><p className="lead">Track each application, interview, and published result.</p></div></div>
     {openId && <p className="form-message" role="status">{notice || `Opened application ${openId}.`}</p>}
-    <div className="table-wrap" aria-label="My applications table">
+    {applications.status === 'loading' && <LoadingState message="Loading your applications…" />}
+    {applications.status === 'error' && <ErrorState message={applications.error.message} onRetry={applications.reload} />}
+    {applications.status === 'empty' && <EmptyState message={<><span>You have not applied yet. </span><Link to="/">View the campaign</Link></>} />}
+    {applications.status === 'ready' && <div className="table-wrap" aria-label="My applications table">
       <table>
         <caption>My applications</caption>
         <thead><tr><th scope="col">Position</th><th scope="col">Submitted</th><th scope="col">Status</th><th scope="col">Interview</th><th scope="col">Result</th></tr></thead>
-        <tbody>{data.items.map((application) => {
+        <tbody>{applications.data.items.map((application) => {
           const isOpen = application.id === openId;
           return <tr key={application.id} className={isOpen ? 'is-open' : undefined}>
             <th scope="row">{application.positionTitle}{isOpen && <span className="opened-mark">Opened application</span>}</th>
@@ -45,6 +47,25 @@ export default function ApplicantHome() {
           </tr>;
         })}</tbody>
       </table>
-    </div>
+    </div>}
+
+    <section className="notifications-section" aria-labelledby="notifications-heading">
+      <h2 id="notifications-heading">Notifications</h2>
+      {notifications.status === 'loading' && <LoadingState message="Loading your notifications…" />}
+      {notifications.status === 'error' && <ErrorState message={notifications.error.message} onRetry={notifications.reload} />}
+      {notifications.status === 'empty' && <EmptyState message="You have no notifications." />}
+      {notifications.status === 'ready' && <div className="table-wrap" aria-label="Notifications table">
+        <table>
+          <caption>Notifications</caption>
+          <thead><tr><th scope="col">ID</th><th scope="col">Application ID</th><th scope="col">Message</th><th scope="col">Created at</th></tr></thead>
+          <tbody>{notifications.data.items.map((notification) => <tr key={notification.id}>
+            <td>{notification.id}</td>
+            <td><Link to={`/applicant?open=${encodeURIComponent(notification.applicationId)}`}>{notification.applicationId}</Link></td>
+            <td>{notification.message}</td>
+            <td>{formatDateTime(notification.createdAt)}</td>
+          </tr>)}</tbody>
+        </table>
+      </div>}
+    </section>
   </section>;
 }

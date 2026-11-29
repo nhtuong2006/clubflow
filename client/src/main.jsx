@@ -35,7 +35,7 @@ function App() {
     <Route path="/executive/schedule" element={protectedRoute(['executive'], SchedulePage)} />
     <Route path="/executive/results" element={protectedRoute(['executive'], ResultsPage)} />
     <Route path="/interviewer" element={protectedRoute(['interviewer'], InterviewerHome)} />
-    <Route path="/interviewer/interviews/e-01" element={protectedRoute(['interviewer'], InterviewDetailPage)} />
+    <Route path="/interviewer/interviews/:interviewId" element={protectedRoute(['interviewer'], InterviewDetailPage)} />
     <Route path="*" element={<NotFoundPage />} />
   </Routes></Layout>;
 }
