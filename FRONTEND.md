@@ -33,14 +33,14 @@ Contract check, on a freshly started mock: `node tools/contract-check.mjs --base
 
 ## 4. Routes
 
-Every path below is opened on a freshly started mock; ids are the ones the mock starts with.
+Every path below is opened on a freshly started mock; ids are the ones the mock starts with. A route with an id (`/executive/applications/A01`) opens for any id the API knows (for example `A02`); an unknown id shows a not-found message.
 
 | Path | Role | Steps | Endpoints it calls |
 |---|---|---|---|
 | `/` | everyone | C1 | `GET /api/campaigns/current` |
 | `/login` | everyone | C2 | `POST /api/auth/login`, `GET /api/auth/me` |
 | `/applicant` | Applicant | C6, C11 | `GET /api/applications/mine`, `GET /api/notifications` |
-| `/applicant/apply/:positionId` | Applicant | C5 | `GET /api/campaigns/current`, `GET /api/campaigns/:id/slots`, `POST /api/applications` |
+| `/applicant/apply/p-content` | Applicant | C5 | `GET /api/campaigns/current`, `GET /api/campaigns/:id/slots`, `POST /api/applications` |
 | `/executive` | Executive | C3 | `GET /api/campaigns/current` |
 | `/executive/campaign` | Executive | C3 | `GET /api/campaigns/current`, `POST /api/campaigns`, `PUT /api/campaigns/:id`, `POST /api/campaigns/:id/publish` |
 | `/executive/setup` | Executive | C4 | `GET /api/campaigns/:id/interview-setup`, `PUT /api/campaigns/:id/interview-setup` |
@@ -49,9 +49,10 @@ Every path below is opened on a freshly started mock; ids are the ones the mock 
 | `/executive/schedule` | Executive | C8, C9 | `GET /api/campaigns/:id/schedule`, `POST /api/campaigns/:id/schedule/generate`, `PATCH /api/schedule/entries/:id`, `POST /api/campaigns/:id/schedule/save`, `GET /api/campaigns/:id/schedule/export`, `POST /api/campaigns/:id/schedule/confirm` |
 | `/executive/results` | Executive | C11 | `PUT /api/applications/:id/result`, `POST /api/campaigns/:id/results/publish` |
 | `/interviewer` | Interviewer | C10 | `GET /api/interviews/mine` |
-| `/interviewer/interviews/e-01` | Interviewer | C10 | `POST /api/interviews/:id/assessment`, `GET /api/applications/:id/cv` |
+| `/interviewer/interviews/e-01` (after C9) | Interviewer | C10 | `POST /api/interviews/:id/assessment`, `GET /api/applications/:id/cv` |
 | any other path | everyone | — | a not-found screen |
 
+The interview in `/interviewer/interviews/e-01` exists only after the schedule is confirmed (C9); opened before that, it shows a message that the interview was not found, not a blank screen.
 A protected path opened signed out goes to `/login?next=<path>` and comes back there after sign-in.
 A role that opens another role's path goes to the home of its own role.
 
