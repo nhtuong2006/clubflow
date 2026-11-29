@@ -673,32 +673,29 @@ export default function ApplicationsPage() {
                   <caption className="sr-only">List of applications</caption>
                   <thead>
                     <tr>
-                      <th scope="col">
+                      <th scope="col" aria-sort={sortBy === 'applicantName' ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}>
                         <button
                           type="button"
                           className="sort-btn"
                           onClick={() => handleSort('applicantName')}
-                          aria-sort={sortBy === 'applicantName' ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
                         >
                           Applicant{sortArrow('applicantName')}
                         </button>
                       </th>
-                      <th scope="col">
+                      <th scope="col" aria-sort={sortBy === 'positionTitle' ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}>
                         <button
                           type="button"
                           className="sort-btn"
                           onClick={() => handleSort('positionTitle')}
-                          aria-sort={sortBy === 'positionTitle' ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
                         >
                           Position{sortArrow('positionTitle')}
                         </button>
                       </th>
-                      <th scope="col">
+                      <th scope="col" aria-sort={sortBy === 'submittedAt' ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}>
                         <button
                           type="button"
                           className="sort-btn"
                           onClick={() => handleSort('submittedAt')}
-                          aria-sort={sortBy === 'submittedAt' ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
                         >
                           Submitted at{sortArrow('submittedAt')}
                         </button>
