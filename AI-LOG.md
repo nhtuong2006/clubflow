@@ -546,6 +546,21 @@ What went wrong: Kiro could not run the validator and did not open a browser, so
 
 By hand: I ran `npm run build` and `npm run preview` with a fresh mock, signed in as the Executive, opened /executive/applications, copied the rendered HTML and checked it on validator.w3.org/nu: the three `aria-sort` errors are gone and no error is left on this screen. I did not click the sort buttons after this change, so I did not check that the order of the list and the value of `aria-sort` on each column header still follow the sort. `git status` showed only ApplicationsPage.jsx changed (not counting dist).
 
+### 2026-11-29 — W3C errors on the schedule screen: nested main and redundant aria-required (Prompt 22)
+Tool: Kiro.
+
+Asked for: to fix the two W3C errors and the four warnings that I found on /executive/schedule before the first Generate: a `main` element inside another `main` and `aria-required` next to `required` on the four fields of the Generate form, with targeted edits in SchedulePage.jsx only, to stop and report if the extra `main` was in a file that I do not own, and to list the same patterns in my other screens without editing them. (Full prompt: brief.md, Member A, Prompt 22, committed before I sent it.)
+
+Kept: Kiro's change in SchedulePage.jsx only. Layout.jsx (Tường's file, line 21) renders the one valid `<main className="app-main">`. SchedulePage.jsx had three `<main className="app-main" id="main-content">` of its own (loading branch, error branch and main return); they are now `<div className="app-main">` with the class kept and the `id` removed. `aria-required="true"` is removed from the date, windowStart, windowEnd and slotDuration fields and `required` is kept. Kiro found the same `aria-required` next to `required` in CampaignPage.jsx (lines 204, 220, 238 and 527) and did not edit them.
+
+Changed: nothing by hand.
+
+Rejected: nothing.
+
+What went wrong: the nested `main` was in code that I had accepted in Prompt 11, and no check of mine caught it; it only shows in the W3C validator. Kiro could not run the validator and did not open a browser, so the result was only checked by me.
+
+By hand: I ran `npm run build` and `npm run preview` with a fresh mock and signed in as the Executive. I copied the rendered HTML of /executive/schedule before the first Generate and checked it on validator.w3.org/nu: the two `main` errors and the four `aria-required` warnings are gone and no error or warning is left in that state. I did not check the validator after Generate or with the Edit modal open, and I did not click Generate, Edit, Resolve, Assign Slot, Save, Export or Confirm after this change. `git status` showed only SchedulePage.jsx changed (not counting dist).
+
 ---
 
 ### Member B — Nguyễn Hữu Tường (24127584)
