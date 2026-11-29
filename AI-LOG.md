@@ -443,6 +443,19 @@ What went wrong: (1) Kiro changed the aria-label `+ Assign Slot cho ...` (line 4
 
 By hand: I opened the Applications and Schedule screens and checked that the interface is now in English.
 
+### 2026-11-29 — Record the changes made to docs/api and mock after the client started
+Tool: none (by hand).
+
+Asked for: nothing; the ## Changes sections of 04, 05 and 06 were empty although five commits of mine (2254827, a1c4cc6, 1d1f7f0, 7041b92, 579cea7) had changed examples of the contract or the mock after the front end had started to call the endpoints.
+
+Kept: nothing from an assistant.
+
+Changed: by hand, one dated line for each change in the ## Changes section of the contract file it concerns (04: two changes in one line; 05: four lines; 06: one line), with the commit ids and the reason, and "(recorded 2026-11-29)" because I wrote them afterwards.
+
+Rejected: none.
+
+What went wrong: I had not written the lines when I made the changes, so for these commits the history alone did not say why the contract or the mock changed. I found it when I checked the rubric's rule for ## Changes against `git log -- docs/api mock`.
+
 ---
 
 ### Member B — Nguyễn Hữu Tường (24127584)
