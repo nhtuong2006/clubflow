@@ -720,7 +720,7 @@ By hand: I signed in as an Interviewer and went through the screens. The list an
 ### 2026-11-29 — W3C: aria-label on a div (/applicant)
 Tool: Codex.
 
-Asked for: give the table wrapper on /applicant role="region" and tabIndex={0}, fix the same mistake in the other screens of the Visitor, sign-in, Applicant and Interviewer, and change nothing else. (Full prompt: brief.md, Prompt N, committed before I sent it.)
+Asked for: give the table wrapper on /applicant role="region" and tabIndex={0}, fix the same mistake in the other screens of the Visitor, sign-in, Applicant and Interviewer, and change nothing else. (Full prompt: brief.md, Prompt 14, committed before I sent it.)
 
 Kept: the change.
 
@@ -731,3 +731,18 @@ Rejected: nothing.
 What went wrong: the assistant had written aria-label on a plain div in ApplicantHome.jsx (Prompt 10). The W3C checker on the rendered HTML of /applicant reported "The aria-label attribute must not be specified on any div element unless the element has a role"; the build and the console showed nothing.
 
 By hand: I ran the checker again on the rendered HTML of /applicant from `npx vite preview` in a window without extensions: 0 errors; I checked 360, 768 and 1280 px (no change) and that Tab reaches the wrapper; `git diff --stat` showed only client/. [and the same checker on /, /login, /abc, /applicant/apply/p-content, /interviewer and /interviewer/interviews/e-01: 0 errors]
+
+### 2026-11-29 — Tap targets of the navigation links (360 px)
+Tool: Codex.
+
+Asked for: make the links of the navigation at least 44 px tall at 360 px without changing the navigation at 768 and 1280 px, look for other stand-alone links and buttons in the layout under 44 px, and change nothing else. (Full prompt: brief.md, Prompt 15, committed before I sent it.)
+
+Kept: the change in client/src/styles.css.
+
+Changed: nothing by hand.
+
+Rejected: nothing.
+
+What went wrong: the navigation links "Home" and "Applicant home" were 22 px tall at 360 px, so they were under the 44 px of the rubric on every screen. The layout and its CSS came from the assistant (Prompt 5) on top of the PA#2 stylesheet. The build and the console showed nothing; I found it by measuring the elements under 44 px in the console at 360 px.
+
+By hand: I measured again at 360 px on the screens of the Visitor, sign-in, Applicant and Interviewer: the list of elements under 44 px was empty. I checked 360, 768 and 1280 px: no horizontal scroll and the navigation looked as before (the sidebar at 1280). `npm run build` passed and `git diff --stat` showed only client/.
