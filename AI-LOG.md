@@ -716,3 +716,18 @@ Rejected: nothing.
 What went wrong: nothing that I found; every check I ran passed.
 
 By hand: I signed in as an Interviewer and went through the screens. The list and the application with the CV link loaded. An empty submit showed one message per field and a comment over 2000 characters was refused. A valid assessment answered 201 and the form became read-only. A second submit for the same interview was blocked (409), and the other Interviewer got 403 for that interview. With the token removed from Session Storage an action sent me to /login with the session-expired message. I ran the mock in normal, slow, error and empty mode (loading, error with Retry, empty all shown), checked 360, 768 and 1280 px without horizontal scroll, and saw one request per screen load in the mock log. `npm run build` passed and `git diff --stat` showed only client/.
+
+### 2026-11-29 — W3C: aria-label on a div (/applicant)
+Tool: Codex.
+
+Asked for: give the table wrapper on /applicant role="region" and tabIndex={0}, fix the same mistake in the other screens of the Visitor, sign-in, Applicant and Interviewer, and change nothing else. (Full prompt: brief.md, Prompt N, committed before I sent it.)
+
+Kept: the change.
+
+Changed: nothing by hand.
+
+Rejected: nothing.
+
+What went wrong: the assistant had written aria-label on a plain div in ApplicantHome.jsx (Prompt 10). The W3C checker on the rendered HTML of /applicant reported "The aria-label attribute must not be specified on any div element unless the element has a role"; the build and the console showed nothing.
+
+By hand: I ran the checker again on the rendered HTML of /applicant from `npx vite preview` in a window without extensions: 0 errors; I checked 360, 768 and 1280 px (no change) and that Tab reaches the wrapper; `git diff --stat` showed only client/. [and the same checker on /, /login, /abc, /applicant/apply/p-content, /interviewer and /interviewer/interviews/e-01: 0 errors]
