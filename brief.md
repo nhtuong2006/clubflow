@@ -924,7 +924,7 @@ Read first: CLAUDE.md (all of it), FRONTEND.md (Routes), docs/api/README.md, doc
 
 Run `npm run build` in client/ and tell me the result. Open the screens against the mock (npm run dev) and say what you opened. Say what you did not check. Do not claim a check you did not run.
 ```
-### Prompt 12 — Applicant notifications (C11)
+### Prompt 11 — Applicant notifications (C11)
 ```
 Read first: CLAUDE.md, FRONTEND.md, the C11 step of the brief, docs/api/06-assessments.md (GET /api/notifications and the result field of GET /api/applications/mine), client/src/ (api.js, useLoad, the shared Loading/Error/Empty components, the /applicant screen).
 
@@ -933,4 +933,17 @@ Do: on /applicant, add a notifications section that loads GET /api/notifications
 Do not: change docs/api, mock, tools; add a dependency; add !important, inline style= or <a href> for in-app links; invent fields the contract does not show; touch the Executive or Interviewer routes.
 
 Check: npm run build passes; run the mock in normal, slow, error and empty mode and show me what /applicant looks like in each; 360, 768 and 1280 px without horizontal scroll; the mock request log shows one /api/notifications request per page load.
+```
+### Prompt 12 — Interviewer screens (C10)
+```
+Read first: CLAUDE.md, FRONTEND.md (the Interviewer routes), the C10 step of the brief, docs/api/05-schedule.md (GET /api/interviews/mine), docs/api/06-assessments.md (POST /api/interviews/:id/assessment), docs/api/04-applications.md (GET /api/applications/:id and /cv for an assigned interview), client/src/ (api.js, useLoad, shared states, guard, the apply form as the style of a form).
+
+Do: build the Interviewer screens on the routes that FRONTEND.md already lists:
+- list of my interviews from GET /api/interviews/mine (loading, error with Retry, empty), showing whether an assessment was already submitted (the `assessment` field);
+- for an assigned interview, the applicant's application (GET /api/applications/:id) and a link to the CV (GET /api/applications/:id/cv, opened or downloaded with the token the way api.js does it);
+- the assessment form: comment 1–2000 characters, score 1–5 optional, suggestion pass/fail optional; a label on every field; one message per field; handle 201, 400 field messages, 409 (already has an assessment), 403 (not assigned) and 401 as the contract file says. After 201, show the submitted assessment read-only and block a second submit.
+
+Do not: change docs/api, mock, tools; add a dependency; add !important, inline style= or <a href> for in-app links; touch the Executive routes; invent fields or messages that the contract does not show.
+
+Check: npm run build passes; mock in normal, slow, error and empty mode; 360, 768 and 1280 px without horizontal scroll; one request per screen load in the mock log. Tell me every place where the contract or the brief was unclear and what you chose.
 ```
