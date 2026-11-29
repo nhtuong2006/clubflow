@@ -613,3 +613,18 @@ What Codex ran: `npm run build` in `client/` (passed); `git diff --check`
 dev server; requested `/applicant` and `/applicant/apply/p-content` from the
 dev server (both HTTP 200); and read the current campaign, its slots, and
 Student A's applications from the mock without changing data.
+
+### 2026-11-29 — Applicant notifications (C11)
+Tool: Codex.
+
+Asked for: on /applicant, a notifications section from GET /api/notifications with the shared loading, error (Retry) and empty states, one request per load, links to /applicant?open=<id>, and the published result in each application row. (Full prompt: brief.md, Prompt 11, committed before I sent it.)
+
+Kept: the notifications section in client/src/pages/ApplicantHome.jsx.
+
+Changed: nothing by hand. The assistant also changed client/src/styles.css (spacing for the new section), which I did not ask for; I kept it after reading the diff.
+
+Rejected: nothing.
+
+What went wrong: nothing that I found. In normal mode right after the mock starts, the section shows "You have no notifications"; that is correct, because the mock creates notifications only after results are published.
+
+By hand: I started the mock in normal, slow, error and empty mode and looked at /applicant as studentA in each: loading states, error with Retry, and the empty message all appeared. To get notifications I ran `node tools/contract-check.mjs --base http://localhost:3001` against a freshly started mock, which publishes results, and did not restart the mock; then /applicant showed the notifications and the Pass/Fail results, and clicking a notification opened /applicant?open=<id> with the matching row highlighted. The mock log showed one GET /api/notifications per page load. No horizontal scroll at 360, 768 and 1280 px. `npm run build` passed, and `git diff --stat` showed only client/.
