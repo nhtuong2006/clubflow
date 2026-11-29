@@ -1213,3 +1213,17 @@ Do not: change any CSS or any other markup, docs/api, mock, or add a dependency.
 
 Check: npm run build passes; at 360, 768 and 1280 px the page looks the same; Tab reaches the table wrapper.
 ```
+### Prompt 15 — Tap targets of the navigation links
+```
+Read first: CLAUDE.md, client/src/styles.css, and the layout component that renders the navigation (the <nav class="app-nav"> with the links "Home" and "Applicant home").
+
+Problem: at 360 px wide, the links of the navigation are 22 px tall; the rubric asks for at least 44 px for a link that stands on its own. Measured in the console with
+[...document.querySelectorAll('a,button,input,select,textarea')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.height && r.height < 44 })
+which listed the links "Home" and "Applicant home".
+
+Do: in client/src/styles.css make the links of the navigation at least 44 px tall (for example min-height: 2.75rem with display: inline-flex and align-items: center) without changing how the navigation looks at 768 and 1280 px (the sidebar). Also look for any other link or button that stands alone and is under 44 px in the layout (header, footer, sign-out button) and fix it the same way; list what you changed.
+
+Do not: use !important or inline style=; change docs/api, mock; change markup unless the CSS cannot do it; add a dependency.
+
+Check: npm run build passes; at 360 px the measurement above prints []; 360, 768 and 1280 px have no horizontal scroll and the layout looks as before.
+```
