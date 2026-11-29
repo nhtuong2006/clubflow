@@ -1016,3 +1016,15 @@ Do not: change docs/api, mock, tools; add a dependency; add !important, inline s
 
 Check: npm run build passes; mock in normal, slow, error and empty mode; 360, 768 and 1280 px without horizontal scroll; one request per screen load in the mock log. Tell me every place where the contract or the brief was unclear and what you chose.
 ```
+### Prompt 13 — Mock empty mode must follow the rubric
+```
+Read first: CLAUDE.md, docs/api/README.md (the MOCK_MODE part), mock/server.mjs, mock/state.mjs, every file in mock/routes/.
+
+Rule for MOCK_MODE=empty: every list in an answer is [], including a list inside an object; a single object (one campaign, one application, the interview setup, the schedule) still answers with status 200, its lists empty and its counts 0. Sign-in and /api/auth/me are unchanged. Today GET /api/campaigns/current answers 404 in empty mode; that is wrong.
+
+Do: go through every endpoint of the README table in empty mode and make each follow the rule (for example the campaign answers 200 with "positions": [], the interview setup with slots, rooms and interviewers [], the schedule with entries [] and summary counts 0, stats with 0, notifications with items []). Only mock/ changes. List every endpoint you changed and the answer it gave before and after.
+
+Do not: edit docs/api, tools or client; change normal, slow or error mode; add a dependency.
+
+Check: restart the mock with MOCK_MODE=empty and call each endpoint with the right token (token-<user id>); then restart in normal mode and run node tools/contract-check.mjs --base http://localhost:3001: it must still answer 77/77.
+```
