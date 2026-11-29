@@ -168,7 +168,7 @@ function PositionRow({ pos, index, onChange, onRemove, canRemove, fieldErrors })
   const err = (key) => fieldErrors[`${prefix}.${key}`] || '';
 
   return (
-    <div className="position-card" aria-label={`Position ${index + 1}`}>
+    <div className="position-card" role="group" aria-label={`Position ${index + 1}`}>
       <div className="position-card-header">
         <div className="position-card-title">
           <span className="dept-icon" aria-hidden="true">{index + 1}</span>
