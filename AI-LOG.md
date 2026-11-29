@@ -501,6 +501,21 @@ What went wrong: Kiro had no browser of its own to look at, but it ran 22 checks
 
 By hand: I read `git diff -- client/src/main.jsx`: only the import line and the two routes changed, and `ApplicationDetailPage.jsx` is still on disk. I started a fresh mock, signed in as the Executive and opened /executive/applications/A01 directly: the drawer opened with the list behind it and the mock log showed one list request. Clicking Review changed the URL and sent no list request; typing in the search with the drawer open kept the drawer and the id in the URL; the Close button and Escape both returned to /executive/applications with the search kept, moved the focus back to the Review button of that row and sent no list request. After opening a drawer, the browser Back closed it and Forward opened it again. A reload on /executive/applications/A01 kept the drawer open. /executive/applications/A99 showed an error with Retry and Close, and Close worked. The decision, the note, the CSV export, the CV download and the position filter worked as before. In the error, slow and empty modes of the mock the page showed the same states as before. At 360, 768 and 1280 px `scrollWidth > clientWidth` printed false. Signed in as studentA, /executive/applications/A01 redirected to /applicant. `git status` showed only main.jsx and ApplicationsPage.jsx changed (not counting dist).
 
+### 2026-11-29 — W3C error on the position cards of /executive/campaign (Prompt 19)
+Tool: Kiro.
+
+Asked for: to fix the one W3C error that I found on /executive/campaign (`aria-label` on a `div` without a role) with the smallest change in CampaignPage.jsx, and to list the same pattern in my other files without editing them. (Full prompt: brief.md, Member A, Prompt 19, committed before I sent it.)
+
+Kept: Kiro's change in CampaignPage.jsx only: `role="group"` added to the `position-card` element, with its `aria-label` unchanged, so each position card keeps its accessible name. No class, text, id or value sent to the API changed.
+
+Changed: nothing by hand.
+
+Rejected: nothing; I kept the change as made, because it is the smallest one and the validator no longer reports the error.
+
+What went wrong: my first W3C run was in my normal Chrome profile and reported errors that came from the eJOY extension, not from the page (a stray `div` after `</body>`, a `tooltip-data` attribute, and CSS errors from a `<style>` block that the extension added); I repeated the check after removing the nodes outside #root and the `<style>` elements from the copied HTML. After that, the page itself showed one error, the `aria-label` on the `div` of a position card, which is the one this prompt fixes. Kiro could not run the validator, so it could not check the result.
+
+By hand: I ran `npm run build` and `npm run preview` with a fresh mock, signed in as the Executive, added two position rows, pressed Publish with empty fields so that the field errors were shown, copied the rendered HTML and checked it on validator.w3.org/nu (Check by text input): 1 error before the fix and 0 errors after it. I checked only the HTML that the validator receives; it does not read styles.css. `git status` showed only CampaignPage.jsx changed (not counting dist).
+
 ---
 
 ### Member B — Nguyễn Hữu Tường (24127584)
