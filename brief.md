@@ -673,6 +673,63 @@ Confirm and the dates. Reply with: the files changed, the list of strings you ch
 ran, and what you did not check. Do not claim a check you did not run.
 ````
 
+### Prompt 16 — Kiro: build the Executive home screen (/executive)
+
+````
+COMMON RULES. Work in client/ only. Tường's foundation is in place and was checked:
+api.js (JSON and FormData only; it returns { } for 204 and throws ApiError with code,
+message and fields), AuthContext, RequireRole, LoadingState / ErrorState / EmptyState,
+useLoad (returns { status, data, error, reload } with status loading | ready | empty |
+error, aborts on unmount), the layout, main.jsx with the routes, and one stub page per
+screen. Read first: CLAUDE.md (all of it), FRONTEND.md (Routes, Demo accounts),
+docs/api/README.md, the contract files named below, then the existing client/src (api.js,
+useLoad, the shared components, the stub of your screen).
+Never edit docs/api/ or mock/. Do not edit Tường's files (api.js, auth/, components/,
+layout, main.jsx, existing rules of styles.css): put your screen in its own file under
+src/pages/ (replace the stub's content, keep its route and file name) and add your CSS
+as a new numbered section at the end of client/src/styles.css. If you need a change in a
+shared file, or an endpoint that the contract does not have, STOP and tell me instead of
+guessing.
+Rules for every screen: all data through api.js and useLoad (one request per load, no
+repeated request, AbortController on unmount); loading, error with Retry, and empty
+states; one message per field from the API's 400 `fields`, tied with aria-describedby;
+the submit button disabled while a request is out; what the user typed stays after an
+error; times shown in Asia/Ho_Chi_Minh; never compare a date with the browser's clock;
+semantic landmarks and one h1; mobile-first at 360/768/1280, 44 px targets, spacing
+scale, no !important, no inline style for layout, never <a href> to a page of the app;
+the word "verified" never appears.
+When done: run `npm run build`; start the mock fresh (`node mock/server.mjs`), sign in as
+the Executive and walk through the screen; read the mock's request log to confirm there
+is no repeated request; check 360, 768 and 1280 px (scrollWidth > clientWidth is false);
+try MOCK_MODE slow, error and empty. Do not commit. Reply with: the files you created or
+changed, what you ran and saw, every assumption, and what you did not check. Do not claim
+a check you did not run.
+
+Task: build the Executive home, the screen an Executive lands on after signing in (route
+/executive), replacing the placeholder. Change only client/src/pages/ExecutiveHome.jsx and,
+for new classes, a new section 14 at the end of client/src/styles.css (reuse the existing
+classes such as page-title, card and stat where they fit).
+Contract: docs/api/02-campaigns.md, endpoint GET /api/campaigns/current.
+- One request on load, with useLoad and a useCallback fetcher, like HomePage.jsx.
+- h1 "Executive home". Under it, the campaign: name, club, status (draft, queued or
+  published, as the API returns it, shown as text), whether applications are accepted (the
+  field acceptingApplications of the answer, shown as "Open" or "Closed" in words; never
+  decide it from the browser's clock), opening and closing dates (en-GB, Asia/Ho_Chi_Minh,
+  as HomePage does), the number of positions and the total quota, both counted from
+  campaign.positions.
+- Quick links as <Link>: Campaign (/executive/campaign), Interview setup
+  (/executive/setup), Applications (/executive/applications), Interview schedule
+  (/executive/schedule), Results (/executive/results). Each has a short sentence and a tap
+  target of at least 44 px.
+- States: loading, and error with Retry. Empty: when the API answers 404 NOT_FOUND or the
+  campaign is missing, show "There is no campaign yet." with a <Link> to
+  /executive/campaign. A campaign with positions: [] shows 0 positions and total quota 0,
+  and does not crash.
+- No data written into the component: only the labels and the sentences of the links.
+Check as exec: open /executive directly at 360, 768 and 1280 px; try MOCK_MODE slow, error
+(Retry recovers when the mock is back in normal mode) and empty.
+````
+
 ## Member B — Nguyễn Hữu Tường (24127584)
 
 ### Messages to Claude, before the contract
