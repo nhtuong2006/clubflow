@@ -91,7 +91,9 @@ Content-Type: application/json
   "status": "shortlisted",
   "note": null,
   "interview": null,
-  "result": null
+  "result": null,
+  "assessment": null,
+  "resultPublished": false
 }
 ```
 

@@ -363,7 +363,9 @@ Content-Type: application/json
   "status": "submitted",
   "note": null,
   "interview": null,
-  "result": null
+  "result": null,
+  "assessment": null,
+  "resultPublished": false
 }
 ```
 
@@ -510,7 +512,9 @@ Content-Type: application/json
   "status": "submitted",
   "note": "Strong copywriting portfolio; references confirmed.",
   "interview": null,
-  "result": null
+  "result": null,
+  "assessment": null,
+  "resultPublished": false
 }
 ```
 
@@ -577,7 +581,9 @@ Content-Type: application/json
   "status": "shortlisted",
   "note": "Strong copywriting portfolio; references confirmed.",
   "interview": null,
-  "result": null
+  "result": null,
+  "assessment": null,
+  "resultPublished": false
 }
 ```
 
@@ -608,7 +614,9 @@ Content-Type: application/json
   "status": "submitted",
   "note": null,
   "interview": null,
-  "result": null
+  "result": null,
+  "assessment": null,
+  "resultPublished": false
 }
 ```
 
@@ -644,7 +652,12 @@ Content-Type: application/json
   "status": "shortlisted",
   "note": null,
   "interview": null,
-  "result": null
+  "status": "shortlisted",
+  "note": null,
+  "interview": null,
+  "result": null,
+  "assessment": null,
+  "resultPublished": false
 }
 ```
 
