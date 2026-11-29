@@ -1199,3 +1199,17 @@ Do not: edit docs/api, tools or client; change normal, slow or error mode; add a
 
 Check: restart the mock with MOCK_MODE=empty and call each endpoint with the right token (token-<user id>); then restart in normal mode and run node tools/contract-check.mjs --base http://localhost:3001: it must still answer 77/77.
 ```
+### Prompt 14 — W3C: aria-label on a div
+```
+Read first: CLAUDE.md and client/src/pages/ApplicantHome.jsx.
+
+Problem: the W3C checker, run on the rendered HTML of /applicant, reports:
+"The aria-label attribute must not be specified on any div element unless the element has a role value ..." for
+<div class="table-wrap" aria-label="My applications table">.
+
+Do: give that wrapper role="region" and tabIndex={0} (a labelled scrolling region that the keyboard can reach). Then search client/src/ for any other div or span that has aria-label (or aria-describedby on a non-form element) without a role, in the files of the Visitor, sign-in, Applicant and Interviewer screens and the shared components, and fix the same way; list what you found. Do not touch the Executive pages.
+
+Do not: change any CSS or any other markup, docs/api, mock, or add a dependency.
+
+Check: npm run build passes; at 360, 768 and 1280 px the page looks the same; Tab reaches the table wrapper.
+```
