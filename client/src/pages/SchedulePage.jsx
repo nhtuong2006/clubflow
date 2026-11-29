@@ -9,7 +9,6 @@ import { EmptyState } from '../components/EmptyState';
 /* ─── Constants ─────────────────────────────────────────────────────────── */
 
 const VN_TZ = 'Asia/Ho_Chi_Minh';
-const CAMPAIGN_ID = 'c-2026'; // one campaign per app per spec
 
 /* ─── Helpers ────────────────────────────────────────────────────────────── */
 
@@ -237,7 +236,7 @@ function EntryModal({ entry, setup, onClose, onSave }) {
 
 /* ─── Generate Form ──────────────────────────────────────────────────────── */
 
-function GenerateForm({ setupSlotDuration, hasExistingDraft, onGenerated }) {
+function GenerateForm({ campaignId, setupSlotDuration, hasExistingDraft, onGenerated }) {
   const uid = useId();
   const [form, setForm] = useState({
     date: '',
@@ -270,7 +269,7 @@ function GenerateForm({ setupSlotDuration, hasExistingDraft, onGenerated }) {
     if (hasExistingDraft) body.confirm = true;
 
     try {
-      const schedule = await request(`/api/campaigns/${CAMPAIGN_ID}/schedule/generate`, {
+      const schedule = await request(`/api/campaigns/${campaignId}/schedule/generate`, {
         method: 'POST',
         body,
       });
@@ -541,7 +540,7 @@ function ScheduleTable({ schedule, confirmed, onEdit }) {
 
 /* ─── Confirm Section (C9) ──────────────────────────────────────────────── */
 
-function ConfirmSection({ campaign, schedule, onConfirm }) {
+function ConfirmSection({ campaignId, campaign, schedule, onConfirm }) {
   const [closeBusy, setCloseBusy] = useState(false);
   const [closeError, setCloseError] = useState('');
   const [confirmBusy, setConfirmBusy] = useState(false);
@@ -564,7 +563,7 @@ function ConfirmSection({ campaign, schedule, onConfirm }) {
       positions: campaign.positions,
     };
     try {
-      await request(`/api/campaigns/${CAMPAIGN_ID}`, { method: 'PUT', body: payload });
+      await request(`/api/campaigns/${campaignId}`, { method: 'PUT', body: payload });
       setIsClosed(true);
     } catch (err) {
       setCloseError(err.message || 'Could not close the campaign.');
@@ -578,7 +577,7 @@ function ConfirmSection({ campaign, schedule, onConfirm }) {
     setConfirmError('');
     setBlockingItems([]);
     try {
-      const confirmed = await request(`/api/campaigns/${CAMPAIGN_ID}/schedule/confirm`, {
+      const confirmed = await request(`/api/campaigns/${campaignId}/schedule/confirm`, {
         method: 'POST',
       });
       onConfirm(confirmed);
@@ -673,13 +672,13 @@ function ConfirmSection({ campaign, schedule, onConfirm }) {
 /* ─── Main Page ──────────────────────────────────────────────────────────── */
 
 export default function SchedulePage() {
-  // Load campaign + setup + schedule in one fetcher to satisfy "one request per load"
-  // (we use Promise.all; schedule 404 is treated as "not yet generated")
+  // Load campaign first from /api/campaigns/current, then fetch setup + schedule in parallel.
+  // schedule 404 is treated as "not yet generated".
   const fetcher = useCallback(async (signal) => {
-    const [campaign, setup, scheduleResult] = await Promise.all([
-      request('/api/campaigns/current', { signal }),
-      request(`/api/campaigns/${CAMPAIGN_ID}/interview-setup`, { signal }),
-      request(`/api/campaigns/${CAMPAIGN_ID}/schedule`, { signal }).catch((err) => {
+    const campaign = await request('/api/campaigns/current', { signal });
+    const [setup, scheduleResult] = await Promise.all([
+      request(`/api/campaigns/${campaign.id}/interview-setup`, { signal }),
+      request(`/api/campaigns/${campaign.id}/schedule`, { signal }).catch((err) => {
         if (err.status === 404) return null;
         throw err;
       }),
@@ -722,10 +721,11 @@ export default function SchedulePage() {
   }
 
   async function handleSave() {
+    const campaignId = data?.campaign?.id;
     setSaveBusy(true);
     setSaveMsg('');
     try {
-      const saved = await request(`/api/campaigns/${CAMPAIGN_ID}/schedule/save`, {
+      const saved = await request(`/api/campaigns/${campaignId}/schedule/save`, {
         method: 'POST',
       });
       setSchedule(saved);
@@ -738,12 +738,13 @@ export default function SchedulePage() {
   }
 
   async function handleExport() {
+    const campaignId = data?.campaign?.id;
     setExportBusy(true);
     setExportError('');
     try {
       await downloadFile(
-        `/api/campaigns/${CAMPAIGN_ID}/schedule/export`,
-        `schedule-${CAMPAIGN_ID}.csv`,
+        `/api/campaigns/${campaignId}/schedule/export`,
+        `schedule-${campaignId}.csv`,
       );
     } catch (err) {
       setExportError(err.message || 'Could not export the CSV.');
@@ -778,6 +779,7 @@ export default function SchedulePage() {
   }
 
   const campaign = data?.campaign;
+  const campaignId = campaign?.id;
   const setup = data?.setup;
   const confirmed = schedule?.state === 'confirmed';
 
@@ -834,6 +836,7 @@ export default function SchedulePage() {
       {/* Generate form — hidden when confirmed */}
       {!confirmed && (
         <GenerateForm
+          campaignId={campaignId}
           setupSlotDuration={setup?.slotDuration}
           hasExistingDraft={!!schedule && schedule.state === 'draft'}
           onGenerated={handleGenerated}
@@ -877,6 +880,7 @@ export default function SchedulePage() {
       {/* C9: Approve & Confirm — draft only */}
       {schedule && !confirmed && campaign && (
         <ConfirmSection
+          campaignId={campaignId}
           campaign={campaign}
           schedule={schedule}
           onConfirm={handleConfirmed}
