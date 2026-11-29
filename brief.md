@@ -1060,6 +1060,57 @@ and check that no page is blank. Reply with the files changed or deleted, what y
 saw, and what you did not check. Do not claim a check you did not run.
 ````
 
+### Prompt 24 — Kiro: delete two unused page files and rebuild dist
+
+````
+COMMON RULES. Work in client/ only. Tường's foundation is in place and was checked:
+api.js (JSON and FormData only; it returns { } for 204 and throws ApiError with code,
+message and fields), AuthContext, RequireRole, LoadingState / ErrorState / EmptyState,
+useLoad (returns { status, data, error, reload } with status loading | ready | empty |
+error, aborts on unmount), the layout, main.jsx with the routes, and one stub page per
+screen. Read first: CLAUDE.md (all of it), FRONTEND.md (Routes, Demo accounts),
+docs/api/README.md, the contract files named below, then the existing client/src (api.js,
+useLoad, the shared components, the stub of your screen).
+Never edit docs/api/ or mock/. Do not edit Tường's files (api.js, auth/, components/,
+layout, main.jsx, existing rules of styles.css): put your screen in its own file under
+src/pages/ (replace the stub's content, keep its route and file name) and add your CSS
+as a new numbered section at the end of client/src/styles.css. If you need a change in a
+shared file, or an endpoint that the contract does not have, STOP and tell me instead of
+guessing.
+Rules for every screen: all data through api.js and useLoad (one request per load, no
+repeated request, AbortController on unmount); loading, error with Retry, and empty
+states; one message per field from the API's 400 `fields`, tied with aria-describedby;
+the submit button disabled while a request is out; what the user typed stays after an
+error; times shown in Asia/Ho_Chi_Minh; never compare a date with the browser's clock;
+semantic landmarks and one h1; mobile-first at 360/768/1280, 44 px targets, spacing
+scale, no !important, no inline style for layout, never <a href> to a page of the app;
+the word "verified" never appears.
+When done: run `npm run build`; start the mock fresh (`node mock/server.mjs`), sign in as
+the Executive and walk through the screen; read the mock's request log to confirm there
+is no repeated request; check 360, 768 and 1280 px (scrollWidth > clientWidth is false);
+try MOCK_MODE slow, error and empty. Do not commit. Reply with: the files you created or
+changed, what you ran and saw, every assumption, and what you did not check. Do not claim
+a check you did not run.
+
+Task: two small clean-ups. Delete the two files named below and rebuild client/dist with
+npm run build. Do not change CampaignPage.jsx or any other source file. This overrides "do
+not edit Tường's files" only for the deletion of those two files.
+1. Before deleting anything, search client/src (every .js and .jsx file, main.jsx
+   included) for LaterPage and ApplicationDetailPage, in imports and in JSX. The only
+   uses allowed are the two files themselves (ApplicationDetailPage.jsx imports
+   LaterPage). If either name is used anywhere else, STOP: do not delete, list file:line of
+   each use, and tell me.
+2. Delete client/src/pages/LaterPage.jsx and client/src/pages/ApplicationDetailPage.jsx.
+3. Run `npm run build` in client/ and tell me the result (modules, any warning). Run
+   `git status` and list every file under client/dist that changed, was added or was
+   deleted. Do not commit.
+Check: start the mock fresh, sign in as the Executive and open /executive,
+/executive/campaign, /executive/applications, /executive/applications/A01,
+/executive/setup, /executive/schedule and /executive/results: no page is blank and no
+console error about a missing module. Reply with the files deleted, what you ran and saw,
+and what you did not check. Do not claim a check you did not run.
+````
+
 ## Member B — Nguyễn Hữu Tường (24127584)
 
 ### Messages to Claude, before the contract
