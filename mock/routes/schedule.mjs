@@ -566,15 +566,19 @@ export function registerScheduleRoutes(router) {
     return {
       status: 200,
       body: {
-        items: myEntries.map((e) => ({
-          id: e.id,
-          applicationId: e.applicationId,
-          applicantName: e.applicantName,
-          positionTitle: e.positionTitle,
-          room: e.room,
-          start: e.start,
-          end: e.end
-        }))
+        items: myEntries.map((e) => {
+          const assessment = (ctx.state.assessments || []).find((a) => a.interviewId === e.id) || null;
+          return {
+            id: e.id,
+            applicationId: e.applicationId,
+            applicantName: e.applicantName,
+            positionTitle: e.positionTitle,
+            room: e.room,
+            start: e.start,
+            end: e.end,
+            assessment
+          };
+        })
       }
     };
   });

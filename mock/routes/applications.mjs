@@ -147,7 +147,8 @@ function toApplicantView(app) {
     submittedAt: app.submittedAt,
     status: app.status,
     interview: app.interview,
-    result: app.result
+    // Applicants only see result after publication (06-assessments.md)
+    result: app.resultPublished ? app.result : null
   };
 }
 
@@ -265,7 +266,8 @@ export function registerApplicationRoutes(router) {
           submittedAt: a.submittedAt,
           status: a.status,
           interview: a.interview,
-          result: a.result
+          // Applicants only see result after publication (06-assessments.md)
+          result: a.resultPublished ? a.result : null
         }))
       }
     };

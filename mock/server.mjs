@@ -6,6 +6,7 @@ import { registerCampaignRoutes } from './routes/campaigns.mjs';
 import { registerSetupRoutes } from './routes/setup.mjs';
 import { registerApplicationRoutes } from './routes/applications.mjs';
 import { registerScheduleRoutes } from './routes/schedule.mjs';
+import { registerAssessmentRoutes } from './routes/assessments.mjs';
 
 const port = Number(process.env.PORT || 3001);
 const mode = ['normal', 'slow', 'error', 'empty'].includes(process.env.MOCK_MODE) ? process.env.MOCK_MODE : 'normal';
@@ -40,6 +41,7 @@ registerCampaignRoutes(router);
 registerSetupRoutes(router);
 registerApplicationRoutes(router);
 registerScheduleRoutes(router);
+registerAssessmentRoutes(router);
 
 const json = (response, status, body) => {
   response.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });

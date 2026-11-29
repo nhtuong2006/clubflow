@@ -62,7 +62,10 @@ export const campaigns = { items: [], nextId: 2027 };
 export const applications = [];
 export const setup = { data: null };
 export const schedule = { data: null };
-export const state = { auth, campaigns, applications, setup, schedule };
+export const assessments = [];
+export const notifications = [];
+export let resultsPublished = false;
+export const state = { auth, campaigns, applications, setup, schedule, assessments, notifications, get resultsPublished() { return resultsPublished; }, set resultsPublished(v) { resultsPublished = v; } };
 
 // Apply the "schedule" scenario: the state the examples of 04 and 05 create
 // before Generate — A01 and A02 shortlisted, A25 (Student A / p-events,
@@ -81,9 +84,12 @@ function applyScenario(scenario) {
 export function resetState({ empty = false, scenario = null } = {}) {
   campaigns.items.splice(0, campaigns.items.length);
   applications.splice(0, applications.length);
+  assessments.splice(0, assessments.length);
+  notifications.splice(0, notifications.length);
   campaigns.nextId = 2027;
   setup.data = null;
   schedule.data = null;
+  state.resultsPublished = false;
   if (!empty) {
     campaigns.items.push(seedCampaign());
     const seeded = seedApplications();
