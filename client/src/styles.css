@@ -384,6 +384,10 @@ tr.is-open {
   background: #eff6ff;
 }
 
+.notifications-section {
+  margin-top: var(--space-5);
+}
+
 /* Application Review */
 .review {
   display: grid;
