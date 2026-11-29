@@ -531,6 +531,21 @@ What went wrong: Kiro could not run the validator and did not open a browser, so
 
 By hand: I ran `npm run build` and `npm run preview` with a fresh mock and signed in as the Executive. On /executive/setup before a save the Continue element was a disabled button that could not be activated; after Save it became a link to /executive/schedule. I copied the rendered HTML and checked it on validator.w3.org/nu: the warning is gone and no error or warning is left on this screen. I did not re-run the 360 px tap-target script or the sideways-scroll check after this change. `git status` showed only SetupPage.jsx and styles.css changed (not counting dist).
 
+### 2026-11-29 — W3C errors on the sort buttons of /executive/applications (Prompt 21)
+Tool: Kiro.
+
+Asked for: to fix the three W3C errors that I found on /executive/applications (`aria-sort` on a `button` inside a column header) by moving `aria-sort` from each sort button to the `<th scope="col">` that contains it, with the same value, and to list `aria-sort` in my other screens without editing them. (Full prompt: brief.md, Member A, Prompt 21, committed before I sent it.)
+
+Kept: Kiro's change in ApplicationsPage.jsx only: `aria-sort` removed from the `sort-btn` buttons and set on their `<th scope="col">`; the buttons, their text, class, onClick and the sort behaviour unchanged.
+
+Changed: nothing by hand.
+
+Rejected: nothing.
+
+What went wrong: Kiro could not run the validator and did not open a browser, so the result was only checked by me. The error was in code that I had accepted in the first version of this screen (Prompt 9), and no earlier check of mine caught it, because it only shows in the W3C validator.
+
+By hand: I ran `npm run build` and `npm run preview` with a fresh mock, signed in as the Executive, opened /executive/applications, copied the rendered HTML and checked it on validator.w3.org/nu: the three `aria-sort` errors are gone and no error is left on this screen. I did not click the sort buttons after this change, so I did not check that the order of the list and the value of `aria-sort` on each column header still follow the sort. `git status` showed only ApplicationsPage.jsx changed (not counting dist).
+
 ---
 
 ### Member B — Nguyễn Hữu Tường (24127584)
