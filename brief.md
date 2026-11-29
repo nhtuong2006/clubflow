@@ -916,6 +916,43 @@ of other places found (file:line), and what you did not check. Do not claim a ch
 did not run (you cannot run the W3C validator).
 ````
 
+### Prompt 21 — Kiro: move aria-sort from the sort buttons to the column headers in ApplicationsPage.jsx (W3C errors)
+
+````
+Change only client/src/pages/ApplicationsPage.jsx. Do not touch docs/api/, mock/, main.jsx,
+api.js, auth/, components/, download.js, the layout, or styles.css. Do not commit.
+
+Problem: the W3C validator (rendered HTML of /executive/applications, copied from a clean
+Chrome window) reports three errors of the same kind:
+
+Attribute aria-sort not allowed on element button at this point.
+Snippet: <th scope="col"><button type="button" class="sort-btn" aria-sort="none">Applic…
+(and the same for the columns Position and Submitted, with aria-sort="none" and "ascending")
+
+aria-sort is allowed on a column header, not on a button inside it.
+
+Fix: for every sortable column, remove aria-sort from the <button class="sort-btn"> and put
+it on the <th scope="col"> that contains the button, with exactly the same value as now
+(none, ascending or descending, computed from the sort state as now). Keep the button, its
+text, its class, its onClick and the sort behaviour unchanged. Do not change the sort
+query names, the URL handling, the 300 ms debounce, the drawer, the export or any other
+request.
+
+The three columns in the error are the ones the validator reached; fix every column that
+has a sort button, also if it was not in the error.
+
+Then search ExecutiveHome.jsx, CampaignPage.jsx, SetupPage.jsx, SchedulePage.jsx and
+ResultsPage.jsx for aria-sort. Do not edit them: list each place as file:line and the
+element.
+
+Do not change any text, label, id, route, query name, or value sent to the API.
+
+Run npm run build. Reply with: the file changed, the old and the new lines for one
+column (and how many columns you changed), the list of other places found (file:line),
+and what you did not check. Do not claim a check you did not run (you cannot run the W3C
+validator).
+````
+
 ## Member B — Nguyễn Hữu Tường (24127584)
 
 ### Messages to Claude, before the contract
