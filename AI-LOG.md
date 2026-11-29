@@ -516,6 +516,21 @@ What went wrong: my first W3C run was in my normal Chrome profile and reported e
 
 By hand: I ran `npm run build` and `npm run preview` with a fresh mock, signed in as the Executive, added two position rows, pressed Publish with empty fields so that the field errors were shown, copied the rendered HTML and checked it on validator.w3.org/nu (Check by text input): 1 error before the fix and 0 errors after it. I checked only the HTML that the validator receives; it does not read styles.css. `git status` showed only CampaignPage.jsx changed (not counting dist).
 
+### 2026-11-29 — W3C warning on the Continue element of /executive/setup (Prompt 20)
+Tool: Kiro.
+
+Asked for: to fix the one W3C warning that I found on /executive/setup (`aria-disabled` on a `span`, the "Continue to Interview Scheduling" element before a save) with the smallest change in SetupPage.jsx, to adjust only section 10 of styles.css if the look needed it, and to list the same pattern in my other screens without editing them. (Full prompt: brief.md, Member A, Prompt 20, committed before I sent it.)
+
+Kept: Kiro's two changes. In SetupPage.jsx the element before the first save is now `<button type="button" className="button button-secondary setup-link-disabled" disabled>` with the same text, and `aria-disabled` is removed; after a successful save it is still the real `<Link>` to /executive/schedule. In section 10 of styles.css the rule `.setup-link-disabled` got `color`, `border-color`, `background` and `min-height: var(--control-height)`, so that the button does not take the look of the global `.button:disabled`.
+
+Changed: nothing by hand.
+
+Rejected: nothing.
+
+What went wrong: Kiro could not run the validator and did not open a browser, so the result was only checked by me. Kiro assumed that `--control-height` is 44 px without reading its value, and its explanation of the CSS order (equal specificity, the later rule wins) did not match the selector it quoted, so I checked the result on the screen and did not rely on the explanation. Kiro found no other `aria-disabled` on a non-button element in ExecutiveHome.jsx, CampaignPage.jsx, ApplicationsPage.jsx, SchedulePage.jsx or ResultsPage.jsx.
+
+By hand: I ran `npm run build` and `npm run preview` with a fresh mock and signed in as the Executive. On /executive/setup before a save the Continue element was a disabled button that could not be activated; after Save it became a link to /executive/schedule. I copied the rendered HTML and checked it on validator.w3.org/nu: the warning is gone and no error or warning is left on this screen. I did not re-run the 360 px tap-target script or the sideways-scroll check after this change. `git status` showed only SetupPage.jsx and styles.css changed (not counting dist).
+
 ---
 
 ### Member B — Nguyễn Hữu Tường (24127584)
