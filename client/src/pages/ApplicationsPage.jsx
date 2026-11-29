@@ -79,13 +79,7 @@ function buildExportParams(sp) {
   return params.toString();
 }
 
-/* ─── Positions for the filter dropdown — derived from campaign ─────────── */
-const POSITIONS = [
-  { id: 'p-content', title: 'Content Team Specialist' },
-  { id: 'p-events', title: 'Event Operations Coordinator' },
-  { id: 'p-design', title: 'Media & Visual Designer' },
-  { id: 'p-communications', title: 'Communications Officer' },
-];
+
 
 /* ─── Stats panel ────────────────────────────────────────────────────────── */
 function StatsPanel() {
@@ -428,6 +422,18 @@ export default function ApplicationsPage() {
   const listLoad = useLoad(listFetcher);
   const { status: listStatus, data: listData, error: listError, reload: listReload } = listLoad;
 
+  /* ---- Positions for the filter dropdown, from the current campaign ----
+     One request per load; a failure or an empty positions list simply
+     leaves "All positions" as the only option. */
+  const campaignFetcher = useCallback(
+    (signal) => request('/api/campaigns/current', { signal }),
+    [],
+  );
+  const campaignLoad = useLoad(campaignFetcher);
+  const positions = campaignLoad.status === 'ready'
+    ? (campaignLoad.data?.positions ?? [])
+    : [];
+
   /* Keep search box in sync when params change externally (e.g. Back button) */
   useEffect(() => {
     setSearchInput(searchParams.get('q') || '');
@@ -595,7 +601,7 @@ export default function ApplicationsPage() {
             onChange={(e) => setParam('positionId', e.target.value)}
           >
             <option value="">All positions</option>
-            {POSITIONS.map((p) => (
+            {positions.map((p) => (
               <option key={p.id} value={p.id}>{p.title}</option>
             ))}
           </select>
