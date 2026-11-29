@@ -32,7 +32,7 @@ export default function ApplicantHome() {
     {applications.status === 'loading' && <LoadingState message="Loading your applications…" />}
     {applications.status === 'error' && <ErrorState message={applications.error.message} onRetry={applications.reload} />}
     {applications.status === 'empty' && <EmptyState message={<><span>You have not applied yet. </span><Link to="/">View the campaign</Link></>} />}
-    {applications.status === 'ready' && <div className="table-wrap" aria-label="My applications table">
+    {applications.status === 'ready' && <div className="table-wrap" role="region" aria-label="My applications table" tabIndex={0}>
       <table>
         <caption>My applications</caption>
         <thead><tr><th scope="col">Position</th><th scope="col">Submitted</th><th scope="col">Status</th><th scope="col">Interview</th><th scope="col">Result</th></tr></thead>
@@ -54,7 +54,7 @@ export default function ApplicantHome() {
       {notifications.status === 'loading' && <LoadingState message="Loading your notifications…" />}
       {notifications.status === 'error' && <ErrorState message={notifications.error.message} onRetry={notifications.reload} />}
       {notifications.status === 'empty' && <EmptyState message="You have no notifications." />}
-      {notifications.status === 'ready' && <div className="table-wrap" aria-label="Notifications table">
+      {notifications.status === 'ready' && <div className="table-wrap" role="region" aria-label="Notifications table" tabIndex={0}>
         <table>
           <caption>Notifications</caption>
           <thead><tr><th scope="col">ID</th><th scope="col">Application ID</th><th scope="col">Message</th><th scope="col">Created at</th></tr></thead>
