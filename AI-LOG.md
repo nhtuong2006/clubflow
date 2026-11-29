@@ -471,6 +471,21 @@ What went wrong: Kiro had no browser, so the screen was not opened by it; its ch
 
 By hand: I searched ExecutiveHome.jsx for the campaign name, the campaign id and the Vietnamese locale and found none, so no campaign data is written in the page. I signed in as the Executive from /login and landed on /executive; the numbers on the page matched the answer of the API (4 positions, total quota 12) and the dates were in English. Each of the five quick links opened the right screen and Back returned to the home, and the mock log showed one request for the campaign per load. At 360, 768 and 1280 px `scrollWidth > clientWidth` printed false. Signed in as studentA, /executive redirected to /applicant. With `MOCK_MODE=error` the page showed an error with Retry, and with `slow` the loading state. I started the mock in empty mode and read the answer of GET /api/campaigns/current with `curl.exe -i`: 200 with the campaign and `"positions":[]`. `git status` showed only ExecutiveHome.jsx and styles.css changed (not counting dist).
 
+### 2026-11-30 — Remove hardcoded CAMPAIGN_ID from SchedulePage (Prompt 25)
+Tool: Kiro.
+
+Asked for: remove `const CAMPAIGN_ID = 'c-2026'` from `SchedulePage.jsx` and replace all usages with the campaign id fetched from `GET /api/campaigns/current`, matching the pattern already used by `SetupPage.jsx` (a `useCallback` fetcher, `useLoad`, campaign id read from the response). No other file changed; no contract or mock edit. `npm run build` must pass. (Full prompt: brief.md, Member A, Prompt 25.)
+
+Kept: Kiro's change in `SchedulePage.jsx` only: the constant `CAMPAIGN_ID` is removed; the fetcher awaits `GET /api/campaigns/current` first, then fetches setup and schedule in parallel using `campaign.id`; `campaignId` is threaded as a prop to `GenerateForm` and `ConfirmSection`, and read from `data?.campaign?.id` in `handleSave` and `handleExport`. Build passed with 0 errors (commit 4b7b6d7). `docs/api/`, `mock/` and all other source files unchanged.
+
+Changed: nothing by hand.
+
+Rejected: nothing.
+
+What caught it: a code review of `SchedulePage.jsx` after the full-milestone chấm bài found `const CAMPAIGN_ID = 'c-2026'` on line 12 — a violation of the "no data written into a component" rule and the Fix-these list. `npm run build` confirmed the fix compiles; the mock was started fresh and `GET /api/campaigns/current` returned `"id":"c-2026"`, which the page would use at runtime.
+
+By hand: I searched `client/src/pages/SchedulePage.jsx` for `c-2026` and `CAMPAIGN_ID` after the commit and found no match. I ran `npm run build` in `client/` and it passed with 52 modules and no warning. `git status` showed only `SchedulePage.jsx` changed in the source.
+
 ### 2026-11-29 — Position filter of the Applications screen filled from the API (Prompt 17)
 Tool: Kiro.
 
