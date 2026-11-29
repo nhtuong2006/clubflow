@@ -2117,3 +2117,119 @@ tr.is-open {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* 14. Page: ExecutiveHome (C3 landing — /executive) */
+
+/* Campaign summary card */
+.exec-home-campaign {
+  margin-bottom: var(--space-4);
+}
+
+.exec-home-campaign__name {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: var(--space-1);
+}
+
+.exec-home-campaign__club {
+  color: var(--color-muted);
+  margin-bottom: var(--space-3);
+}
+
+/* Key-value pairs */
+.exec-home-campaign__meta {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.exec-home-campaign__meta-row {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.exec-home-campaign__meta-row dt {
+  font-weight: 600;
+  min-width: 7rem;
+}
+
+.exec-home-campaign__stats {
+  margin-top: var(--space-2);
+  margin-bottom: 0;
+}
+
+/* Empty state text */
+.exec-home-empty {
+  padding: var(--space-3) 0;
+}
+
+/* Quick-links nav */
+.exec-home-nav__heading {
+  margin-top: var(--space-4);
+  margin-bottom: var(--space-3);
+}
+
+.exec-home-nav__list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+.exec-home-nav__item {
+  display: flex;
+}
+
+.exec-home-nav__link {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  min-height: 44px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  text-decoration: none;
+  color: inherit;
+  width: 100%;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.exec-home-nav__link:hover,
+.exec-home-nav__link:focus-visible {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px var(--color-primary);
+  outline: none;
+}
+
+.exec-home-nav__label {
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.exec-home-nav__desc {
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+/* Tablet: 768 px */
+@media (min-width: 768px) {
+  .exec-home-campaign__meta {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .exec-home-nav__list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Laptop: 1280 px */
+@media (min-width: 1280px) {
+  .exec-home-nav__list {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
