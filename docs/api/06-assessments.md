@@ -698,3 +698,5 @@ Content-Type: application/json
 ```
 
 ## Changes
+
+- 2026-11-29: The mock sends `assessment` and `resultPublished` in every Executive view of an application, which this file defines and the first mock left out (commit 1d1f7f0). (recorded 2026-11-29)

@@ -1158,3 +1158,7 @@ availability.
 
 ## Changes
 
+- 2026-11-29: Added the `assessment` field to the items of the `GET /api/interviews/mine` example, as 06 requires (commit 2254827). (recorded 2026-11-29)
+- 2026-11-29: Added `assessment` and `resultPublished` to the Executive-view examples that show an application, as 06 defines (commit a1c4cc6). (recorded 2026-11-29)
+- 2026-11-29: The mock's `POST /api/campaigns/:id/schedule/generate` now returns the draft of the contract example (one proposed, one conflict, one unassigned); first-fit gave no conflict, so the screen could not show Resolve and + Assign Slot (commit 7041b92). (recorded 2026-11-29)
+- 2026-11-29: The mock accepts the optional `MOCK_SCENARIO=schedule`, which starts with A01, A02 and A25 shortlisted so that the schedule screens can be walked without the examples of 04; the contract is unchanged (commit 579cea7). (recorded 2026-11-29)

@@ -907,3 +907,4 @@ Content-Type: application/json
 
 ## Changes
 
+- 2026-11-29: Added `assessment` and `resultPublished` to the Executive-view examples of an application (GET /api/applications/:id and the answers of note and decision), because 06 defines both fields for the Executive view (commit a1c4cc6). The mock now sends both fields in every Executive view; the first mock left them out (commit 1d1f7f0). (recorded 2026-11-29)
