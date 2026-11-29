@@ -1396,3 +1396,15 @@ Do not: change what the page shows, CSS, docs/api, mock; add a dependency.
 
 Check: npm run build passes; rendered HTML of / in the W3C checker (window without extensions, from npx vite preview): 0 errors; the page looks the same at 360, 768 and 1280 px; in empty mode (no positions) it still shows the empty message.
 ```
+### Prompt 17 — Real motivation statements in the mock data
+```
+Read first: CLAUDE.md, mock/data/applications.mjs, and the examples of docs/api/04-applications.md (the statement of A01 and A02).
+
+Problem: many applications in mock/data/applications.mjs have statement: '…', so the Executive and the Interviewer see "…" instead of a motivation statement.
+
+Do: replace every placeholder statement by a realistic motivation statement of 2–4 sentences in English (under 300 words) that fits the position and the applicant; for A01 and A02 use exactly the text shown in the contract examples. Change no other field.
+
+Do not: edit docs/api, tools or client; change the shape of the data or any other file of mock/.
+
+Check: restart the mock and run node tools/contract-check.mjs --base http://localhost:3001: still 77/77; open /executive/applications and a drawer: a real statement is shown.
+```
