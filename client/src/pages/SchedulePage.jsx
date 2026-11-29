@@ -15,7 +15,7 @@ const CAMPAIGN_ID = 'c-2026'; // one campaign per app per spec
 
 function fmtTime(iso) {
   if (!iso) return '—';
-  return new Intl.DateTimeFormat('vi-VN', {
+  return new Intl.DateTimeFormat('en-GB', {
     timeZone: VN_TZ,
     hour: '2-digit',
     minute: '2-digit',
@@ -25,7 +25,7 @@ function fmtTime(iso) {
 
 function fmtDate(isoOrDate) {
   if (!isoOrDate) return '—';
-  return new Intl.DateTimeFormat('vi-VN', {
+  return new Intl.DateTimeFormat('en-GB', {
     timeZone: VN_TZ,
     year: 'numeric',
     month: '2-digit',
@@ -47,10 +47,10 @@ function statusBadgeClass(s) {
 }
 
 function statusLabel(s) {
-  if (s === 'proposed') return 'Dự kiến';
-  if (s === 'confirmed') return 'Đã xác nhận';
-  if (s === 'conflict') return 'Xung đột';
-  if (s === 'unassigned') return 'Chưa xếp';
+  if (s === 'proposed') return 'Proposed';
+  if (s === 'confirmed') return 'Confirmed';
+  if (s === 'conflict') return 'Conflict';
+  if (s === 'unassigned') return 'Unassigned';
   return s;
 }
 
@@ -108,7 +108,7 @@ function EntryModal({ entry, setup, onClose, onSave }) {
       if (err.fields && Object.keys(err.fields).length > 0) {
         setFieldErrors(err.fields);
       } else {
-        setSubmitError(err.message || 'Đã xảy ra lỗi.');
+        setSubmitError(err.message || 'An error occurred.');
       }
     } finally {
       setBusy(false);
@@ -153,7 +153,7 @@ function EntryModal({ entry, setup, onClose, onSave }) {
 
           {/* Interviewer */}
           <div className="field">
-            <label htmlFor={`${uid}-iv`}>Người phỏng vấn</label>
+            <label htmlFor={`${uid}-iv`}>Interviewer</label>
             <select
               id={`${uid}-iv`}
               name="interviewerId"
@@ -162,7 +162,7 @@ function EntryModal({ entry, setup, onClose, onSave }) {
               disabled={busy}
               aria-describedby={fieldErrors.interviewerId ? `${uid}-iv-err` : undefined}
             >
-              <option value="">— Không phân công —</option>
+              <option value="">— Unassigned —</option>
               {interviewers.map((iv) => (
                 <option key={iv.userId} value={iv.userId}>{iv.name}</option>
               ))}
@@ -174,7 +174,7 @@ function EntryModal({ entry, setup, onClose, onSave }) {
 
           {/* Slot */}
           <div className="field">
-            <label htmlFor={`${uid}-slot`}>Ca phỏng vấn</label>
+            <label htmlFor={`${uid}-slot`}>Interview slot</label>
             <select
               id={`${uid}-slot`}
               name="slotId"
@@ -183,7 +183,7 @@ function EntryModal({ entry, setup, onClose, onSave }) {
               disabled={busy}
               aria-describedby={fieldErrors.slotId ? `${uid}-slot-err` : undefined}
             >
-              <option value="">— Chọn ca —</option>
+              <option value="">— Select a slot —</option>
               {slots.map((s) => (
                 <option key={s.id} value={s.id}>
                   {fmtTimeRange(s.start, s.end)} ({s.id})
@@ -197,7 +197,7 @@ function EntryModal({ entry, setup, onClose, onSave }) {
 
           {/* Room */}
           <div className="field">
-            <label htmlFor={`${uid}-room`}>Phòng</label>
+            <label htmlFor={`${uid}-room`}>Room</label>
             <select
               id={`${uid}-room`}
               name="room"
@@ -206,7 +206,7 @@ function EntryModal({ entry, setup, onClose, onSave }) {
               disabled={busy}
               aria-describedby={fieldErrors.room ? `${uid}-room-err` : undefined}
             >
-              <option value="">— Không phân công —</option>
+              <option value="">— Unassigned —</option>
               {rooms.map((r) => (
                 <option key={r} value={r}>{r}</option>
               ))}
@@ -223,10 +223,10 @@ function EntryModal({ entry, setup, onClose, onSave }) {
               onClick={onClose}
               disabled={busy}
             >
-              Hủy
+              Cancel
             </button>
             <button type="submit" className="button button-primary" disabled={busy}>
-              {busy ? 'Đang lưu…' : 'Lưu'}
+              {busy ? 'Saving…' : 'Save'}
             </button>
           </div>
         </form>
@@ -279,7 +279,7 @@ function GenerateForm({ setupSlotDuration, hasExistingDraft, onGenerated }) {
       if (err.fields && Object.keys(err.fields).length > 0) {
         setFieldErrors(err.fields);
       } else {
-        setSubmitError(err.message || 'Đã xảy ra lỗi.');
+        setSubmitError(err.message || 'An error occurred.');
       }
     } finally {
       setBusy(false);
@@ -289,7 +289,7 @@ function GenerateForm({ setupSlotDuration, hasExistingDraft, onGenerated }) {
   return (
     <section className="params-section" aria-labelledby={`${uid}-gen`}>
       <div className="params-header">
-        <h2 id={`${uid}-gen`}>Thông số lịch phỏng vấn</h2>
+        <h2 id={`${uid}-gen`}>Schedule parameters</h2>
       </div>
       <form onSubmit={handleSubmit} noValidate>
         {submitError && (
@@ -298,7 +298,7 @@ function GenerateForm({ setupSlotDuration, hasExistingDraft, onGenerated }) {
         <div className="params-fields">
           <div className="field">
             <label htmlFor={`${uid}-date`}>
-              Ngày phỏng vấn <span className="req" aria-hidden="true">*</span>
+              Interview date <span className="req" aria-hidden="true">*</span>
             </label>
             <input
               id={`${uid}-date`}
@@ -318,7 +318,7 @@ function GenerateForm({ setupSlotDuration, hasExistingDraft, onGenerated }) {
 
           <div className="field">
             <label htmlFor={`${uid}-ws`}>
-              Giờ bắt đầu khung <span className="req" aria-hidden="true">*</span>
+              Window start <span className="req" aria-hidden="true">*</span>
             </label>
             <input
               id={`${uid}-ws`}
@@ -338,7 +338,7 @@ function GenerateForm({ setupSlotDuration, hasExistingDraft, onGenerated }) {
 
           <div className="field">
             <label htmlFor={`${uid}-we`}>
-              Giờ kết thúc khung <span className="req" aria-hidden="true">*</span>
+              Window end <span className="req" aria-hidden="true">*</span>
             </label>
             <input
               id={`${uid}-we`}
@@ -358,7 +358,7 @@ function GenerateForm({ setupSlotDuration, hasExistingDraft, onGenerated }) {
 
           <div className="field">
             <label htmlFor={`${uid}-dur`}>
-              Thời lượng mỗi ca (phút) <span className="req" aria-hidden="true">*</span>
+              Slot duration (minutes) <span className="req" aria-hidden="true">*</span>
             </label>
             <select
               id={`${uid}-dur`}
@@ -370,10 +370,10 @@ function GenerateForm({ setupSlotDuration, hasExistingDraft, onGenerated }) {
               disabled={busy}
               aria-describedby={fieldErrors.slotDuration ? `${uid}-dur-err` : undefined}
             >
-              <option value="">— Chọn —</option>
-              <option value="15">15 phút</option>
-              <option value="20">20 phút</option>
-              <option value="30">30 phút</option>
+              <option value="">— Select —</option>
+              <option value="15">15 minutes</option>
+              <option value="20">20 minutes</option>
+              <option value="30">30 minutes</option>
             </select>
             {fieldErrors.slotDuration && (
               <p id={`${uid}-dur-err`} className="field-error">{fieldErrors.slotDuration}</p>
@@ -383,10 +383,10 @@ function GenerateForm({ setupSlotDuration, hasExistingDraft, onGenerated }) {
 
         <div className="sched-gen-actions">
           <button type="submit" className="button button-primary" disabled={busy}>
-            {busy ? 'Đang tạo…' : 'Generate'}
+            {busy ? 'Generating…' : 'Generate'}
           </button>
           {hasExistingDraft && (
-            <p className="meta">Lưu ý: tạo lại sẽ thay thế bản nháp hiện tại.</p>
+            <p className="meta">Note: generating again will replace the current draft.</p>
           )}
         </div>
       </form>
@@ -400,24 +400,24 @@ function SummaryCards({ summary }) {
   return (
     <dl className="stats schedule-summary-cards">
       <div className="stat card">
-        <dt className="stat-label">Tổng ca</dt>
+        <dt className="stat-label">Total slots</dt>
         <dd><span className="stat-value">{summary.total}</span></dd>
       </div>
       <div className="stat card">
-        <dt className="stat-label">Dự kiến</dt>
+        <dt className="stat-label">Proposed</dt>
         <dd><span className="stat-value">{summary.proposed}</span></dd>
       </div>
       <div className={`stat card${summary.unassigned > 0 ? ' stat-conflict' : ''}`}>
-        <dt className="stat-label">Chưa xếp</dt>
+        <dt className="stat-label">Unassigned</dt>
         <dd><span className="stat-value">{summary.unassigned}</span></dd>
       </div>
       <div className={`stat card${summary.conflict > 0 ? ' stat-conflict' : ''}`}>
-        <dt className="stat-label">Xung đột</dt>
+        <dt className="stat-label">Conflict</dt>
         <dd><span className="stat-value">{summary.conflict}</span></dd>
       </div>
       {summary.confirmed > 0 && (
         <div className="stat card">
-          <dt className="stat-label">Đã xác nhận</dt>
+          <dt className="stat-label">Confirmed</dt>
           <dd><span className="stat-value">{summary.confirmed}</span></dd>
         </div>
       )}
@@ -432,21 +432,21 @@ function ScheduleTable({ schedule, confirmed, onEdit }) {
 
   return (
     <section className="schedule-section" aria-labelledby="sched-tbl-h">
-      <h2 id="sched-tbl-h" className="sr-only">Danh sách ca phỏng vấn</h2>
-      <div className="table-wrap" role="region" aria-label="Danh sách ca phỏng vấn">
+      <h2 id="sched-tbl-h" className="sr-only">Interview schedule entries</h2>
+      <div className="table-wrap" role="region" aria-label="Interview schedule entries">
         <table>
           <caption>
-            Lịch phỏng vấn — {fmtDate(date)} · {windowStart}–{windowEnd} · {slotDuration} phút/ca
+            Interview schedule — {fmtDate(date)} · {windowStart}–{windowEnd} · {slotDuration} min/slot
           </caption>
           <thead>
             <tr>
-              <th scope="col">Ứng viên / Vị trí</th>
-              <th scope="col">Giờ bắt đầu</th>
-              <th scope="col">Giờ kết thúc</th>
-              <th scope="col">Người phỏng vấn</th>
-              <th scope="col">Phòng</th>
-              <th scope="col">Trạng thái</th>
-              {!confirmed && <th scope="col">Thao tác</th>}
+              <th scope="col">Applicant / Position</th>
+              <th scope="col">Start</th>
+              <th scope="col">End</th>
+              <th scope="col">Interviewer</th>
+              <th scope="col">Room</th>
+              <th scope="col">Status</th>
+              {!confirmed && <th scope="col">Actions</th>}
             </tr>
           </thead>
           <tbody>
@@ -483,7 +483,7 @@ function ScheduleTable({ schedule, confirmed, onEdit }) {
                         type="button"
                         className="button button-small button-secondary"
                         onClick={() => onEdit(entry)}
-                        aria-label={`+ Assign Slot cho ${entry.applicantName} (${entry.positionTitle})`}
+                        aria-label={`Assign slot for ${entry.applicantName} (${entry.positionTitle})`}
                       >
                         + Assign Slot
                       </button>
@@ -493,7 +493,7 @@ function ScheduleTable({ schedule, confirmed, onEdit }) {
                         type="button"
                         className="button button-small button-danger"
                         onClick={() => onEdit(entry)}
-                        aria-label={`Resolve xung đột của ${entry.applicantName} (${entry.positionTitle})`}
+                        aria-label={`Resolve conflict for ${entry.applicantName} (${entry.positionTitle})`}
                       >
                         Resolve
                       </button>
@@ -503,7 +503,7 @@ function ScheduleTable({ schedule, confirmed, onEdit }) {
                         type="button"
                         className="button button-small button-secondary"
                         onClick={() => onEdit(entry)}
-                        aria-label={`Edit ca của ${entry.applicantName} (${entry.positionTitle})`}
+                        aria-label={`Edit slot for ${entry.applicantName} (${entry.positionTitle})`}
                       >
                         Edit
                       </button>
@@ -518,23 +518,23 @@ function ScheduleTable({ schedule, confirmed, onEdit }) {
 
       <div className="schedule-table-footer">
         <p className="table-count-note">
-          {entries.length} ca · {schedule.summary.proposed} dự kiến ·{' '}
-          {schedule.summary.unassigned} chưa xếp · {schedule.summary.conflict} xung đột
-          {schedule.summary.confirmed > 0 && ` · ${schedule.summary.confirmed} đã xác nhận`}
+          {entries.length} slot{entries.length !== 1 ? 's' : ''} · {schedule.summary.proposed} proposed ·{' '}
+          {schedule.summary.unassigned} unassigned · {schedule.summary.conflict} conflict
+          {schedule.summary.confirmed > 0 && ` · ${schedule.summary.confirmed} confirmed`}
         </p>
         {!confirmed && (
-          <ul className="legend" aria-label="Chú thích màu trạng thái">
+          <ul className="legend" aria-label="Status colour legend">
             <li className="legend-item">
               <span className="legend-dot legend-dot-proposed" aria-hidden="true" />
-              Dự kiến
+              Proposed
             </li>
             <li className="legend-item">
               <span className="legend-dot legend-dot-conflict" aria-hidden="true" />
-              Xung đột
+              Conflict
             </li>
             <li className="legend-item">
               <span className="legend-dot legend-dot-unassigned" aria-hidden="true" />
-              Chưa xếp
+              Unassigned
             </li>
           </ul>
         )}
@@ -571,7 +571,7 @@ function ConfirmSection({ campaign, schedule, onConfirm }) {
       await request(`/api/campaigns/${CAMPAIGN_ID}`, { method: 'PUT', body: payload });
       setIsClosed(true);
     } catch (err) {
-      setCloseError(err.message || 'Đã xảy ra lỗi khi đóng đơn.');
+      setCloseError(err.message || 'Could not close the campaign.');
     } finally {
       setCloseBusy(false);
     }
@@ -588,12 +588,12 @@ function ConfirmSection({ campaign, schedule, onConfirm }) {
       onConfirm(confirmed);
     } catch (err) {
       if (err.status === 409) {
-        setConfirmError(err.message || 'Không thể xác nhận lịch.');
+        setConfirmError(err.message || 'The schedule cannot be confirmed.');
         // Extract blocking entry/app references from the message (e.g. "e-02 (A02)")
         const matches = (err.message ?? '').match(/(?:e-\w+|A\d+)\s*\([^)]*\)/g) ?? [];
         setBlockingItems(matches);
       } else {
-        setConfirmError(err.message || 'Đã xảy ra lỗi.');
+        setConfirmError(err.message || 'An error occurred.');
       }
     } finally {
       setConfirmBusy(false);
@@ -606,13 +606,13 @@ function ConfirmSection({ campaign, schedule, onConfirm }) {
 
       {/* Step 1: Close applications */}
       <div className="sched-confirm-step">
-        <h3>Bước 1: Đóng nhận đơn</h3>
+        <h3>Step 1: Close applications</h3>
         {isClosed ? (
-          <p className="sched-confirm-done">✓ Chiến dịch đã đóng nhận đơn.</p>
+          <p className="sched-confirm-done">✓ Applications are closed.</p>
         ) : (
           <>
             <p>
-              Trước khi xác nhận lịch, cần đóng nhận đơn ứng tuyển của chiến dịch.
+              Before confirming the schedule, the campaign must stop accepting applications.
             </p>
             {closeError && (
               <p className="form-message" role="alert">{closeError}</p>
@@ -623,7 +623,7 @@ function ConfirmSection({ campaign, schedule, onConfirm }) {
               onClick={handleClose}
               disabled={closeBusy}
             >
-              {closeBusy ? 'Đang đóng…' : 'Close applications'}
+              {closeBusy ? 'Closing…' : 'Close applications'}
             </button>
           </>
         )}
@@ -631,10 +631,10 @@ function ConfirmSection({ campaign, schedule, onConfirm }) {
 
       {/* Step 2: Confirm */}
       <div className="sched-confirm-step">
-        <h3>Bước 2: Xác nhận lịch</h3>
+        <h3>Step 2: Confirm schedule</h3>
         <p>
-          Tóm tắt: {schedule.summary.total} ca · {schedule.summary.proposed} dự kiến ·{' '}
-          {schedule.summary.unassigned} chưa xếp · {schedule.summary.conflict} xung đột.
+          Summary: {schedule.summary.total} slot{schedule.summary.total !== 1 ? 's' : ''} · {schedule.summary.proposed} proposed ·{' '}
+          {schedule.summary.unassigned} unassigned · {schedule.summary.conflict} conflict.
         </p>
 
         {confirmError && (
@@ -656,17 +656,17 @@ function ConfirmSection({ campaign, schedule, onConfirm }) {
           onClick={handleConfirm}
           disabled={confirmBusy}
         >
-          {confirmBusy ? 'Đang xác nhận…' : 'Approve & Confirm Schedule'}
+          {confirmBusy ? 'Confirming…' : 'Approve & Confirm Schedule'}
         </button>
 
         {!isClosed && (
           <p className="meta">
-            Lưu ý: cần đóng nhận đơn trước; xác nhận sẽ bị từ chối cho đến khi đó.
+            Note: applications must be closed first; confirmation will be refused until then.
           </p>
         )}
         {isClosed && (schedule.summary.unassigned > 0 || schedule.summary.conflict > 0) && (
           <p className="meta">
-            Còn {schedule.summary.unassigned + schedule.summary.conflict} ca chưa giải quyết; xác nhận sẽ bị từ chối cho đến khi giải quyết xong.
+            {schedule.summary.unassigned + schedule.summary.conflict} slot{(schedule.summary.unassigned + schedule.summary.conflict) !== 1 ? 's are' : ' is'} still unresolved; confirmation will be refused until they are all resolved.
           </p>
         )}
       </div>
@@ -735,7 +735,7 @@ export default function SchedulePage() {
       setSchedule(saved);
       setSaveMsg('saved');
     } catch (err) {
-      setSaveMsg('error:' + (err.message || 'Lỗi khi lưu.'));
+      setSaveMsg('error:' + (err.message || 'Could not save.'));
     } finally {
       setSaveBusy(false);
     }
@@ -750,7 +750,7 @@ export default function SchedulePage() {
         `schedule-${CAMPAIGN_ID}.csv`,
       );
     } catch (err) {
-      setExportError(err.message || 'Lỗi khi xuất CSV.');
+      setExportError(err.message || 'Could not export the CSV.');
     } finally {
       setExportBusy(false);
     }
@@ -766,8 +766,8 @@ export default function SchedulePage() {
   if (status === 'loading') {
     return (
       <main className="app-main" id="main-content">
-        <h1>Lịch phỏng vấn</h1>
-        <LoadingState message="Đang tải lịch phỏng vấn…" />
+        <h1>Interview Schedule</h1>
+        <LoadingState message="Loading the interview schedule…" />
       </main>
     );
   }
@@ -775,8 +775,8 @@ export default function SchedulePage() {
   if (status === 'error') {
     return (
       <main className="app-main" id="main-content">
-        <h1>Lịch phỏng vấn</h1>
-        <ErrorState message={error?.message || 'Không tải được dữ liệu.'} onRetry={reload} />
+        <h1>Interview Schedule</h1>
+        <ErrorState message={error?.message || 'Could not load the data.'} onRetry={reload} />
       </main>
     );
   }
@@ -800,7 +800,7 @@ export default function SchedulePage() {
       {/* Title */}
       <div className="schedule-title-row">
         <div>
-          <h1>Lịch phỏng vấn</h1>
+          <h1>Interview Schedule</h1>
           {campaign && <p className="lead">{campaign.name}</p>}
         </div>
         {schedule && (
@@ -811,7 +811,7 @@ export default function SchedulePage() {
               onClick={handleExport}
               disabled={exportBusy}
             >
-              {exportBusy ? 'Đang xuất…' : 'Export CSV'}
+              {exportBusy ? 'Exporting…' : 'Export CSV'}
             </button>
           </div>
         )}
@@ -826,8 +826,8 @@ export default function SchedulePage() {
         <div className="sched-confirmed-banner" role="status">
           <span className="sched-confirmed-icon" aria-hidden="true">✓</span>
           <div>
-            <strong>Lịch phỏng vấn đã được xác nhận.</strong>
-            <p>Lịch không thể chỉnh sửa thêm. Thông báo đã được gửi đến ứng viên.</p>
+            <strong>The interview schedule has been confirmed.</strong>
+            <p>No further edits are possible. Applicants have been notified.</p>
           </div>
         </div>
       )}
@@ -846,7 +846,7 @@ export default function SchedulePage() {
 
       {/* Empty state: no schedule yet */}
       {!schedule && (
-        <EmptyState message="Chưa có lịch phỏng vấn. Nhập thông số và nhấn Generate để tạo bản nháp." />
+        <EmptyState message="No schedule yet. Enter the parameters above and click Generate to create a draft." />
       )}
 
       {/* Schedule table */}
@@ -867,10 +867,10 @@ export default function SchedulePage() {
             onClick={handleSave}
             disabled={saveBusy}
           >
-            {saveBusy ? 'Đang lưu…' : 'Save Changes'}
+            {saveBusy ? 'Saving…' : 'Save Changes'}
           </button>
           {saveMsg === 'saved' && (
-            <p className="form-message-success" role="status">Đã lưu bản nháp.</p>
+            <p className="form-message-success" role="status">Draft saved.</p>
           )}
           {saveMsg.startsWith('error:') && (
             <p className="form-message" role="alert">{saveMsg.slice(6)}</p>

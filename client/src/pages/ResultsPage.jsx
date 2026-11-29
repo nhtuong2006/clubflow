@@ -33,7 +33,7 @@ import { useLoad } from '../components/useLoad';
 function fmtTime(isoString) {
   if (!isoString) return null;
   try {
-    return new Intl.DateTimeFormat('vi-VN', {
+    return new Intl.DateTimeFormat('en-GB', {
       timeZone: 'Asia/Ho_Chi_Minh',
       hour: '2-digit',
       minute: '2-digit',

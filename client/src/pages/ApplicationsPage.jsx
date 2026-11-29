@@ -13,7 +13,7 @@ const VN_TZ = 'Asia/Ho_Chi_Minh';
 
 function fmtDateTime(iso) {
   if (!iso) return '—';
-  return new Intl.DateTimeFormat('vi-VN', {
+  return new Intl.DateTimeFormat('en-GB', {
     timeZone: VN_TZ,
     year: 'numeric',
     month: '2-digit',
@@ -25,9 +25,9 @@ function fmtDateTime(iso) {
 }
 
 function statusLabel(status) {
-  if (status === 'submitted') return 'Chờ duyệt';
-  if (status === 'shortlisted') return 'Vào vòng sau';
-  if (status === 'rejected') return 'Từ chối';
+  if (status === 'submitted') return 'Submitted';
+  if (status === 'shortlisted') return 'Shortlisted';
+  if (status === 'rejected') return 'Rejected';
   return status;
 }
 
@@ -92,31 +92,31 @@ function StatsPanel() {
   const fetcher = useCallback((signal) => request('/api/applications/stats', { signal }), []);
   const { status, data, error, reload } = useLoad(fetcher);
 
-  if (status === 'loading') return <LoadingState message="Đang tải thống kê…" />;
-  if (status === 'error') return <ErrorState message={error?.message || 'Không tải được thống kê.'} onRetry={reload} />;
+  if (status === 'loading') return <LoadingState message="Loading statistics…" />;
+  if (status === 'error') return <ErrorState message={error?.message || 'Could not load the statistics.'} onRetry={reload} />;
 
   const stats = data ?? { total: 0, submitted: 0, shortlisted: 0, rejected: 0, totalApplicants: 0 };
 
   return (
-    <dl className="stats apps-stats" aria-label="Thống kê hồ sơ">
+    <dl className="stats apps-stats" aria-label="Application statistics">
       <div className="stat card">
-        <dt className="stat-label">Tổng hồ sơ</dt>
+        <dt className="stat-label">Total applications</dt>
         <dd><span className="stat-value">{stats.total}</span></dd>
       </div>
       <div className="stat card">
-        <dt className="stat-label">Ứng viên</dt>
+        <dt className="stat-label">Applicants</dt>
         <dd><span className="stat-value">{stats.totalApplicants}</span></dd>
       </div>
       <div className="stat card">
-        <dt className="stat-label">Chờ duyệt</dt>
+        <dt className="stat-label">Submitted</dt>
         <dd><span className="stat-value">{stats.submitted}</span></dd>
       </div>
       <div className="stat card">
-        <dt className="stat-label">Vào vòng sau</dt>
+        <dt className="stat-label">Shortlisted</dt>
         <dd><span className="stat-value">{stats.shortlisted}</span></dd>
       </div>
       <div className="stat card">
-        <dt className="stat-label">Từ chối</dt>
+        <dt className="stat-label">Rejected</dt>
         <dd><span className="stat-value">{stats.rejected}</span></dd>
       </div>
     </dl>
@@ -195,7 +195,7 @@ function AppDrawer({ appId, onClose, onUpdated }) {
       });
       onUpdated(updated);
     } catch (err) {
-      setDecisionError(err.message || 'Không thể lưu quyết định.');
+      setDecisionError(err.message || 'Could not save the decision.');
     } finally {
       setDecisionSubmitting(false);
     }
@@ -214,7 +214,7 @@ function AppDrawer({ appId, onClose, onUpdated }) {
       onUpdated(updated);
     } catch (err) {
       if (err.fields?.note) setNoteFieldError(err.fields.note);
-      else setNoteError(err.message || 'Không thể lưu ghi chú.');
+      else setNoteError(err.message || 'Could not save the note.');
     } finally {
       setNoteSubmitting(false);
     }
@@ -226,7 +226,7 @@ function AppDrawer({ appId, onClose, onUpdated }) {
     try {
       await downloadFile(`/api/applications/${appId}/cv`, `cv-${appId}.pdf`);
     } catch (err) {
-      setDownloadError(err.message || 'Không tải được CV.');
+      setDownloadError(err.message || 'Could not download the CV.');
     } finally {
       setDownloading(false);
     }
@@ -236,19 +236,19 @@ function AppDrawer({ appId, onClose, onUpdated }) {
     <section
       ref={drawerRef}
       className="app-drawer"
-      aria-label={`Chi tiết hồ sơ${app ? ` — ${app.applicantName}` : ''}`}
+      aria-label={`Application details${app ? ` — ${app.applicantName}` : ''}`}
       aria-live="polite"
     >
       {/* Drawer header */}
       <div className="drawer-header">
         <h2 className="drawer-title" id="drawer-heading">
-          Chi tiết hồ sơ
+          Application details
         </h2>
         <button
           ref={closeRef}
           type="button"
           className="button button-secondary drawer-close"
-          aria-label="Đóng chi tiết hồ sơ"
+          aria-label="Close application details"
           onClick={onClose}
         >
           ✕
@@ -257,9 +257,9 @@ function AppDrawer({ appId, onClose, onUpdated }) {
 
       {/* Drawer body */}
       <div className="drawer-body">
-        {status === 'loading' && <LoadingState message="Đang tải hồ sơ…" />}
+        {status === 'loading' && <LoadingState message="Loading application…" />}
         {status === 'error' && (
-          <ErrorState message={error?.message || 'Không tải được hồ sơ.'} onRetry={reload} />
+          <ErrorState message={error?.message || 'Could not load the application.'} onRetry={reload} />
         )}
         {(status === 'ready' || status === 'empty') && app && (
           <>
@@ -275,7 +275,7 @@ function AppDrawer({ appId, onClose, onUpdated }) {
             {/* Application facts */}
             <dl className="facts">
               <div>
-                <dt>Vị trí</dt>
+                <dt>Position</dt>
                 <dd>{app.positionTitle}</dd>
               </div>
               <div>
@@ -283,15 +283,15 @@ function AppDrawer({ appId, onClose, onUpdated }) {
                 <dd>{app.studentEmail}</dd>
               </div>
               <div>
-                <dt>Điện thoại</dt>
+                <dt>Phone</dt>
                 <dd>{app.phone}</dd>
               </div>
               <div>
-                <dt>Nộp lúc</dt>
+                <dt>Submitted at</dt>
                 <dd>{fmtDateTime(app.submittedAt)}</dd>
               </div>
               <div>
-                <dt>Trạng thái</dt>
+                <dt>Status</dt>
                 <dd>
                   <span className={statusBadgeClass(app.status)}>
                     {statusLabel(app.status)}
@@ -302,7 +302,7 @@ function AppDrawer({ appId, onClose, onUpdated }) {
 
             {/* Statement */}
             <section className="drawer-section" aria-labelledby="stmt-heading">
-              <h3 id="stmt-heading">Thư động lực</h3>
+              <h3 id="stmt-heading">Motivation letter</h3>
               <blockquote className="statement">
                 <p>{app.statement}</p>
               </blockquote>
@@ -321,7 +321,7 @@ function AppDrawer({ appId, onClose, onUpdated }) {
                     disabled={downloading}
                     aria-busy={downloading}
                   >
-                    {downloading ? 'Đang tải…' : 'Tải CV'}
+                    {downloading ? 'Downloading…' : 'Download CV'}
                   </button>
                 </div>
               </div>
@@ -332,11 +332,11 @@ function AppDrawer({ appId, onClose, onUpdated }) {
 
             {/* Internal note — Executive only; never shown to Applicant or Interviewer */}
             <section className="drawer-section" aria-labelledby="note-heading">
-              <h3 id="note-heading">Ghi chú nội bộ</h3>
+              <h3 id="note-heading">Internal note</h3>
               <form onSubmit={handleNoteSave} noValidate>
                 <div className="field">
                   <label htmlFor="note-textarea" className="sr-only">
-                    Ghi chú nội bộ (chỉ Executive)
+                    Internal note (Executive only)
                   </label>
                   <textarea
                     id="note-textarea"
@@ -345,7 +345,7 @@ function AppDrawer({ appId, onClose, onUpdated }) {
                     value={noteText}
                     onChange={(e) => setNoteText(e.target.value)}
                     aria-describedby={noteFieldError ? 'note-field-error' : undefined}
-                    placeholder="Thêm ghi chú nội bộ…"
+                    placeholder="Add an internal note…"
                   />
                   {noteFieldError && (
                     <p id="note-field-error" className="field-error" role="alert">
@@ -363,7 +363,7 @@ function AppDrawer({ appId, onClose, onUpdated }) {
                     disabled={noteSubmitting}
                     aria-busy={noteSubmitting}
                   >
-                    {noteSubmitting ? 'Đang lưu…' : 'Lưu ghi chú'}
+                    {noteSubmitting ? 'Saving…' : 'Save note'}
                   </button>
                 </div>
               </form>
@@ -522,7 +522,7 @@ export default function ApplicationsPage() {
       const qs = buildExportParams(searchParams);
       await downloadFile(`/api/applications/export${qs ? `?${qs}` : ''}`, 'applications.csv');
     } catch (err) {
-      setExportError(err.message || 'Không xuất được CSV.');
+      setExportError(err.message || 'Could not export the CSV.');
     } finally {
       setExporting(false);
     }
@@ -549,7 +549,7 @@ export default function ApplicationsPage() {
   return (
     <>
       <div className="page-title">
-        <h1>Duyệt hồ sơ</h1>
+        <h1>Application Review</h1>
         <div className="file-actions">
           <button
             type="button"
@@ -558,7 +558,7 @@ export default function ApplicationsPage() {
             disabled={exporting}
             aria-busy={exporting}
           >
-            {exporting ? 'Đang xuất…' : 'Xuất CSV'}
+            {exporting ? 'Exporting…' : 'Export CSV'}
           </button>
         </div>
       </div>
@@ -573,44 +573,44 @@ export default function ApplicationsPage() {
       {/* Filters */}
       <form
         role="search"
-        aria-label="Lọc hồ sơ"
+        aria-label="Filter applications"
         className="filters"
         onSubmit={(e) => e.preventDefault()}
       >
         <div className="field">
-          <label htmlFor="search-q">Tìm kiếm</label>
+          <label htmlFor="search-q">Search</label>
           <input
             id="search-q"
             type="search"
             value={searchInput}
             onChange={handleSearchChange}
-            placeholder="Tên, mã SV, vị trí…"
+            placeholder="Name, student ID, position…"
           />
         </div>
         <div className="field">
-          <label htmlFor="filter-position">Vị trí</label>
+          <label htmlFor="filter-position">Position</label>
           <select
             id="filter-position"
             value={positionId}
             onChange={(e) => setParam('positionId', e.target.value)}
           >
-            <option value="">Tất cả vị trí</option>
+            <option value="">All positions</option>
             {POSITIONS.map((p) => (
               <option key={p.id} value={p.id}>{p.title}</option>
             ))}
           </select>
         </div>
         <div className="field">
-          <label htmlFor="filter-status">Trạng thái</label>
+          <label htmlFor="filter-status">Status</label>
           <select
             id="filter-status"
             value={status}
             onChange={(e) => setParam('status', e.target.value)}
           >
-            <option value="">Tất cả trạng thái</option>
-            <option value="submitted">Chờ duyệt</option>
-            <option value="shortlisted">Vào vòng sau</option>
-            <option value="rejected">Từ chối</option>
+            <option value="">All statuses</option>
+            <option value="submitted">Submitted</option>
+            <option value="shortlisted">Shortlisted</option>
+            <option value="rejected">Rejected</option>
           </select>
         </div>
       </form>
@@ -618,9 +618,9 @@ export default function ApplicationsPage() {
       {/* Filter summary counts */}
       {listStatus === 'ready' && (
         <p className="apps-summary-counts" aria-live="polite">
-          <span>Chờ duyệt: <strong>{summary.submitted}</strong></span>
-          <span>Vào vòng sau: <strong>{summary.shortlisted}</strong></span>
-          <span>Từ chối: <strong>{summary.rejected}</strong></span>
+          <span>Submitted: <strong>{summary.submitted}</strong></span>
+          <span>Shortlisted: <strong>{summary.shortlisted}</strong></span>
+          <span>Rejected: <strong>{summary.rejected}</strong></span>
         </p>
       )}
 
@@ -628,18 +628,18 @@ export default function ApplicationsPage() {
       <div className={`review${openAppId ? ' review-with-drawer' : ''}`}>
         {/* List area */}
         <div className="apps-list-area">
-          {listStatus === 'loading' && <LoadingState message="Đang tải hồ sơ…" />}
+          {listStatus === 'loading' && <LoadingState message="Loading applications…" />}
           {listStatus === 'error' && (
             <ErrorState
-              message={listError?.message || 'Không tải được danh sách hồ sơ.'}
+              message={listError?.message || 'Could not load the applications.'}
               onRetry={listReload}
             />
           )}
           {(listStatus === 'ready' || listStatus === 'empty') && (
             <>
-              <div className="table-wrap" role="region" aria-label="Danh sách hồ sơ">
+              <div className="table-wrap" role="region" aria-label="Applications list">
                 <table>
-                  <caption className="sr-only">Danh sách hồ sơ ứng tuyển</caption>
+                  <caption className="sr-only">List of applications</caption>
                   <thead>
                     <tr>
                       <th scope="col">
@@ -649,7 +649,7 @@ export default function ApplicationsPage() {
                           onClick={() => handleSort('applicantName')}
                           aria-sort={sortBy === 'applicantName' ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
                         >
-                          Ứng viên{sortArrow('applicantName')}
+                          Applicant{sortArrow('applicantName')}
                         </button>
                       </th>
                       <th scope="col">
@@ -659,7 +659,7 @@ export default function ApplicationsPage() {
                           onClick={() => handleSort('positionTitle')}
                           aria-sort={sortBy === 'positionTitle' ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
                         >
-                          Vị trí{sortArrow('positionTitle')}
+                          Position{sortArrow('positionTitle')}
                         </button>
                       </th>
                       <th scope="col">
@@ -669,18 +669,18 @@ export default function ApplicationsPage() {
                           onClick={() => handleSort('submittedAt')}
                           aria-sort={sortBy === 'submittedAt' ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
                         >
-                          Ngày nộp{sortArrow('submittedAt')}
+                          Submitted at{sortArrow('submittedAt')}
                         </button>
                       </th>
-                      <th scope="col">Trạng thái</th>
-                      <th scope="col">Chi tiết</th>
+                      <th scope="col">Status</th>
+                      <th scope="col">Details</th>
                     </tr>
                   </thead>
                   <tbody>
                     {items.length === 0 ? (
                       <tr>
                         <td colSpan={5}>
-                          <EmptyState message="Không có hồ sơ nào khớp với bộ lọc." />
+                          <EmptyState message="No applications match the current filters." />
                         </td>
                       </tr>
                     ) : (
@@ -716,7 +716,7 @@ export default function ApplicationsPage() {
                                 aria-controls="app-drawer"
                                 onClick={() => (isOpen ? closeDrawer() : openDrawer(item.id))}
                               >
-                                {isOpen ? 'Đóng' : 'Xem'}
+                                {isOpen ? 'Close' : 'View'}
                               </button>
                             </td>
                           </tr>
@@ -729,9 +729,9 @@ export default function ApplicationsPage() {
 
               {/* Pagination */}
               {total > 0 && (
-                <nav className="pager" aria-label="Phân trang hồ sơ">
+                <nav className="pager" aria-label="Application pagination">
                   <p className="pager-info">
-                    Trang {page}/{totalPages} · {total} hồ sơ
+                    Page {page} of {totalPages} · {total} applications
                   </p>
                   <div className="file-actions">
                     <button
@@ -739,18 +739,18 @@ export default function ApplicationsPage() {
                       className="button button-secondary button-small"
                       onClick={() => setPage(page - 1)}
                       disabled={page <= 1}
-                      aria-label="Trang trước"
+                      aria-label="Previous page"
                     >
-                      ← Trước
+                      ← Previous
                     </button>
                     <button
                       type="button"
                       className="button button-secondary button-small"
                       onClick={() => setPage(page + 1)}
                       disabled={page >= totalPages}
-                      aria-label="Trang sau"
+                      aria-label="Next page"
                     >
-                      Sau →
+                      Next →
                     </button>
                   </div>
                 </nav>

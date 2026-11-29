@@ -28,7 +28,7 @@ function vnToLocal(isoStr) {
 /** Format an ISO 8601 string for display (Vietnam locale). */
 function formatVN(isoStr) {
   if (!isoStr) return '—';
-  return new Intl.DateTimeFormat('vi-VN', {
+  return new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Asia/Ho_Chi_Minh',
     year: 'numeric',
     month: 'numeric',
