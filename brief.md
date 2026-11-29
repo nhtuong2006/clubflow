@@ -1111,6 +1111,29 @@ console error about a missing module. Reply with the files deleted, what you ran
 and what you did not check. Do not claim a check you did not run.
 ````
 
+### Prompt 25 — Kiro: remove hardcoded CAMPAIGN_ID from SchedulePage
+
+```
+Fix one rule violation in client/src/pages/SchedulePage.jsx.
+
+READ FIRST: CLAUDE.md (the "no data written into a component" rule and the Fix-these list),
+client/src/pages/SetupPage.jsx (the pattern to follow), client/src/pages/SchedulePage.jsx
+(the file to fix).
+
+PROBLEM: line 12 of SchedulePage.jsx has:
+  const CAMPAIGN_ID = 'c-2026'; // one campaign per app per spec
+This is a hardcoded campaign id in a component, which violates CLAUDE.md.
+
+FIX: apply the same pattern that SetupPage.jsx uses — fetch GET /api/campaigns/current
+with useLoad and a useCallback fetcher, then use campaign.id from the response for all
+existing requests (generate, GET schedule, save, confirm, export, close-applications PUT).
+Show loading and error (with Retry) states while the campaign is being fetched. Do not
+change any other file. Do not edit docs/api/ or mock/. Do not add any dependency.
+
+After editing, run npm run build in client/ and confirm it passes with 0 errors.
+Say what you did not check. Do not claim a check you did not run.
+```
+
 ## Member B — Nguyễn Hữu Tường (24127584)
 
 ### Messages to Claude, before the contract
