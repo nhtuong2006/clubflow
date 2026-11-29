@@ -878,6 +878,44 @@ other places found in my other files (file:line), and what you did not check. Do
 claim a check you did not run (you cannot run the W3C validator).
 ````
 
+### Prompt 20 — Kiro: fix the aria-disabled on a span in SetupPage.jsx (W3C warning)
+
+````
+Change only client/src/pages/SetupPage.jsx and, only if it is needed to keep the look,
+section 10 of client/src/styles.css (the section of the interview setup screen). Do not
+touch docs/api/, mock/, main.jsx, api.js, auth/, components/, the layout, or any other
+section of styles.css. Do not commit.
+
+Problem: the W3C validator (rendered HTML of /executive/setup, copied from a clean
+Chrome window) reports one warning:
+
+The aria-disabled attribute should not be used on element span, since its
+implicit role is generic.
+Snippet: <span class="button button-secondary setup-link-disabled" aria-disabled="true">Contin…
+
+This is the "Continue to Interview Scheduling" element before a save has succeeded.
+
+Fix: render it as <button type="button" disabled> with the same classes and the same
+visible text, and remove the aria-disabled attribute. After a successful save it must
+still become a real <Link> to /executive/schedule, exactly as now. Do not change the
+text, the route, or the moment when it becomes a link.
+
+Check section 10 of styles.css for a rule that depends on the element being a span
+(for example span.setup-link-disabled). If the button looks different from the span
+because of the browser's default button style, adjust only that rule, with spacing
+tokens and without !important. The element must keep a minimum height of 44 px.
+
+Then search ExecutiveHome.jsx, CampaignPage.jsx, ApplicationsPage.jsx, SchedulePage.jsx
+and ResultsPage.jsx for aria-disabled on an element that is not a button, input, select
+or textarea. Do not edit them: list each place as file:line and the element.
+
+Do not change any text, label, id, route, query name, or value sent to the API.
+
+Run npm run build. Reply with: the files changed, the old and the new lines, the list
+of other places found (file:line), and what you did not check. Do not claim a check you
+did not run (you cannot run the W3C validator).
+````
+
 ## Member B — Nguyễn Hữu Tường (24127584)
 
 ### Messages to Claude, before the contract
