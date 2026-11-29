@@ -322,12 +322,13 @@ function SetupForm({ campaignId, setup, availableSlots }) {
             Continue to Interview Scheduling
           </Link>
         ) : (
-          <span
+          <button
+            type="button"
             className="button button-secondary setup-link-disabled"
-            aria-disabled="true"
+            disabled
           >
             Continue to Interview Scheduling
-          </span>
+          </button>
         )}
       </div>
     </form>

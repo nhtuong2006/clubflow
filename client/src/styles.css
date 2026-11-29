@@ -1771,11 +1771,16 @@ tr.is-open {
   margin-top: var(--space-2);
 }
 
-/* "Continue" link in disabled state */
+/* "Continue" button/link in disabled state */
 .setup-link-disabled {
   opacity: 0.45;
   cursor: not-allowed;
   pointer-events: none;
+  /* Restore secondary-button colours that .button:disabled would otherwise override */
+  color: var(--color-text);
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  min-height: var(--control-height);
 }
 
 /* Info / locked / error banners */
@@ -2124,7 +2129,7 @@ tr.is-open {
   }
 }
 
-/* 14. Page: ExecutiveHome (C3 landing — /executive) */
+/* 14. Page: ExecutiveHome (C3 landing ï¿½ /executive) */
 
 /* Campaign summary card */
 .exec-home-campaign {
