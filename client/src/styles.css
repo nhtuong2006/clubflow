@@ -144,6 +144,12 @@ a {
   padding: var(--space-2) var(--space-3);
 }
 
+.nav-list > li > a:not(.button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height);
+}
+
 .nav-link {
   display: flex;
   align-items: center;
