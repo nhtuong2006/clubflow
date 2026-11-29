@@ -471,6 +471,21 @@ What went wrong: Kiro had no browser, so the screen was not opened by it; its ch
 
 By hand: I searched ExecutiveHome.jsx for the campaign name, the campaign id and the Vietnamese locale and found none, so no campaign data is written in the page. I signed in as the Executive from /login and landed on /executive; the numbers on the page matched the answer of the API (4 positions, total quota 12) and the dates were in English. Each of the five quick links opened the right screen and Back returned to the home, and the mock log showed one request for the campaign per load. At 360, 768 and 1280 px `scrollWidth > clientWidth` printed false. Signed in as studentA, /executive redirected to /applicant. With `MOCK_MODE=error` the page showed an error with Retry, and with `slow` the loading state. I started the mock in empty mode and read the answer of GET /api/campaigns/current with `curl.exe -i`: 200 with the campaign and `"positions":[]`. `git status` showed only ExecutiveHome.jsx and styles.css changed (not counting dist).
 
+### 2026-11-29 — Position filter of the Applications screen filled from the API (Prompt 17)
+Tool: Kiro.
+
+Asked for: remove the list of four positions that was written into `ApplicationsPage.jsx` (the constant `POSITIONS`) and fill the Position filter from GET /api/campaigns/current (id and title of `positions`), with a single request, a select that shows only "All positions" when the request fails or the list is empty, and no change to the other requests, the URL handling, the drawer or the export, using docs/api/02-campaigns.md. (Full prompt: brief.md, Member A, Prompt 17.)
+
+Kept: Kiro's change in `ApplicationsPage.jsx` only. The constant `POSITIONS` is removed; a `campaignFetcher` (`useCallback` with no dependencies) calls GET /api/campaigns/current with the abort signal; `campaignLoad = useLoad(campaignFetcher)`; the positions come from the answer when its status is ready and are an empty list in every other case; the select maps over them. The campaign is loaded once per page load and not again when a filter changes.
+
+Changed: nothing by hand. I did not need to change any file after Kiro's work.
+
+Rejected: nothing from Kiro. I kept the silent fallback to "All positions" on a failure, because the same page already shows the errors of the statistics and the list, and a new error only for the filter would repeat them.
+
+What went wrong: this prompt corrects a mistake of my own earlier work. In the first version of this screen (Prompt 9) the four positions of the campaign were typed into the page, which Kiro had reported as an assumption and I had accepted; the filter would have been wrong for any other campaign, because the data must come from the API. Kiro had no browser in this step, so its checks were `npm run build` (0 errors), the request log on a fresh mock (one GET /api/campaigns/current, one statistics call and one list call) and the empty mode (positions `[]`, the select shows only "All positions", the page does not break) and the error mode (500, same result, and the statistics, the list, the drawer and the export keep working). Kiro did not check the screen in a browser at 360, 768 and 1280 px and did not run contract-check, because no contract changed.
+
+By hand: I searched `ApplicationsPage.jsx` for `POSITIONS`, the four position ids and the four position titles. The search without case sensitivity found only the new code: the comment about the positions of the current campaign (lines 425 to 427), the line that takes `positions` from `campaignLoad.data` (lines 433 and 434), and the `All positions` option with `positions.map` (lines 603 and 604). The same search with case sensitivity found nothing, so no position id, title or constant is left in the file.
+
 ---
 
 ### Member B — Nguyễn Hữu Tường (24127584)
