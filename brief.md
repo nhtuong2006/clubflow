@@ -456,6 +456,67 @@ Reply with: the files changed, the result of both checks, every assumption. Do n
 check you did not run.
 ```
 
+### Prompt 11 — Kiro: build C8 and C9, the Scheduling and Confirmation screens (/executive/schedule)
+
+```
+COMMON RULES. Work in client/ only. Tường's foundation is in place and was checked:
+api.js (JSON and FormData only; it returns { } for 204 and throws ApiError with code,
+message and fields), AuthContext, RequireRole, LoadingState / ErrorState / EmptyState,
+useLoad (returns { status, data, error, reload } with status loading | ready | empty |
+error, aborts on unmount), the layout, main.jsx with the routes, and one stub page per
+screen. Read first: CLAUDE.md (all of it), FRONTEND.md (Routes, Demo accounts),
+docs/api/README.md, the contract files named below, then the existing client/src (api.js,
+useLoad, the shared components, the stub of your screen).
+Never edit docs/api/ or mock/. Do not edit Tường's files (api.js, auth/, components/,
+layout, main.jsx, existing rules of styles.css): put your screen in its own file under
+src/pages/ (replace the stub's content, keep its route and file name) and add your CSS
+as a new numbered section at the end of client/src/styles.css. If you need a change in a
+shared file, or an endpoint that the contract does not have, STOP and tell me instead of
+guessing.
+Rules for every screen: all data through api.js and useLoad (one request per load, no
+repeated request, AbortController on unmount); loading, error with Retry, and empty
+states; one message per field from the API's 400 `fields`, tied with aria-describedby;
+the submit button disabled while a request is out; what the user typed stays after an
+error; times shown in Asia/Ho_Chi_Minh; never compare a date with the browser's clock;
+semantic landmarks and one h1; mobile-first at 360/768/1280, 44 px targets, spacing
+scale, no !important, no inline style for layout, never <a href> to a page of the app;
+the word "verified" never appears.
+When done: run `npm run build`; start the mock fresh (`node mock/server.mjs`), sign in as
+the Executive and walk through the screen; read the mock's request log to confirm there
+is no repeated request; check 360, 768 and 1280 px (scrollWidth > clientWidth is false);
+try MOCK_MODE slow, error and empty. Do not commit. Reply with: the files you created or
+changed, what you ran and saw, every assumption, and what you did not check. Do not claim
+a check you did not run.
+
+Contracts: docs/api/05-schedule.md, and 04 for the application ids it mentions.
+
+Before building: start the mock with the scenario of Prompt 10
+(`$env:MOCK_SCENARIO="schedule"; node mock/server.mjs`), sign in as the Executive and call
+POST /api/campaigns/c-2026/schedule/generate. Use the request body of the generate example
+of 05-schedule.md (date 2026-11-20, windowStart 09:00, windowEnd 12:00, slotDuration 20).
+The answer must have one Conflict and one Unassigned (proposed 1 / unassigned 1 /
+conflict 1). If not, STOP and tell me what the answer was. Do NOT change mock/ yourself.
+Restart the mock with the same variable after this check. Check also that
+client/src/download.js exists; if not, STOP.
+
+Build C8 and C9 on the routes of FRONTEND.md:
+- C8: the form for the draft (date, time window, duration) and Generate. The table of
+  entries with start, end, interviewer, room and status (proposed, unassigned, conflict),
+  with the reason or the overlap named in the row. The summary counts come from the answer.
+  Edit and Resolve an entry, and + Assign Slot for an Unassigned one, with
+  PATCH /api/schedule/entries/:id. Use the whole schedule that each PATCH returns as the new
+  state, and never call GET after a PATCH. Save Changes. Export CSV through download.js.
+- C9: "Close applications" (the contract says which call) and then Approve & Confirm. A
+  refused confirm (409) shows its message and lists the Unassigned and Conflict applications
+  it names, and the draft stays editable. After a successful confirm the screen is read
+  only: no edit controls, no Generate, and a clear text that the schedule is confirmed; if
+  the API still answers 409 to an edit, show its message.
+Do not assume the order of the entries: follow the contract. Test with the scenario mock:
+Generate shows one Conflict and one Unassigned; resolve both with the contract's PATCH
+sequence; close the applications; confirm. Restart the mock with the scenario before every
+walk-through.
+```
+
 ## Member B — Nguyễn Hữu Tường (24127584)
 
 ### Messages to Claude, before the contract
