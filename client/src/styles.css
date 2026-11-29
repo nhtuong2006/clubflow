@@ -1960,3 +1960,142 @@ tr.is-open {
     align-items: start;
   }
 }
+
+/* 13. Page: ResultsPage (C11 — Executive results) */
+
+/* Four-column stats grid (reuses .stats base) */
+.results-stats {
+  margin-bottom: var(--space-4);
+}
+
+/* Published banner */
+.results-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius);
+  border: 2px solid transparent;
+  margin-bottom: var(--space-4);
+}
+
+.results-banner--ok {
+  background: #dcfce7;
+  border-color: #16a34a;
+}
+
+.results-banner-icon {
+  font-size: 1.5rem;
+  color: #15803d;
+  flex: none;
+  line-height: 1;
+}
+
+.results-banner p {
+  margin: 0;
+}
+
+.results-banner-title {
+  font-weight: 700;
+  font-size: 1rem;
+  color: #14532d;
+  margin-bottom: var(--space-1);
+}
+
+/* Applicant name in table */
+.results-name {
+  font-weight: 600;
+  display: block;
+}
+
+/* Assessment comment: truncate to avoid huge cells */
+.results-comment {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+
+/* Inline select inside a table cell */
+.results-cell-select {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.results-select {
+  min-height: var(--control-height);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  width: 100%;
+  max-width: 10rem;
+  cursor: pointer;
+}
+
+.results-select:disabled {
+  background: var(--color-bg);
+  color: var(--color-muted);
+  cursor: not-allowed;
+}
+
+.results-saving {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+/* Busy row: subtle visual indication */
+.results-row--busy {
+  opacity: 0.75;
+}
+
+/* Publish section */
+.results-publish-section {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  padding: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.results-publish-section h2 {
+  margin-bottom: var(--space-3);
+}
+
+.results-publish-section p {
+  margin-bottom: var(--space-3);
+}
+
+/* Warning: missing results */
+.results-pending-warning {
+  color: #78350f;
+  background: #fef3c7;
+  border: 1px solid #fcd34d;
+  border-radius: var(--radius);
+  padding: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+/* Tablet: 768 px */
+@media (min-width: 768px) {
+  .results-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .results-publish-section {
+    padding: var(--space-4);
+  }
+}
+
+/* Laptop: 1280 px */
+@media (min-width: 1280px) {
+  .results-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
