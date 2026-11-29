@@ -821,3 +821,18 @@ Rejected: nothing.
 What went wrong: the assistant had built the ids from the department names that the API returns (id="department-Media & Communications"), so they contained spaces. The W3C checker on the rendered HTML of / reported "Bad value ... for attribute id on element h2: An ID must not contain whitespace" for three departments; the build and the console showed nothing.
 
 By hand: I ran the checker again on the rendered HTML of / from `npx vite preview` in a window without extensions: 0 errors. I checked 360, 768 and 1280 px (the page looks the same) and the mock in empty mode (the empty message still shows). `git diff --stat` showed only client/src.
+
+### 2026-11-30 — Real motivation statements in the mock data
+Tool: Codex.
+
+Asked for: replace every placeholder `statement: '…'` in mock/data/applications.mjs by a realistic motivation statement of 2–4 sentences (under 300 words) that fits the position and the applicant, use exactly the contract example text for A01 and A02, and change no other field. (Full prompt: brief.md, Prompt N, committed before I sent it.)
+
+Kept: all the new statements.
+
+Changed: nothing by hand.
+
+Rejected: nothing.
+
+What went wrong: many applications in the mock data had the statement "…", so the drawer of /executive/applications and the Interviewer screen showed "…" instead of a motivation statement. The build, the console and contract-check showed nothing, because contract-check compares status codes and field names, not the text; I found it by opening the drawer.
+
+By hand: I restarted the mock and ran `node tools/contract-check.mjs --base http://localhost:3001`: 77/77. I opened /executive/applications and a drawer, and the application as the Interviewer: a real statement is shown. `git diff --stat` showed only mock/data/applications.mjs.
