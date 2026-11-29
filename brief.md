@@ -953,6 +953,54 @@ and what you did not check. Do not claim a check you did not run (you cannot run
 validator).
 ````
 
+### Prompt 22 — Kiro: fix the nested main and the redundant aria-required on the schedule screen (W3C)
+
+````
+Change only client/src/pages/SchedulePage.jsx. Do not touch docs/api/, mock/, main.jsx,
+api.js, auth/, components/, download.js, the layout, or styles.css. Do not commit.
+SchedulePage.jsx is long: make small targeted edits and do not rewrite the file.
+
+Problem: the W3C validator (rendered HTML of /executive/schedule before the first
+Generate, copied from a clean Chrome window) reports two errors and four warnings.
+
+Errors:
+
+The main element must not appear as a descendant of the main element.
+A document must not include more than one visible main element.
+Snippet for both: ...app-main"><main class="app-main" id="main-content"><div c...
+
+Warnings (four times, on the date, windowStart, windowEnd and slotDuration fields of the
+Generate form):
+3-6. Attribute aria-required is unnecessary for elements that have attribute required.
+Snippet: <input id=":r2:-date" type="date" name="date" required="" aria-required="true" ...>
+
+Step 1, find the cause of errors 1 and 2 without changing anything: read the layout
+component and main.jsx, find where the app's <main id="main-content"> is rendered, and
+find every <main> in SchedulePage.jsx. Say which of the two is the extra one.
+
+If the extra <main> is in SchedulePage.jsx: replace it with a <div> (or remove the
+wrapper if it only wraps), keep every class name and keep the one <h1> of the page.
+Do not give the replacement an id that the layout already uses.
+If the extra <main> is in the layout or any file I do not own: do NOT edit it. Stop
+and list the file:line and the two elements.
+
+Step 2, warnings 3 to 6: remove aria-required from the four fields of the Generate form
+in SchedulePage.jsx and keep required. If the aria-required comes from a shared
+component that I do not own, do not edit it: list file:line instead.
+
+Do not change any text, label, id, route, query name, value sent to the API, or the
+behaviour of Generate, Edit, Resolve, Assign Slot, Save, Export or Confirm.
+
+Then search ExecutiveHome.jsx, CampaignPage.jsx, SetupPage.jsx, ApplicationsPage.jsx
+and ResultsPage.jsx for aria-required next to required, and for a second <main>. Do not
+edit them: list each place as file:line.
+
+Run npm run build. Reply with: the files changed, the old and the new lines, which
+element was the extra <main> and where it came from, the places found in my other
+files (file:line), and what you did not check. Do not claim a check you did not run
+(you cannot run the W3C validator).
+````
+
 ## Member B — Nguyễn Hữu Tường (24127584)
 
 ### Messages to Claude, before the contract
