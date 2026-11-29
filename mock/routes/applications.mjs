@@ -110,7 +110,13 @@ function toSummaryObject(app) {
   };
 }
 
-function toExecView(app) {
+// Shared Executive view — single copy, used by GET /api/applications/:id,
+// note, decision (this file) and PUT /api/applications/:id/result
+// (assessments.mjs). Includes assessment, result and resultPublished
+// per 06-assessments.md (Executive view only). assessments is the shared
+// state array.
+export function toExecView(app, assessments) {
+  const assessment = (assessments || []).find((a) => a.applicationId === app.id) || null;
   return {
     id: app.id,
     campaignId: app.campaignId,
@@ -127,7 +133,9 @@ function toExecView(app) {
     status: app.status,
     note: app.note,
     interview: app.interview,
-    result: app.result
+    assessment: assessment,
+    result: app.result,
+    resultPublished: app.resultPublished === true
   };
 }
 
@@ -429,7 +437,7 @@ export function registerApplicationRoutes(router) {
     if (!app) ctx.fail(404, 'NOT_FOUND', `Application ${ctx.params.id} was not found.`);
 
     if (user.role === 'executive') {
-      return { status: 200, body: toExecView(app) };
+      return { status: 200, body: toExecView(app, ctx.state.assessments) };
     }
     if (user.role === 'applicant') {
       if (app.applicantId !== user.id) ctx.fail(403, 'FORBIDDEN', 'You may not view this application.');
@@ -484,7 +492,7 @@ export function registerApplicationRoutes(router) {
     }
 
     app.note = body.note;
-    return { status: 200, body: toExecView(app) };
+    return { status: 200, body: toExecView(app, ctx.state.assessments) };
   });
 
   // POST /api/applications/:id/decision
@@ -508,6 +516,6 @@ export function registerApplicationRoutes(router) {
     }
 
     app.status = body.status;
-    return { status: 200, body: toExecView(app) };
+    return { status: 200, body: toExecView(app, ctx.state.assessments) };
   });
 }

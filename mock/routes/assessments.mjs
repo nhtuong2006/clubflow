@@ -1,30 +1,6 @@
 // Assessments and results routes — 06-assessments.md
 
-// ------------------------------------------------------------------ helpers
-
-function toExecViewWithAssessment(app, assessments) {
-  const assessment = assessments.find((a) => a.applicationId === app.id) || null;
-  return {
-    id: app.id,
-    campaignId: app.campaignId,
-    positionId: app.positionId,
-    positionTitle: app.positionTitle,
-    applicantId: app.applicantId,
-    applicantName: app.applicantName,
-    studentId: app.studentId,
-    studentEmail: app.studentEmail,
-    phone: app.phone,
-    statement: app.statement,
-    availability: app.availability,
-    submittedAt: app.submittedAt,
-    status: app.status,
-    note: app.note,
-    interview: app.interview,
-    assessment: assessment,
-    result: app.result,
-    resultPublished: app.resultPublished === true
-  };
-}
+import { toExecView } from './applications.mjs';
 
 export function registerAssessmentRoutes(router) {
   // POST /api/interviews/:id/assessment — Interviewer assigned to this entry only
@@ -135,7 +111,7 @@ export function registerAssessmentRoutes(router) {
     app.result = body.result;
     if (app.resultPublished === undefined) app.resultPublished = false;
 
-    return { status: 200, body: toExecViewWithAssessment(app, ctx.state.assessments) };
+    return { status: 200, body: toExecView(app, ctx.state.assessments) };
   });
 
   // POST /api/campaigns/:id/results/publish — Executive only
