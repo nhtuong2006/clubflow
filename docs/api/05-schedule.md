@@ -1071,7 +1071,8 @@ Content-Type: application/json
       "positionTitle": "Event Operations Coordinator",
       "room": "Room A-101",
       "start": "2026-11-20T09:00:00+07:00",
-      "end": "2026-11-20T09:20:00+07:00"
+      "end": "2026-11-20T09:20:00+07:00",
+      "assessment": null
     },
     {
       "id": "e-01",
@@ -1080,7 +1081,8 @@ Content-Type: application/json
       "positionTitle": "Content Team Specialist",
       "room": "Room B-202",
       "start": "2026-11-20T09:20:00+07:00",
-      "end": "2026-11-20T09:40:00+07:00"
+      "end": "2026-11-20T09:40:00+07:00",
+      "assessment": null
     }
   ]
 }
