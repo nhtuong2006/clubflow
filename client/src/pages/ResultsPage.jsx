@@ -21,7 +21,7 @@
  * After publication the screen is read-only.
  */
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useId, useState } from 'react';
 import { request } from '../api';
 import { LoadingState } from '../components/LoadingState';
 import { ErrorState } from '../components/ErrorState';
@@ -61,11 +61,12 @@ function ResultBadge({ result }) {
 /* ── Row ─────────────────────────────────────────────────────────────────── */
 
 function ResultRow({ app, published, onResultChange }) {
+  const uid = useId();
   const [busy, setBusy] = useState(false);
   const [rowError, setRowError] = useState('');
 
-  const selectId = `result-${app.id}`;
-  const errorId = `result-error-${app.id}`;
+  const selectId = `${uid}-result`;
+  const errorId = `${uid}-result-error`;
 
   async function handleChange(e) {
     const value = e.target.value;

@@ -41,16 +41,19 @@ export default function HomePage() {
       <p><strong>Instructions:</strong> {campaign.instructions}</p>
     </section>
     <dl className="stats" aria-label="Campaign counts"><div className="card stat"><dt>Positions</dt><dd className="stat-value">{campaign.positions.length}</dd></div><div className="card stat"><dt>Openings</dt><dd className="stat-value">{openings}</dd></div></dl>
-    {Object.entries(byDepartment).map(([department, positions]) => <section className="department" key={department} aria-labelledby={`department-${department}`}>
-      <h2 id={`department-${department}`}>{department}</h2>
-      <div className="position-list">{positions.map((position) => <article className="card position" key={position.id}>
-        <h3>{position.title}</h3>
-        <p><strong>Openings:</strong> {position.quota}</p>
-        <p>{position.description}</p>
-        <p><strong>Requirements:</strong> {position.requirements}</p>
-        {!campaign.acceptingApplications ? <p className="closed">Applications are closed</p> : user?.role === 'applicant' || !user ? <Link className="button button-primary" to={applyPath(position.id, user)}>Apply</Link> : null}
-      </article>)}</div>
-    </section>)}
+    {Object.entries(byDepartment).map(([department, positions], index) => {
+      const departmentId = `department-${index}`;
+      return <section className="department" key={department} aria-labelledby={departmentId}>
+        <h2 id={departmentId}>{department}</h2>
+        <div className="position-list">{positions.map((position) => <article className="card position" key={position.id}>
+          <h3>{position.title}</h3>
+          <p><strong>Openings:</strong> {position.quota}</p>
+          <p>{position.description}</p>
+          <p><strong>Requirements:</strong> {position.requirements}</p>
+          {!campaign.acceptingApplications ? <p className="closed">Applications are closed</p> : user?.role === 'applicant' || !user ? <Link className="button button-primary" to={applyPath(position.id, user)}>Apply</Link> : null}
+        </article>)}</div>
+      </section>;
+    })}
   </section>;
 }
 
