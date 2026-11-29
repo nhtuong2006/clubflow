@@ -783,6 +783,67 @@ select shows only "All positions" and the page does not break; the mock's reques
 one GET /api/campaigns/current for each load of the page.
 ````
 
+### Prompt 18 — Kiro: make the application drawer part of the URL (/executive/applications/:id)
+
+````
+COMMON RULES. Work in client/ only. Tường's foundation is in place and was checked:
+api.js (JSON and FormData only; it returns { } for 204 and throws ApiError with code,
+message and fields), AuthContext, RequireRole, LoadingState / ErrorState / EmptyState,
+useLoad (returns { status, data, error, reload } with status loading | ready | empty |
+error, aborts on unmount), the layout, main.jsx with the routes, and one stub page per
+screen. Read first: CLAUDE.md (all of it), FRONTEND.md (Routes, Demo accounts),
+docs/api/README.md, the contract files named below, then the existing client/src (api.js,
+useLoad, the shared components, the stub of your screen).
+Never edit docs/api/ or mock/. Do not edit Tường's files (api.js, auth/, components/,
+layout, main.jsx, existing rules of styles.css): put your screen in its own file under
+src/pages/ (replace the stub's content, keep its route and file name) and add your CSS
+as a new numbered section at the end of client/src/styles.css. If you need a change in a
+shared file, or an endpoint that the contract does not have, STOP and tell me instead of
+guessing.
+Rules for every screen: all data through api.js and useLoad (one request per load, no
+repeated request, AbortController on unmount); loading, error with Retry, and empty
+states; one message per field from the API's 400 `fields`, tied with aria-describedby;
+the submit button disabled while a request is out; what the user typed stays after an
+error; times shown in Asia/Ho_Chi_Minh; never compare a date with the browser's clock;
+semantic landmarks and one h1; mobile-first at 360/768/1280, 44 px targets, spacing
+scale, no !important, no inline style for layout, never <a href> to a page of the app;
+the word "verified" never appears.
+When done: run `npm run build`; start the mock fresh (`node mock/server.mjs`), sign in as
+the Executive and walk through the screen; read the mock's request log to confirm there
+is no repeated request; check 360, 768 and 1280 px (scrollWidth > clientWidth is false);
+try MOCK_MODE slow, error and empty. Do not commit. Reply with: the files you created or
+changed, what you ran and saw, every assumption, and what you did not check. Do not claim
+a check you did not run.
+
+Task: make the application drawer part of the URL, so that /executive/applications/:id
+opens the list with the drawer of that application. Change only client/src/main.jsx (the
+one exception to "do not edit Tường's files": the routes) and
+client/src/pages/ApplicationsPage.jsx.
+- main.jsx: replace the two routes /executive/applications and /executive/applications/A01
+  with ONE route path="/executive/applications/:id?" whose element is ApplicationsPage,
+  protected for 'executive' as now. One route, so that the page does not remount when the
+  drawer opens or closes. Remove the import of ApplicationDetailPage; do not delete its
+  file.
+- ApplicationsPage.jsx: replace the local state openAppId with the id from useParams().
+  Opening a row: navigate({ pathname: `/executive/applications/${id}`, search:
+  location.search }). Closing the drawer (Close button and Escape): navigate({ pathname:
+  '/executive/applications', search: location.search }), so the search, filters, sort and
+  page stay. Keep the focus handling: into the drawer when it opens, back to the row's
+  button when it closes; when it was opened by the URL there is no row button, so move
+  focus to the drawer's heading.
+- The list must not be requested again when the drawer opens or closes (the list fetcher
+  depends on the query string only). Changing the search or a filter while the drawer is
+  open keeps the drawer open.
+- An unknown id (for example /executive/applications/A99) shows the drawer's error state
+  with Retry and a Close button; the list stays.
+- Browser Back after opening a drawer closes it.
+Check as exec on a fresh mock: open /executive/applications/A01 directly (drawer open, list
+behind it); open a drawer by clicking Review in a row (the URL changes); change the search
+while it is open; close it (filters kept; read the request log: the list is not requested
+again); reload on /executive/applications/A01; Back; /executive/applications/A99; and
+360, 768 and 1280 px.
+````
+
 ## Member B — Nguyễn Hữu Tường (24127584)
 
 ### Messages to Claude, before the contract
