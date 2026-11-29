@@ -561,6 +561,21 @@ What went wrong: the nested `main` was in code that I had accepted in Prompt 11,
 
 By hand: I ran `npm run build` and `npm run preview` with a fresh mock and signed in as the Executive. I copied the rendered HTML of /executive/schedule before the first Generate and checked it on validator.w3.org/nu: the two `main` errors and the four `aria-required` warnings are gone and no error or warning is left in that state. I did not check the validator after Generate or with the Edit modal open, and I did not click Generate, Edit, Resolve, Assign Slot, Save, Export or Confirm after this change. `git status` showed only SchedulePage.jsx changed (not counting dist).
 
+### 2026-11-29 — Remove the redundant aria-required in CampaignPage.jsx and delete two unused pages: stopped at step 1 (Prompt 23)
+Tool: Kiro.
+
+Asked for: remove `aria-required="true"` from four inputs of `CampaignPage.jsx` (lines 204, 220, 238 and 527), only where the same element also has the native `required` attribute, because I thought the W3C checker reported it as redundant; then delete `LaterPage.jsx` and `ApplicationDetailPage.jsx` if nothing uses them, and rebuild `client/dist`. (Full prompt: brief.md, Member A, Prompt 23.)
+
+Kept: Kiro's decision to stop. It changed no file. It found that all four inputs (the role title, the department and the quota of a position card, and the campaign name) have `aria-required="true"` but no native `required`, so none of them met the condition of my prompt, and it reported them as the prompt told it to do. It also found that `LaterPage` and `ApplicationDetailPage` are used only by each other, so both files could be deleted.
+
+Changed: nothing by hand. I kept the four `aria-required` attributes.
+
+Rejected: my own assumption in the prompt. I had written that each `aria-required` came with a native `required`, but the file showed that none did, so removing the attribute would have taken the information about required fields away from screen readers. I also rejected the other way out, adding native `required` to the inputs: the screen lets Save Draft work with only a campaign name (the other fields are checked when the campaign is published), so a native `required` on the position fields would stop the browser from allowing Save Draft with those fields empty, against the contract.
+
+What went wrong: the mistake was in my prompt, not in Kiro's work: I wrote it from memory of an earlier W3C warning without checking the file. I then ran the W3C checker on the rendered /executive/campaign page, and it reported no errors, so there was nothing to fix there. The deletion of the two files was split into a new prompt (Prompt 24).
+
+By hand: I read Kiro's report and compared it with CampaignPage.jsx. I searched `client/src` for `LaterPage` and `ApplicationDetailPage`: the only matches were in `ApplicationDetailPage.jsx` (the import and its use) and in `LaterPage.jsx` itself. I opened /executive/campaign with the mock running, copied the rendered HTML with `copy('<!DOCTYPE html>\n' + document.documentElement.outerHTML)` in the Console and checked it in the W3C validator: no errors.
+
 ---
 
 ### Member B — Nguyễn Hữu Tường (24127584)
