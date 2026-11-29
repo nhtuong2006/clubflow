@@ -428,6 +428,21 @@ What went wrong: two things were mine. First, I ran contract-check twice on a mo
 
 By hand: I restarted the mock without `MOCK_SCENARIO` and ran `node tools/contract-check.mjs --base http://localhost:3001`: 76 of 77 after the first fixes, with one FAIL at 04-applications.md:625 (POST /api/applications/A02/decision: `assessment` and `resultPublished` in the answer, not in the example); after I added the two fields to that example and restarted the mock again, it answered 77 of 77 examples as written with 0 FAIL lines. After the change, the Results screen of the previous entry stayed read only after F5.
 
+### 2026-11-29 — The interface of four Executive screens in English (Prompt 15)
+Tool: Kiro.
+
+Asked for: to make the whole interface of `ApplicationsPage.jsx`, `SchedulePage.jsx`, `CampaignPage.jsx` and `ResultsPage.jsx` English (texts, button and link texts, labels, placeholders, aria texts, status labels, error, empty, loading and success messages, fallback messages), with Submitted / Shortlisted / Rejected and Proposed / Confirmed / Conflict / Unassigned as the status words of the contract; with no change to any value sent to or read from the API, no id, class name, route, function or query name; with the locale `'vi-VN'` replaced by `'en-GB'` in five places and the time zone kept at Asia/Ho_Chi_Minh; with the text that comes from the API shown as received; and with a final search for Vietnamese (with and without diacritics) in the four files and in the rest of `client/src`. (Full prompt: brief.md, Member A, Prompt 15.)
+
+Kept: Kiro's changes in the four files, all in `client/src/pages/`: `ApplicationsPage.jsx` and `SchedulePage.jsx` (every Vietnamese text and aria text translated; the status labels are now Submitted, Shortlisted, Rejected and Proposed, Confirmed, Conflict, Unassigned), and `CampaignPage.jsx` (line 31) and `ResultsPage.jsx` (line 36), where only the locale changed to `'en-GB'`. `styles.css` did not change, and a scan of the other files of `client/src` found no Vietnamese. Kiro's own checks: `npm run build` passed twice (1.73 s and 1.51 s), a diacritic scan of the four files and of the rest of `client/src` was clean, and on a started mock `GET /api/campaigns/current` answered 200.
+
+Changed: nothing by hand.
+
+Rejected: nothing; I kept all of Kiro's changes.
+
+What went wrong: (1) Kiro changed the aria-label `+ Assign Slot cho ...` (line 486 of the file that I had pushed) to `Assign slot for ...`, so the accessible name of that button no longer contains the visible text `+ Assign Slot`. I did not change it. (2) For a task that only changes texts, Kiro rewrote the two long files in full (`ApplicationsPage.jsx` 782 lines and `SchedulePage.jsx` 891 lines), which could change logic by accident; I did not compare the code line by line. (3) Kiro said it had no browser: it did not open the screens at 360, 768 and 1280 px, did not try the error and empty modes or the refusal message of Confirm, did not read the request log and did not run `node tools/contract-check.mjs`; its checks were the build and the scans.
+
+By hand: I opened the Applications and Schedule screens and checked that the interface is now in English.
+
 ---
 
 ### Member B — Nguyễn Hữu Tường (24127584)

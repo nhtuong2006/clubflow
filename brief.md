@@ -604,6 +604,75 @@ Then restart the mock fresh (no MOCK_SCENARIO) and run `node tools/contract-chec
 Reply with: the files changed, the full list of FAIL lines, every assumption. Do not claim a check you did not run.
 ````
 
+### Prompt 15 — Kiro: make the whole interface of the four Executive screens English
+
+````
+COMMON RULES. Work in client/ only. Tường's foundation is in place and was checked:
+api.js (JSON and FormData only; it returns { } for 204 and throws ApiError with code,
+message and fields), AuthContext, RequireRole, LoadingState / ErrorState / EmptyState,
+useLoad (returns { status, data, error, reload } with status loading | ready | empty |
+error, aborts on unmount), the layout, main.jsx with the routes, and one stub page per
+screen. Read first: CLAUDE.md (all of it), FRONTEND.md (Routes, Demo accounts),
+docs/api/README.md, the contract files named below, then the existing client/src (api.js,
+useLoad, the shared components, the stub of your screen).
+Never edit docs/api/ or mock/. Do not edit Tường's files (api.js, auth/, components/,
+layout, main.jsx, existing rules of styles.css): put your screen in its own file under
+src/pages/ (replace the stub's content, keep its route and file name) and add your CSS
+as a new numbered section at the end of client/src/styles.css. If you need a change in a
+shared file, or an endpoint that the contract does not have, STOP and tell me instead of
+guessing.
+Rules for every screen: all data through api.js and useLoad (one request per load, no
+repeated request, AbortController on unmount); loading, error with Retry, and empty
+states; one message per field from the API's 400 `fields`, tied with aria-describedby;
+the submit button disabled while a request is out; what the user typed stays after an
+error; times shown in Asia/Ho_Chi_Minh; never compare a date with the browser's clock;
+semantic landmarks and one h1; mobile-first at 360/768/1280, 44 px targets, spacing
+scale, no !important, no inline style for layout, never <a href> to a page of the app;
+the word "verified" never appears.
+When done: run `npm run build`; start the mock fresh (`node mock/server.mjs`), sign in as
+the Executive and walk through the screen; read the mock's request log to confirm there
+is no repeated request; check 360, 768 and 1280 px (scrollWidth > clientWidth is false);
+try MOCK_MODE slow, error and empty. Do not commit. Reply with: the files you created or
+changed, what you ran and saw, every assumption, and what you did not check. Do not claim
+a check you did not run.
+
+Task: make the whole user interface of my screens English. No Vietnamese may remain in
+them. This overrides "do not edit Tường's files" for nothing: you edit only these four
+files: client/src/pages/ApplicationsPage.jsx, SchedulePage.jsx, CampaignPage.jsx and
+ResultsPage.jsx. Do not edit styles.css unless a CSS comment of sections 9 to 13 has
+Vietnamese text.
+
+1. In ApplicationsPage.jsx and SchedulePage.jsx translate every Vietnamese text to clear,
+   short English: visible text, button and link text, headings, table headers and
+   captions, labels, option texts, placeholders, aria-label and other aria texts,
+   status labels, error, empty, loading and success messages, and fallback messages like
+   `err.message || '...'`. Also the mixed texts like `Resolve xung đột của ...` and
+   `Edit ca của ...`: write them fully in English.
+2. Status labels: applications are Submitted, Shortlisted and Rejected; schedule entries
+   are Proposed, Confirmed, Conflict and Unassigned (the words of the contract). Do not
+   change any value that is sent to or read from the API, and no id, class name, route,
+   function name or query name.
+3. Dates and times: in the five places that use the locale 'vi-VN'
+   (ApplicationsPage.jsx:16, CampaignPage.jsx:31, ResultsPage.jsx:36, SchedulePage.jsx:18
+   and SchedulePage.jsx:28) use 'en-GB' and keep timeZone 'Asia/Ho_Chi_Minh'. The time
+   that is shown must stay the same; only the language of month and weekday names
+   changes.
+4. Do not translate text that comes from the API (names, positions, reasons, messages):
+   show it as received.
+5. Search again after the change, with the characters that have Vietnamese diacritics and
+   also for common Vietnamese words written without diacritics (for example Xem, Luu, Tim
+   kiem, Trang, Huy). Search the four files and also the other files of client/src; if
+   Vietnamese text remains in a file that I did not list, do not edit it: list it as
+   file:line and the text.
+
+Run `npm run build`; then on a fresh mock (MOCK_SCENARIO=schedule when needed) open the
+Applications and Schedule screens and check that no Vietnamese is left, including the
+error state (MOCK_MODE=error), the empty state (MOCK_MODE=empty), the refusal message of
+Confirm and the dates. Reply with: the files changed, the list of strings you changed
+(old to new), the list of Vietnamese text that remains in files I do not own, what you
+ran, and what you did not check. Do not claim a check you did not run.
+````
+
 ## Member B — Nguyễn Hữu Tường (24127584)
 
 ### Messages to Claude, before the contract
