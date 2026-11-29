@@ -924,3 +924,13 @@ Read first: CLAUDE.md (all of it), FRONTEND.md (Routes), docs/api/README.md, doc
 
 Run `npm run build` in client/ and tell me the result. Open the screens against the mock (npm run dev) and say what you opened. Say what you did not check. Do not claim a check you did not run.
 ```
+### Prompt 12 — Applicant notifications (C11)
+```
+Read first: CLAUDE.md, FRONTEND.md, the C11 step of the brief, docs/api/06-assessments.md (GET /api/notifications and the result field of GET /api/applications/mine), client/src/ (api.js, useLoad, the shared Loading/Error/Empty components, the /applicant screen).
+
+Do: on /applicant, add a notifications section that loads GET /api/notifications with useLoad and shows it with the shared Loading, Error (with Retry) and Empty states. Show the notification fields exactly as the contract file gives them; where a notification belongs to an application, link to /applicant?open=<id> so the existing highlight works. Where an application's result is published (the `result` field in GET /api/applications/mine), show it in its row as the contract file says. One request per load for notifications; no polling.
+
+Do not: change docs/api, mock, tools; add a dependency; add !important, inline style= or <a href> for in-app links; invent fields the contract does not show; touch the Executive or Interviewer routes.
+
+Check: npm run build passes; run the mock in normal, slow, error and empty mode and show me what /applicant looks like in each; 360, 768 and 1280 px without horizontal scroll; the mock request log shows one /api/notifications request per page load.
+```
