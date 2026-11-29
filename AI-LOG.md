@@ -456,6 +456,21 @@ Rejected: none.
 
 What went wrong: I had not written the lines when I made the changes, so for these commits the history alone did not say why the contract or the mock changed. I found it when I checked the rubric's rule for ## Changes against `git log -- docs/api mock`.
 
+### 2026-11-29 — Executive home (/executive) (Prompt 16)
+Tool: Kiro.
+
+Asked for: the Executive home, the screen an Executive lands on after signing in, replacing the placeholder: the campaign from GET /api/campaigns/current (name, club, status, Open or Closed from `acceptingApplications`, opening and closing dates, number of positions and total quota counted from the data), quick links to the five Executive screens, and loading, error with Retry and empty states, using docs/api/02-campaigns.md. (Full prompt: brief.md, Member A, Prompt 16.)
+
+Kept: `ExecutiveHome.jsx` (it replaced the stub) and a new section 14 at the end of `client/src/styles.css`; no other file changed. Decisions that I kept: one request on load with `useLoad` and a `useCallback` fetcher, like HomePage.jsx; the status is shown as the API returns it, in lowercase; Open or Closed comes only from `acceptingApplications`, never from the clock; a real 404 NOT_FOUND shows "There is no campaign yet." with a link to /executive/campaign, and the quick links stay visible in that case; a campaign with `positions: []` shows 0 positions and total quota 0.
+
+Changed: nothing by hand. I did not need to change any file after Kiro's work.
+
+Rejected: none of Kiro's decisions. I kept the page as built, because it handles both a 404 and an empty list of positions without a crash.
+
+What went wrong: Kiro had no browser, so the screen was not opened by it; its checks were `npm run build` (54 modules) and API calls (campaign "SAB Recruitment 2026", status published, accepting applications, 4 positions, total quota 12; error mode answered 500 and the page showed an error with Retry that recovers). Kiro also reported that in empty mode GET /api/campaigns/current answers 200 with `positions: []`. I checked it with `curl.exe -i` and it was true, but 02-campaigns.md and Tường's mock specification say that this case answers 404 NOT_FOUND. So in empty mode the page shows 0 positions and total quota 0 without an error, and the message "There is no campaign yet." is never reached. The mock is Tường's part, so I told him instead of changing it, and I will check the screen again after his fix. Kiro did not run slow mode and did not check the layout at 360, 768 and 1280 px.
+
+By hand: I searched ExecutiveHome.jsx for the campaign name, the campaign id and the Vietnamese locale and found none, so no campaign data is written in the page. I signed in as the Executive from /login and landed on /executive; the numbers on the page matched the answer of the API (4 positions, total quota 12) and the dates were in English. Each of the five quick links opened the right screen and Back returned to the home, and the mock log showed one request for the campaign per load. At 360, 768 and 1280 px `scrollWidth > clientWidth` printed false. Signed in as studentA, /executive redirected to /applicant. With `MOCK_MODE=error` the page showed an error with Retry, and with `slow` the loading state. I started the mock in empty mode and read the answer of GET /api/campaigns/current with `curl.exe -i`: 200 with the campaign and `"positions":[]`. `git status` showed only ExecutiveHome.jsx and styles.css changed (not counting dist).
+
 ---
 
 ### Member B — Nguyễn Hữu Tường (24127584)
