@@ -398,6 +398,36 @@ What went wrong: my first contract-check run after Kiro's work gave 51 of 77 wit
 
 By hand: I restarted the mock without `MOCK_SCENARIO` and ran `node tools/contract-check.mjs --base http://localhost:3001`: 76 of 77, the only FAIL at 05-schedule.md:1056 (the `assessment` field in the answer but not in the example). After my change in 05-schedule.md and a new fresh start, it answered 77 of 77 examples as written with no FAIL line. `git status` showed that the changed files were mock/routes/applications.mjs, mock/routes/assessments.mjs (new), mock/routes/schedule.mjs, mock/server.mjs, mock/state.mjs and docs/api/05-schedule.md, and I committed only those.
 
+### 2026-11-29 — C11 Executive results (/executive/results) (Prompt 13)
+Tool: Kiro.
+
+Asked for: the Executive side of C11: list the interviewed applicants, set each result through PUT /api/applications/:id/result, publish the results through POST /api/campaigns/:id/results/publish with a clear refusal message, and show the screen read only after publishing, using docs/api/06-assessments.md, after a first check that the mock for 06 answers. (Full prompt: brief.md, Member A, Prompt 13.)
+
+Kept: `ResultsPage.jsx` (it replaced the stub) and a new section 13 at the end of `client/src/styles.css`; no other file changed (Kiro: `git diff -- docs/api mock` is empty). Decisions that I kept: the list is the shortlisted applications (`GET /api/applications?status=shortlisted&limit=50`) and each row loads its own `GET /api/applications/:id` to get the interview, the assessment and the result (no repeated request); the Publish button stays enabled and shows the server's refusal message, which names the applications without a result, and a warning is shown when a row has no result.
+
+Changed: nothing by hand. After my checks I did not need to change any file of the screen.
+
+Rejected: none of Kiro's decisions. I kept all of them because every check below passed. I did not accept its remark that the missing `resultPublished` was only a limit of the mock; I checked the contract, found that 06 defines the field for the Executive view, and fixed the mock in the next prompt.
+
+What went wrong: my first check in the prompt told Kiro to call GET /api/notifications as the Executive, which the contract does not allow; Kiro got 403 and then tried as Student A (`{ items: [] }`). Kiro had no browser, so the screen was not opened by it: its checks were the request log and API calls (2 requests on load plus one GET per shortlisted row, three PUT results, publish 200 with `published: 3`, a second publish 409 "Results have already been published.", slow, error and empty modes, and a code review of the CSS). It also said that the mock's `GET /api/applications/:id` does not return `resultPublished`, so after a reload the Publish button would show again. That was a real mistake of the mock, because 06 (line 31) defines `resultPublished` in the Executive view; contract-check did not catch it because the examples did not show it. The next entry fixes it.
+
+By hand: I restarted the mock with `MOCK_SCENARIO=schedule`, confirmed the schedule in C8 and C9 and opened /executive/results. The page loaded with the requests that Kiro described and no repeated request. I set a result for each applicant and the row changed in place with the interview time and the assessment. Publish with a missing result showed the refusal message with the application ids and kept my data; with all results set it succeeded and the screen became read only. After F5 (once the mock of the next entry was in place) the screen was still read only and had no Publish button, and a second publish attempt showed "Results have already been published.". Signed in as studentA, opening /executive/results redirected to /applicant. With `MOCK_MODE=error` the page showed an error with Retry and with `slow` the loading state. At 360, 768 and 1280 px `scrollWidth > clientWidth` printed false, and I could reach every result selector with the Tab key. `git status` showed only ResultsPage.jsx and styles.css changed (not counting dist).
+
+### 2026-11-29 — Mock: assessment and resultPublished in every Executive view of an application (Prompt 14)
+Tool: Kiro.
+
+Asked for: the mock change that 06-assessments.md (lines 23 to 36) requires: every Executive view of an application (GET /api/applications/:id, the answers of note, decision and result) has `assessment` and `resultPublished`, computed from state and made by one shared function; and, with docs/api/ off limits for Kiro, a list of every contract-check FAIL caused only by those two fields. (Full prompt: brief.md, Member A, Prompt 14.)
+
+Kept: Kiro's changes in two files. In `mock/routes/applications.mjs` `toExecView` is now exported, takes the assessments as a second argument and includes `assessment` (looked up in the list) and `resultPublished` (true only when the results have been published); the three call sites (GET /:id, POST /:id/note, POST /:id/decision) pass the assessments. In `mock/routes/assessments.mjs` the local `toExecViewWithAssessment` was removed and PUT /api/applications/:id/result uses the shared `toExecView`. `mock/state.mjs` did not change. Kiro listed six FAIL lines (04-applications.md at 341, 483, 550, 586 and 617, and 05-schedule.md at 64), each with only the two new fields as the difference, and none in 01, 02, 03 or 06.
+
+Changed: by hand, in the contract. I read 06 (the table "Additions to the application object") and added `"assessment": null` and `"resultPublished": false` to the answer of the Executive-view examples that the checker listed. I had also added the two fields to an example of the Applicant view (`GET /api/applications/A01` with the Applicant token), and the checker showed that the mock correctly does not send them there, so I removed them again from that example. One more Executive example (`POST /api/applications/A02/decision`) still failed after my first round, because I had edited the wrong block; I added the two fields to its answer in a second round.
+
+Rejected: nothing from Kiro. I did not let Kiro edit docs/api/; I changed the examples myself after I had read 06.
+
+What went wrong: two things were mine. First, I ran contract-check twice on a mock that had not been restarted (51 of 77 with 26 FAIL lines each time), because the examples change the state of the mock (the schedule already confirmed, results already recorded); a mock started fresh gave the real result. Second, I put the two fields into an Applicant-view example, which is the wrong audience for them (06 says they are Executive only), and I first edited a wrong block for the A02 decision example.
+
+By hand: I restarted the mock without `MOCK_SCENARIO` and ran `node tools/contract-check.mjs --base http://localhost:3001`: 76 of 77 after the first fixes, with one FAIL at 04-applications.md:625 (POST /api/applications/A02/decision: `assessment` and `resultPublished` in the answer, not in the example); after I added the two fields to that example and restarted the mock again, it answered 77 of 77 examples as written with 0 FAIL lines. After the change, the Results screen of the previous entry stayed read only after F5.
+
 ---
 
 ### Member B — Nguyễn Hữu Tường (24127584)

@@ -546,6 +546,64 @@ last run, every assumption, and what you could not check. Do not claim a check y
 not run.
 ````
 
+### Prompt 13 — Kiro: build the Executive side of C11, the Results screen (/executive/results)
+
+````
+COMMON RULES. Work in client/ only. Tường's foundation is in place and was checked:
+api.js (JSON and FormData only; it returns { } for 204 and throws ApiError with code,
+message and fields), AuthContext, RequireRole, LoadingState / ErrorState / EmptyState,
+useLoad (returns { status, data, error, reload } with status loading | ready | empty |
+error, aborts on unmount), the layout, main.jsx with the routes, and one stub page per
+screen. Read first: CLAUDE.md (all of it), FRONTEND.md (Routes, Demo accounts),
+docs/api/README.md, the contract files named below, then the existing client/src (api.js,
+useLoad, the shared components, the stub of your screen).
+Never edit docs/api/ or mock/. Do not edit Tường's files (api.js, auth/, components/,
+layout, main.jsx, existing rules of styles.css): put your screen in its own file under
+src/pages/ (replace the stub's content, keep its route and file name) and add your CSS
+as a new numbered section at the end of client/src/styles.css. If you need a change in a
+shared file, or an endpoint that the contract does not have, STOP and tell me instead of
+guessing.
+Rules for every screen: all data through api.js and useLoad (one request per load, no
+repeated request, AbortController on unmount); loading, error with Retry, and empty
+states; one message per field from the API's 400 `fields`, tied with aria-describedby;
+the submit button disabled while a request is out; what the user typed stays after an
+error; times shown in Asia/Ho_Chi_Minh; never compare a date with the browser's clock;
+semantic landmarks and one h1; mobile-first at 360/768/1280, 44 px targets, spacing
+scale, no !important, no inline style for layout, never <a href> to a page of the app;
+the word "verified" never appears.
+When done: run `npm run build`; start the mock fresh (`node mock/server.mjs`), sign in as
+the Executive and walk through the screen; read the mock's request log to confirm there
+is no repeated request; check 360, 768 and 1280 px (scrollWidth > clientWidth is false);
+try MOCK_MODE slow, error and empty. Do not commit. Reply with: the files you created or
+changed, what you ran and saw, every assumption, and what you did not check. Do not claim
+a check you did not run.
+
+Contracts: docs/api/06-assessments.md.
+Before building: check that 06 exists, that mock/routes/assessments.mjs is registered and
+that the endpoints answer (start the mock fresh, sign in as the Executive, call GET
+/api/notifications). If not, STOP and say so. Do NOT change mock/ yourself.
+Build the Executive side of C11 (route in FRONTEND.md):
+- List the interviewed applicants and set each result through PUT
+  /api/applications/:id/result.
+- Publish the results through POST /api/campaigns/:id/results/publish, with a clear
+  message when it is refused; after publishing the screen is read only.
+- Notifications are shown only where the contract and FRONTEND.md say so
+  (GET /api/notifications).
+````
+
+### Prompt 14 — Kiro: add assessment and resultPublished to every Executive view of an application (mock)
+
+````
+Change only mock/ (mock/routes/applications.mjs and, if needed, assessments.mjs or state.mjs). Do not touch docs/api/ or client/. Do not commit.
+
+Problem: docs/api/06-assessments.md (lines 23 to 36) says that the application object has the added fields assessment, result and resultPublished, in the Executive view only. The mock's toExecView in applications.mjs omits assessment and resultPublished; only toExecViewWithAssessment in assessments.mjs has them. So GET /api/applications/:id as the Executive has no assessment and no resultPublished, and after the results are published a reload of the Results screen cannot know it.
+
+Make every Executive view of an application include assessment (the submitted assessment object or null) and resultPublished, computed from state, never typed: GET /api/applications/:id, the answers of POST /api/applications/:id/note and POST /api/applications/:id/decision, and the answer of PUT /api/applications/:id/result. Use one shared function, not two copies. The Applicant view must have result only after publication and never assessment; the Interviewer never has result, note, studentEmail or phone. Do not change those views.
+
+Then restart the mock fresh (no MOCK_SCENARIO) and run `node tools/contract-check.mjs --base http://localhost:3001`. EXPECTED: some examples in 04-applications.md and 05-schedule.md (the Executive views) will FAIL only because the answer has assessment and resultPublished and the example does not. Do NOT edit docs/api/. List every FAIL line (file, line number) and say for each whether its only differences are `$.assessment` and `$.resultPublished`. If any FAIL has another difference, or is in 01, 02, 03 or 06, STOP and tell me.
+Reply with: the files changed, the full list of FAIL lines, every assumption. Do not claim a check you did not run.
+````
+
 ## Member B — Nguyễn Hữu Tường (24127584)
 
 ### Messages to Claude, before the contract
