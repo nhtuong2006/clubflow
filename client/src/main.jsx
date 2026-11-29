@@ -11,7 +11,6 @@ import ExecutiveHome from './pages/ExecutiveHome';
 import CampaignPage from './pages/CampaignPage';
 import SetupPage from './pages/SetupPage';
 import ApplicationsPage from './pages/ApplicationsPage';
-import ApplicationDetailPage from './pages/ApplicationDetailPage';
 import SchedulePage from './pages/SchedulePage';
 import ResultsPage from './pages/ResultsPage';
 import InterviewerHome from './pages/InterviewerHome';
@@ -30,8 +29,7 @@ function App() {
     <Route path="/executive" element={protectedRoute(['executive'], ExecutiveHome)} />
     <Route path="/executive/campaign" element={protectedRoute(['executive'], CampaignPage)} />
     <Route path="/executive/setup" element={protectedRoute(['executive'], SetupPage)} />
-    <Route path="/executive/applications" element={protectedRoute(['executive'], ApplicationsPage)} />
-    <Route path="/executive/applications/A01" element={protectedRoute(['executive'], ApplicationDetailPage)} />
+    <Route path="/executive/applications/:id?" element={protectedRoute(['executive'], ApplicationsPage)} />
     <Route path="/executive/schedule" element={protectedRoute(['executive'], SchedulePage)} />
     <Route path="/executive/results" element={protectedRoute(['executive'], ResultsPage)} />
     <Route path="/interviewer" element={protectedRoute(['interviewer'], InterviewerHome)} />

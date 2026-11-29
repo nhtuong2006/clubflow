@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams, useParams, useNavigate, useLocation } from 'react-router-dom';
 import { request } from '../api';
 import { downloadFile } from '../download';
 import { useLoad } from '../components/useLoad';
@@ -118,9 +118,10 @@ function StatsPanel() {
 }
 
 /* ─── Application drawer ─────────────────────────────────────────────────── */
-function AppDrawer({ appId, onClose, onUpdated }) {
+function AppDrawer({ appId, onClose, onUpdated, focusHeading }) {
   const drawerRef = useRef(null);
   const closeRef = useRef(null);
+  const headingRef = useRef(null);
   const [noteText, setNoteText] = useState('');
   const [noteSubmitting, setNoteSubmitting] = useState(false);
   const [noteError, setNoteError] = useState(null);
@@ -141,10 +142,12 @@ function AppDrawer({ appId, onClose, onUpdated }) {
     if (app) setNoteText(app.note ?? '');
   }, [app]);
 
-  /* Focus the close button when drawer opens */
+  /* Focus on open: the heading when opened from the URL (no row button),
+     the close button when opened by clicking a row. */
   useEffect(() => {
-    closeRef.current?.focus();
-  }, [appId]);
+    if (focusHeading) headingRef.current?.focus();
+    else closeRef.current?.focus();
+  }, [appId, focusHeading]);
 
   /* Escape key closes the drawer */
   useEffect(() => {
@@ -235,7 +238,12 @@ function AppDrawer({ appId, onClose, onUpdated }) {
     >
       {/* Drawer header */}
       <div className="drawer-header">
-        <h2 className="drawer-title" id="drawer-heading">
+        <h2
+          ref={headingRef}
+          className="drawer-title"
+          id="drawer-heading"
+          tabIndex={-1}
+        >
           Application details
         </h2>
         <button
@@ -397,6 +405,9 @@ function AppDrawer({ appId, onClose, onUpdated }) {
 /* ─── Main page ──────────────────────────────────────────────────────────── */
 export default function ApplicationsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const { id: openAppId } = useParams();
+  const navigate = useNavigate();
+  const location = useLocation();
 
   /* Search box local state; debounced before writing to URL */
   const [searchInput, setSearchInput] = useState(searchParams.get('q') || '');
@@ -404,7 +415,9 @@ export default function ApplicationsPage() {
 
   /* Track which row's button to return focus to when the drawer closes */
   const openButtonRefs = useRef({});
-  const [openAppId, setOpenAppId] = useState(null);
+  /* Track whether the current open was triggered by a row button click
+     (true) or by the URL on mount/navigation (false). */
+  const openedByClickRef = useRef(false);
 
   /* Exporting state */
   const [exporting, setExporting] = useState(false);
@@ -502,17 +515,29 @@ export default function ApplicationsPage() {
   }
 
   function openDrawer(id) {
-    setOpenAppId(id);
+    openedByClickRef.current = true;
+    navigate({ pathname: `/executive/applications/${id}`, search: location.search });
   }
 
   function closeDrawer() {
     const id = openAppId;
-    setOpenAppId(null);
-    // Return focus to the row's open button
-    setTimeout(() => {
-      openButtonRefs.current[id]?.focus();
-    }, 0);
+    const wasByClick = openedByClickRef.current;
+    openedByClickRef.current = false;
+    navigate({ pathname: '/executive/applications', search: location.search });
+    // Return focus to the row's open button, but only when the drawer
+    // was opened by that button (not when opened from the URL).
+    if (wasByClick) {
+      setTimeout(() => {
+        openButtonRefs.current[id]?.focus();
+      }, 0);
+    }
   }
+
+  /* Reset the "opened by click" flag when the drawer closes via the URL
+     (Back/Forward), where closeDrawer never runs. */
+  useEffect(() => {
+    if (!openAppId) openedByClickRef.current = false;
+  }, [openAppId]);
 
   /* When the drawer saves a decision/note, update the list row in-place
      without re-fetching the whole list. */
@@ -722,7 +747,7 @@ export default function ApplicationsPage() {
                                 aria-controls="app-drawer"
                                 onClick={() => (isOpen ? closeDrawer() : openDrawer(item.id))}
                               >
-                                {isOpen ? 'Close' : 'View'}
+                                {isOpen ? 'Close' : 'Review'}
                               </button>
                             </td>
                           </tr>
@@ -772,6 +797,7 @@ export default function ApplicationsPage() {
               appId={openAppId}
               onClose={closeDrawer}
               onUpdated={handleDrawerUpdated}
+              focusHeading={!openedByClickRef.current}
             />
           </div>
         )}
