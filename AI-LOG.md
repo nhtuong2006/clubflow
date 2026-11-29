@@ -806,3 +806,18 @@ Rejected: nothing.
 What went wrong: the navigation links "Home" and "Applicant home" were 22 px tall at 360 px, so they were under the 44 px of the rubric on every screen. The layout and its CSS came from the assistant (Prompt 5) on top of the PA#2 stylesheet. The build and the console showed nothing; I found it by measuring the elements under 44 px in the console at 360 px.
 
 By hand: I measured again at 360 px on the screens of the Visitor, sign-in, Applicant and Interviewer: the list of elements under 44 px was empty. I checked 360, 768 and 1280 px: no horizontal scroll and the navigation looked as before (the sidebar at 1280). `npm run build` passed and `git diff --stat` showed only client/.
+
+### 2026-11-29 — W3C: ids built from department names (home page)
+Tool: Codex.
+
+Asked for: build the ids of the department headings from the index or a slug instead of the department name, keep aria-labelledby in step with them, and fix any other id, htmlFor or aria-labelledby built from API data; change nothing else. (Full prompt: brief.md, Prompt 16, committed before I sent it.)
+
+Kept: the changes in client/src/pages/HomePage.jsx and client/src/pages/ResultsPage.jsx.
+
+Changed: nothing by hand. The assistant also changed ResultsPage.jsx (an Executive page that my teammate wrote), where the same pattern was used; that was inside the request, I read the diff and kept it, and told my teammate.
+
+Rejected: nothing.
+
+What went wrong: the assistant had built the ids from the department names that the API returns (id="department-Media & Communications"), so they contained spaces. The W3C checker on the rendered HTML of / reported "Bad value ... for attribute id on element h2: An ID must not contain whitespace" for three departments; the build and the console showed nothing.
+
+By hand: I ran the checker again on the rendered HTML of / from `npx vite preview` in a window without extensions: 0 errors. I checked 360, 768 and 1280 px (the page looks the same) and the mock in empty mode (the empty message still shows). `git diff --stat` showed only client/src.
