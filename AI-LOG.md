@@ -911,3 +911,18 @@ Rejected: nothing.
 What went wrong: the bug came from the CSS I accepted in the earlier prompt for the Executive applications screen: the Details column was squeezed so narrow at about 360 px that the button label broke in the middle of a word. I saw it in the browser; the build and the console showed nothing.
 
 By hand: I opened /executive/applications at 360, 768 and 1280 px and opened the drawer (no word broken in the table or the drawer); checked `document.documentElement.scrollWidth > document.documentElement.clientWidth` (false at 360 px) and the tap-target snippet (no element under 44 px); `git diff --stat` showed only client/src/styles.css; `npm run build` succeeded.
+
+### 2026-11-30 — Fix: two groups of status counts disagree after a decision
+Tool: Codex.
+
+Asked for: find why the five stats cards and the line "Submitted / Shortlisted / Rejected" under the filters (class apps-summary-counts) on /executive/applications show different counts after a shortlist or reject (seen: cards Submitted 1, Shortlisted 3, Rejected 20; line Submitted 2, Shortlisted 0, Rejected 22), and fix it with the smallest change: both places from one source, no extra request, no change to the error behaviour, no change to the API, docs/api or mock. (Full prompt: brief.md, Prompt 20, committed before I sent it.)
+
+Kept: the fix in client/src/pages/ApplicationsPage.jsx: the status cards and the filter line now take one shared summary, derived on render from the list summary plus the local updates that the table rows already use (lines 85–114, 570–580 and 610). The total and applicants cards keep their existing source.
+
+Changed: nothing by hand.
+
+Rejected: nothing.
+
+What went wrong: after I shortlisted or rejected an application, the cards changed and the line under the filters kept the old numbers, so the two groups disagreed. I saw it on the screen; the build and the console showed nothing. The assistant's report does not name a cause beyond "two displays"; I did not look for one myself.
+
+By hand: I restarted the mock, shortlisted one application and rejected another, and checked that the cards, the line and the rows agreed each time without a reload; checked a failed decision (mock in error mode) leaves rows and counts unchanged and shows the error; read the mock log (no new request after a decision); `git diff --stat` showed only client/src; `npm run build` succeeded.
