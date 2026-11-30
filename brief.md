@@ -1554,7 +1554,7 @@ Fix:
 
 Done when: fresh mock; sign in as studentA and as int-content; the mock log shows exactly one GET /api/applications/mine (200) and one GET /api/notifications (200) or one GET /api/interviews/mine (200), and no 401 line. A page reload on /applicant still works. Sign-out clears the token. Do not commit. Reply with the files changed and the log lines you saw.
 ```
-### ## Prompt 19 — Details buttons break inside words (C)
+### Prompt 19 — Details buttons break inside words (C)
 ```
 Task: in client/, on the Executive applications screen (/executive/applications), the buttons in the Details column break inside the word ("Clos / e", "Revi / ew") when the table is narrow (seen at about 360 px). Fix it in CSS only (client/src/styles.css), with the smallest change, keeping the rules of CLAUDE.md.
 
@@ -1565,4 +1565,17 @@ Requirements:
 - Do not change the markup, the API or the data. Do not touch docs/api or mock.
 - Check at 360, 768 and 1280 px: the drawer opens next to the row, and no word is broken in the table or in the drawer.
 - Tell me which rules you changed (selector and lines).
+```
+## Prompt 20 — Stats cards do not change after a decision (B)
+```
+Task: in client/, on the Executive applications screen (/executive/applications), when I shortlist an application in the drawer, the row changes its status but the stats cards (for example "Shortlisted" and the card of the old status) keep the old numbers until I reload the page. Find the cause and fix it with the smallest change.
+
+Requirements:
+- After a successful decision (the API answered 200), the stats cards show the new counts without a reload.
+- Do it from one source of truth: the counts come from the same list or state that the rows use, or the screen reloads the data once after the decision. Do not keep a second copy of the counts that has to be updated by hand.
+- No extra request for every render; at most one reload of the list after a decision.
+- If the API answers an error, the row, the cards and the drawer stay as they were and the error message is shown as before.
+- Do not change the API, docs/api or mock. Do not change the markup other than what the fix needs.
+- Check: shortlist one application, reject another, and confirm the cards match the rows each time, without F5.
+- Tell me which files and lines you changed.
 ```
