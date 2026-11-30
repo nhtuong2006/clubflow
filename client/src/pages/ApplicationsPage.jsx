@@ -82,7 +82,7 @@ function buildExportParams(sp) {
 
 
 /* ─── Stats panel ────────────────────────────────────────────────────────── */
-function StatsPanel() {
+function StatsPanel({ summary }) {
   const fetcher = useCallback((signal) => request('/api/applications/stats', { signal }), []);
   const { status, data, error, reload } = useLoad(fetcher);
 
@@ -103,15 +103,15 @@ function StatsPanel() {
       </div>
       <div className="stat card">
         <dt className="stat-label">Submitted</dt>
-        <dd><span className="stat-value">{stats.submitted}</span></dd>
+        <dd><span className="stat-value">{summary.submitted}</span></dd>
       </div>
       <div className="stat card">
         <dt className="stat-label">Shortlisted</dt>
-        <dd><span className="stat-value">{stats.shortlisted}</span></dd>
+        <dd><span className="stat-value">{summary.shortlisted}</span></dd>
       </div>
       <div className="stat card">
         <dt className="stat-label">Rejected</dt>
-        <dd><span className="stat-value">{stats.rejected}</span></dd>
+        <dd><span className="stat-value">{summary.rejected}</span></dd>
       </div>
     </dl>
   );
@@ -569,7 +569,15 @@ export default function ApplicationsPage() {
 
   const items = listData?.items ?? [];
   const total = listData?.total ?? 0;
-  const summary = listData?.summary ?? { submitted: 0, shortlisted: 0, rejected: 0 };
+  const summary = Object.values(localUpdates).reduce((counts, updated) => {
+    const previous = items.find((item) => item.id === updated.id);
+    if (!previous || previous.status === updated.status) return counts;
+    return {
+      ...counts,
+      [previous.status]: counts[previous.status] - 1,
+      [updated.status]: counts[updated.status] + 1,
+    };
+  }, listData?.summary ?? { submitted: 0, shortlisted: 0, rejected: 0 });
   const totalPages = Math.max(1, Math.ceil(total / limit));
 
   function sortArrow(col) {
@@ -599,7 +607,7 @@ export default function ApplicationsPage() {
       )}
 
       {/* Stats */}
-      <StatsPanel />
+      <StatsPanel summary={summary} />
 
       {/* Filters */}
       <form
