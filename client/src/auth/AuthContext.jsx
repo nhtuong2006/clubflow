@@ -1,22 +1,23 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { request, setSessionExpiredHandler, setTokenGetter } from '../api';
 
 const TOKEN_KEY = 'clubflow-token';
 const AuthContext = createContext(null);
+
+setTokenGetter(() => sessionStorage.getItem(TOKEN_KEY));
 
 export function AuthProvider({ children }) {
   const [token, setToken] = useState(() => sessionStorage.getItem(TOKEN_KEY));
   const [user, setUser] = useState(null);
   const [status, setStatus] = useState(() => (sessionStorage.getItem(TOKEN_KEY) ? 'loading' : 'ready'));
   const [sessionMessage, setSessionMessage] = useState('');
-
-  useEffect(() => {
-    setTokenGetter(() => token);
-  }, [token]);
+  const shouldRestoreSession = useRef(Boolean(sessionStorage.getItem(TOKEN_KEY)));
 
   useEffect(() => {
     setSessionExpiredHandler(() => {
       sessionStorage.removeItem(TOKEN_KEY);
+      setTokenGetter(() => null);
+      shouldRestoreSession.current = false;
       setToken(null);
       setUser(null);
       setStatus('ready');
@@ -31,8 +32,9 @@ export function AuthProvider({ children }) {
       setStatus('ready');
       return undefined;
     }
+    if (!shouldRestoreSession.current) return undefined;
+    shouldRestoreSession.current = false;
     const controller = new AbortController();
-    setStatus('loading');
     request('/api/auth/me', { signal: controller.signal })
       .then((nextUser) => setUser(nextUser))
       .catch((error) => {
@@ -55,6 +57,8 @@ export function AuthProvider({ children }) {
     status,
     async login(email, password) {
       const answer = await request('/api/auth/login', { method: 'POST', body: { email, password } });
+      setTokenGetter(() => answer.token);
+      shouldRestoreSession.current = false;
       sessionStorage.setItem(TOKEN_KEY, answer.token);
       setToken(answer.token);
       setUser(answer.user);
@@ -64,6 +68,8 @@ export function AuthProvider({ children }) {
     },
     logout() {
       sessionStorage.removeItem(TOKEN_KEY);
+      setTokenGetter(() => null);
+      shouldRestoreSession.current = false;
       setToken(null);
       setUser(null);
       setStatus('ready');
