@@ -881,3 +881,18 @@ Rejected: nothing.
 What went wrong: many applications in the mock data had the statement "…", so the drawer of /executive/applications and the Interviewer screen showed "…" instead of a motivation statement. The build, the console and contract-check showed nothing, because contract-check compares status codes and field names, not the text; I found it by opening the drawer.
 
 By hand: I restarted the mock and ran `node tools/contract-check.mjs --base http://localhost:3001`: 77/77. I opened /executive/applications and a drawer, and the application as the Interviewer: a real statement is shown. `git diff --stat` showed only mock/data/applications.mjs.
+
+### 2026-11-30 — Fix: requests sent before the token is ready (401 after sign-in)
+Tool: Codex.
+
+Asked for: find why the log of the mock shows GET /api/applications/mine and GET /api/notifications answered 401 right after POST /api/auth/login, and fix it so that no request that needs a token is sent before the sign-in state is ready; same rule for the Interviewer screens. (Full prompt: brief.md, Prompt 18, committed before I sent it.)
+
+Kept: the fix in client/src/auth/AuthContext.jsx: the token getter is installed from sessionStorage at start-up, set synchronously on login before setToken, and cleared on logout and on session expiry; /api/auth/me is called only when a stored token is restored at start, not after login.
+
+Changed: nothing by hand.
+
+Rejected: nothing.
+
+What went wrong: the bug was in the code I accepted earlier: after sign-in, the screens loaded data before the token was set, so each sign-in sent two requests that answered 401. I saw it in the log of the mock while testing; the screens looked correct, because the requests were repeated and answered 200.
+
+By hand: I restarted the mock and signed in as studentA and as int-content and read the log (no 401); reloaded /applicant (GET /api/auth/me 200, page rendered); removed the token in Session Storage and was sent to /login?next=… with "Your session has expired"; signed out and opened /applicant (back to /login); `git diff --stat` showed only AuthContext.jsx; `npm run build` succeeded.
