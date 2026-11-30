@@ -896,3 +896,18 @@ Rejected: nothing.
 What went wrong: the bug was in the code I accepted earlier: after sign-in, the screens loaded data before the token was set, so each sign-in sent two requests that answered 401. I saw it in the log of the mock while testing; the screens looked correct, because the requests were repeated and answered 200.
 
 By hand: I restarted the mock and signed in as studentA and as int-content and read the log (no 401); reloaded /applicant (GET /api/auth/me 200, page rendered); removed the token in Session Storage and was sent to /login?next=… with "Your session has expired"; signed out and opened /applicant (back to /login); `git diff --stat` showed only AuthContext.jsx; `npm run build` succeeded.
+
+### 2026-11-30 — Fix: Details buttons broken inside words at narrow widths
+Tool: Codex.
+
+Asked for: find why the buttons in the Details column of /executive/applications break inside the word ("Clos / e", "Revi / ew") at narrow widths and fix it in CSS only, with the smallest change; the table may scroll sideways in its own wrapper; buttons keep 44 px; no change to markup, API, docs/api or mock; check at 360, 768 and 1280 px. (Full prompt: brief.md, Prompt 19, committed before I sent it.)
+
+Kept: the fix in client/src/styles.css: one rule, `.apps-list-area .table-wrap .button { white-space: nowrap; }` (+3 lines).
+
+Changed: nothing by hand.
+
+Rejected: nothing.
+
+What went wrong: the bug came from the CSS I accepted in the earlier prompt for the Executive applications screen: the Details column was squeezed so narrow at about 360 px that the button label broke in the middle of a word. I saw it in the browser; the build and the console showed nothing.
+
+By hand: I opened /executive/applications at 360, 768 and 1280 px and opened the drawer (no word broken in the table or the drawer); checked `document.documentElement.scrollWidth > document.documentElement.clientWidth` (false at 360 px) and the tap-target snippet (no element under 44 px); `git diff --stat` showed only client/src/styles.css; `npm run build` succeeded.
