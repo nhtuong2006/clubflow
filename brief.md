@@ -1541,3 +1541,17 @@ Do not: edit docs/api, tools or client; change the shape of the data or any othe
 
 Check: restart the mock and run node tools/contract-check.mjs --base http://localhost:3001: still 77/77; open /executive/applications and a drawer: a real statement is shown.
 ```
+### Prompt 18 — Don't send the request before sign-in (A)
+```
+Read CLAUDE.md first. Never edit docs/api/ or mock/. Edit only client/src/auth/AuthContext.jsx (and client/src/api.js only if unavoidable; say so if you need it).
+
+Problem: after sign-in as studentA or int-content, the landing screen sends GET /api/applications/mine, GET /api/notifications and GET /api/interviews/mine WITHOUT Authorization (mock log shows 401), then sends them again after /api/auth/me. Cause: setTokenGetter runs in a useEffect, after the child's effect; and the [token] effect sets status to 'loading' right after login, which remounts the page.
+
+Fix:
+1. In login(), call setTokenGetter(() => answer.token) synchronously before setToken. Initialise the getter from sessionStorage at start-up too. logout() and the session-expired handler reset it.
+2. After a successful login() do not call /api/auth/me again and do not set status to 'loading' (the login answer already has the user). Keep /auth/me for a page reload with a stored token.
+3. No new dependency; the token stays in one context and sessionStorage only.
+
+Done when: fresh mock; sign in as studentA and as int-content; the mock log shows exactly one GET /api/applications/mine (200) and one GET /api/notifications (200) or one GET /api/interviews/mine (200), and no 401 line. A page reload on /applicant still works. Sign-out clears the token. Do not commit. Reply with the files changed and the log lines you saw.
+```
+
