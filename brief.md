@@ -1554,4 +1554,15 @@ Fix:
 
 Done when: fresh mock; sign in as studentA and as int-content; the mock log shows exactly one GET /api/applications/mine (200) and one GET /api/notifications (200) or one GET /api/interviews/mine (200), and no 401 line. A page reload on /applicant still works. Sign-out clears the token. Do not commit. Reply with the files changed and the log lines you saw.
 ```
+### ## Prompt 19 — Details buttons break inside words (C)
+```
+Task: in client/, on the Executive applications screen (/executive/applications), the buttons in the Details column break inside the word ("Clos / e", "Revi / ew") when the table is narrow (seen at about 360 px). Fix it in CSS only (client/src/styles.css), with the smallest change, keeping the rules of CLAUDE.md.
 
+Requirements:
+- A button label never breaks inside a word (white-space: nowrap on the buttons of the table).
+- The table may scroll sideways inside its own wrapper (overflow-x: auto on the wrapper) instead of squeezing the columns; the page itself must not scroll sideways.
+- Every button keeps a tap target of at least 44 px high.
+- Do not change the markup, the API or the data. Do not touch docs/api or mock.
+- Check at 360, 768 and 1280 px: the drawer opens next to the row, and no word is broken in the table or in the drawer.
+- Tell me which rules you changed (selector and lines).
+```
