@@ -1,9 +1,9 @@
-# CLAUDE.md — rules for the assistant (PA#3, ClubFlow front end)
+# CLAUDE.md — rules for the assistant (PA#3 front end, PA#4 server)
 
 Team: Đào Duy Long (24127443), Nguyễn Hữu Tường (24127584) · CSC13008 · 24KTPM1
 Product: ClubFlow, a club recruitment tool. Sources: `docs/clubflow-brief.pdf` (the brief), `docs/clubflow-business-spec.md` (rules BR-01 to BR-14), `FRONTEND.md` (routes, demo accounts, decisions).
 
-## What you build
+## What you build (client/)
 A React app made with Vite, in `client/`. It covers the whole main flow, steps C1–C11, for three roles (Executive, Applicant, Interviewer) and the Visitor. Every step must be reachable from the app's own links and buttons.
 
 | Step | Who | What |
@@ -22,7 +22,7 @@ A React app made with Vite, in `client/`. It covers the whole main flow, steps C
 
 Use one campaign and one timeline on every screen. Student A applies for Content and Communications: applications A01 and A02 stay separate all the way; a decision on one never changes the other.
 
-## Stack (do not change without asking)
+## Stack of client/ (do not change without asking)
 - Vite + React, in `client/`. React Router with `BrowserRouter`. No other JavaScript framework (no Next.js, no Remix).
 - Plain CSS: one stylesheet `client/src/styles.css` carried over from PA#2. No CSS framework, no CDN.
 - No form library, no state library, no new dependency without asking me first.
@@ -30,7 +30,7 @@ Use one campaign and one timeline on every screen. Student A applies for Content
 
 ## The API is the only source of data
 - The contract is `docs/api/`. **It is the thing you follow.** Call only endpoints that are in it. If an endpoint you need is not in the contract, **stop and say so**; do not invent one and do not read data from anywhere else.
-- **Never edit `docs/api/` or `mock/`.** If the mock and the front end disagree, tell me; I decide whether the contract or the code is wrong.
+- Edit `docs/api/` only when I ask for the change, and add its line under `## Changes` in the same commit, before the test and the code (see Server, order of work). Never edit `mock/`. If the mock, the server and the front end disagree, tell me; I decide whether the contract or the code is wrong.
 - Relative paths only: `fetch('/api/applications')`, never `http://localhost:3001/...`. `client/vite.config.js` forwards `/api` to `http://localhost:3001` in both `server.proxy` and `preview.proxy`.
 - No data written into a component: no campaign, position, application, interviewer, slot, room, schedule or count is typed in the source. Counts are computed from what the API returns.
 - Every screen that loads data shows: a **loading** state, an **error** state with a **Retry** button that reloads without a page reload, and an **empty** state (a message, never a blank area, and every count reads 0).
@@ -91,7 +91,7 @@ Multiple clubs or campaigns, sign-up or account recovery, university verificatio
 3. At 360, 768 and 1280 px: `document.documentElement.scrollWidth > document.documentElement.clientWidth` prints `false`; tap targets at least 44 px tall at 360 px.
 4. The mock's request log shows no repeated requests and no request per key in a search box.
 5. `node tools/contract-check.mjs` on a freshly started mock: 0 FAIL.
-6. `git diff -- docs/api mock` after every request: a change I did not ask for is rejected.
+6. `git diff -- docs/api mock` after every request: a change I did not ask for is rejected, and so is any change to `docs/api` without a matching `## Changes` line.
 7. The W3C checker shows 0 errors on the rendered HTML of the main screens.
 Do not claim a check you did not run.
 
