@@ -92,3 +92,32 @@ Create the skeleton of the server and the test helper. Do not implement any rule
 Do not touch `client/`, `docs/api/`, `mock/` or the root files. Do not add a dependency that is not listed. If something here is unclear or you think it is wrong, stop and ask me.
 
 Done means: `npm ci --ignore-scripts` works in `server/`; `node src/server.js` answers `GET /api/health`; `npm test` runs and prints `tests 0`, `fail 0`; `git status` shows only new files in `server/`.
+
+### Prompt T2 — red tests: S2, seed twice, sign-in and JWT
+
+Read `brief.md`, `CLAUDE.md` (section "Server (PA#4)"), `docs/api/README.md` and `docs/api/01-auth.md`. Work only in `server/test/`.
+
+Write tests only. Do not write or change any code in `server/src/`, and do not change `docs/api/`. Take every path, field name, status code and demo password from `docs/api/01-auth.md`; if the contract does not say something a test needs, stop and ask me.
+
+The server is only the skeleton (`GET /api/health`), so every test below must FAIL on it, and fail on an assertion (not on a crash, a missing import or a typo). Each test name starts with its id, and each test that checks a refusal also sends, in the same test, the request that must succeed. Tests use real HTTP requests through `startApi` of `test/helpers.js`; use `resetDb()` before a test that needs an empty database.
+
+Files and tests:
+
+1. `test/s2-secret.test.js`
+   - S2 server started without `JWT_SECRET` stops with a message that names `JWT_SECRET` (and the same started with `JWT_SECRET` and the other variables set answers `GET /api/health`).
+   - S2 server started without `DATABASE_URL` stops with a message that names `DATABASE_URL` (same pairing).
+   - S2 `server/.env.example` lists `PORT`, `DATABASE_URL`, `JWT_SECRET`, `UPLOAD_DIR`, `APP_TODAY` and `CORS_ORIGIN`, none with a value that looks real (placeholders such as `<...>` only).
+2. `test/seed.test.js`
+   - SEED running the seed on an empty database exits 0 and creates the five demo accounts of the contract (they can sign in).
+   - SEED running the seed twice exits 0 both times and leaves the same row count in every table of the `public` schema (count them with `pg`), and the five accounts still sign in after the second run.
+3. `test/auth.test.js` (seed first; the secret the server runs with is the one the test passes in `env`)
+   - AUTH sign-in as each demo account returns a token and the user with the role the contract names; the token has `exp` and `exp - iat` is at most 86400 seconds.
+   - AUTH wrong password and unknown e-mail give the same status and the same body, and in the same test the right password gives 200.
+   - AUTH a request with no token, a token signed with another secret, a token with `alg: none`, an expired token (signed with the real secret) and a token whose payload was edited (role changed, signature kept) each get 401 on a protected route of the contract; in the same test the valid token gets 200 on that route.
+   - AUTH the role comes from the token: studentA's token with a body or header that claims the Executive role is refused (403) on an Executive-only route of the contract, and in the same test the Executive's token is accepted on it.
+
+If `startApi` cannot start the server with a variable removed (for example `JWT_SECRET` set to `undefined` in `env`), make the smallest change to `test/helpers.js` that allows it and tell me exactly what you changed.
+
+Do not use `.skip`, `.only` or `todo`. Do not install anything.
+
+Done means: `npm test` in `server/` runs all the new tests, every one of them fails with an assertion message, none passes, none is skipped, and `git status` shows only new files in `server/test/` (and, if needed, the change to `helpers.js` that you told me about).
