@@ -158,3 +158,4 @@ that refuse it).
 
 - 2026-11-27: Documented the login and current-user endpoints and their contract examples.
 - 2026-11-30 — mock: with MOCK_MODE=empty the current campaign, the interview setup, the schedule and the statistics answer 200 with their lists empty and their counts 0; before, the current campaign answered 404. Why: in empty mode a single object still answers and every list inside it is []. Made in commit 8fb877c on 2026-11-29, recorded here afterwards.
+- 2026-12-03 — 01-auth: added the table of demo accounts with the e-mail and password of exec, studentB, int-content and int-comms (Student A was already in the examples). studentB (`u-studentb`, `studentb@clubflow.test` / `studentb-demo`) is new and exists only on the server. Why: the server seed and the sign-in tests need the credentials of all five accounts, and the contract gave only Student A's.

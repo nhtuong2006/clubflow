@@ -42,6 +42,16 @@ are strings; `user.role` is one of `executive`, `applicant`, or `interviewer`.
 | `401` | `UNAUTHENTICATED` | The e-mail or password is wrong. Both cases use the same message. |
 | `500` | `INTERNAL` | An unexpected server error occurs. |
 
+Demo accounts (the same on the mock and on the server after `npm run seed`):
+
+| Account | Id | Name | Role | E-mail | Password |
+|---|---|---|---|---|---|
+| `exec` | `u-exec` | Executive | `executive` | `exec@clubflow.test` | `exec-demo` |
+| `studentA` | `u-studenta` | Student A | `applicant` | `studenta@clubflow.test` | `studenta-demo` |
+| `studentB` | `u-studentb` | Student B | `applicant` | `studentb@clubflow.test` | `studentb-demo` |
+| `int-content` | `u-int-content` | Content Interviewer | `interviewer` | `int-content@clubflow.test` | `int-content-demo` |
+| `int-comms` | `u-int-comms` | Communications Interviewer | `interviewer` | `int-comms@clubflow.test` | `int-comms-demo` |
+
 Example — sign in as Student A:
 
 ```http
