@@ -58,6 +58,9 @@ export async function startApi({ env = {} } = {}) {
     PORT: String(port),
     UPLOAD_DIR: uploadDirectory,
   };
+  for (const [name, value] of Object.entries(childEnvironment)) {
+    if (value === undefined) delete childEnvironment[name];
+  }
   const child = spawn(process.execPath, ['src/server.js'], {
     cwd: serverDirectory,
     env: childEnvironment,
@@ -148,6 +151,18 @@ export async function resetDb({ env = process.env } = {}) {
   } finally {
     await client.end();
   }
+}
+
+export async function lockDb({ env = process.env } = {}) {
+  const databaseUrl = env.DATABASE_URL;
+  if (!databaseUrl) throw new Error('DATABASE_URL is required to lock the database.');
+  const client = new Client({ connectionString: databaseUrl });
+  await client.connect();
+  await client.query("SELECT pg_advisory_lock(hashtext('clubflow-test-suite'))");
+  return async () => {
+    await client.query("SELECT pg_advisory_unlock(hashtext('clubflow-test-suite'))");
+    await client.end();
+  };
 }
 
 export async function runSeed({ env = process.env } = {}) {
