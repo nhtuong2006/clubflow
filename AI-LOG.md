@@ -926,3 +926,25 @@ Rejected: nothing.
 What went wrong: after I shortlisted or rejected an application, the cards changed and the line under the filters kept the old numbers, so the two groups disagreed. I saw it on the screen; the build and the console showed nothing. The assistant's report does not name a cause beyond "two displays"; I did not look for one myself.
 
 By hand: I restarted the mock, shortlisted one application and rejected another, and checked that the cards, the line and the rows agreed each time without a reload; checked a failed decision (mock in error mode) leaves rows and counts unchanged and shows the error; read the mock log (no new request after a decision); `git diff --stat` showed only client/src; `npm run build` succeeded.
+
+## PA#3
+
+### Member A — Đào Duy Long (24127443)
+
+### Member B — Nguyễn Hữu Tường (24127584)
+
+### 2026-12-02 — Draft of brief.md for PA#4
+Tool: Claude Sonnet 5.5.
+
+Asked for: the brief of PA#4 (brief.md) from the PA#4 rubric and the final project brief: the contract in docs/api/, the rules R1–R8 and the five flaws S1–S5 as constraints; the order test first (red, committed), then the code; never change a test, the contract or the seed to make something pass; the database, the libraries and the variables of .env.example; no package with an install script; and how done is checked. (Full request: my request to start PA#4 by the plan of the assistant, and the rubric of PA#4 that I had given it earlier")
+
+Kept: all of it. The libraries (pg, jsonwebtoken, bcryptjs, multer) and the variables (PORT, DATABASE_URL, JWT_SECRET, UPLOAD_DIR, APP_TODAY, CORS_ORIGIN) are the assistant's proposal; my teammate and I agreed to them.
+
+Changed: nothing by hand. I added two headings at the end, "Member A — Đào Duy Long (24127443)
+" and "Member B — Nguyễn Hữu Tường (24127584)", so that each of us adds his prompts in his own part.
+
+Rejected: nothing.
+
+What went wrong: nothing that I found: I read the rules R1–R8 and the flaws S1–S5 of the brief against the PA#4 rubric.
+
+By hand: I read the file against the rubric criterion 8 (what the brief must hand over, the order, the stack and variables, how done is checked) and against the rules and flaws of the rubric.
