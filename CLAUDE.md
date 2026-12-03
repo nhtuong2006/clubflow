@@ -94,3 +94,20 @@ Multiple clubs or campaigns, sign-up or account recovery, university verificatio
 6. `git diff -- docs/api mock` after every request: a change I did not ask for is rejected.
 7. The W3C checker shows 0 errors on the rendered HTML of the main screens.
 Do not claim a check you did not run.
+
+## Server (PA#4)
+
+Stack: Node 22, Express 5, PostgreSQL 17 through DATABASE_URL, pg, jsonwebtoken, bcryptjs, multer, node:test.
+Commands, in server/: npm ci --ignore-scripts; copy .env.example to .env; npm run seed; npm start; npm test.
+Structure: routes, middleware and data access in separate modules under server/src/; one module reads the environment; one error handler in the error shape of docs/api/README.md; the role comes from the verified token.
+Order for every rule: the contract line under ## Changes, then the test (its name starts with the rule id, and it includes the request that must succeed), committed red, then the code.
+
+Never:
+- commit .env, a real secret or a connection string with a password; no fallback secret in the code;
+- cors() with no options, or Access-Control-Allow-Origin: *;
+- build a query from strings: request data goes in as parameters, and a sort or filter field name comes from a list the server owns;
+- take the role from the request body, or use jwt.decode where jwt.verify is needed;
+- trust a file's name or declared type: check the first bytes (%PDF-) and store it under a name the server makes up;
+- edit, skip or loosen a test to make it pass, or change the seed or the contract to make something pass;
+- put a real student's CV or personal data in a prompt or in the seed;
+- add a package that has an install script.
