@@ -979,3 +979,18 @@ What went wrong: the assistant's wording of the docs/api line did not say what P
 
 By hand: I read each edit against the PA#4 rubric (criterion 8: the rules file records the server stack and a never list) and `git diff -- CLAUDE.md` showed five changes and none in the Server section.
 
+### 2026-12-03 — Prompt T1: server skeleton and test helper
+Tool: Claude Sonnet 5.5.
+
+Asked for: the skeleton of the server in `server/` and the test helper: `package.json` with express, pg, jsonwebtoken, bcryptjs and multer at exact versions, `.env.example`, `.gitignore`, `GET /api/health`, and `test/helpers.js` (start the server as a process, request helpers, upload, stored files, resetDb, runSeed); no rule and no test. (Full prompt: brief.md, Prompt T1, committed before I sent it.)
+
+Kept: everything the assistant produced, as it was.
+
+Changed: nothing by hand.
+
+Rejected: nothing.
+
+What went wrong: nothing that I found.
+
+By hand: created `server/.env` locally from `.env.example` (not committed); ran `npm ci --ignore-scripts`, `npm test` and the health check on `/api/health`; `git status` and `git diff --stat` showed only new files in `server/`.
+
