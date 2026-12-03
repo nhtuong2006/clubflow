@@ -994,3 +994,18 @@ What went wrong: nothing that I found.
 
 By hand: created `server/.env` locally from `.env.example` (not committed); ran `npm ci --ignore-scripts`, `npm test` and the health check on `/api/health`; `git status` and `git diff --stat` showed only new files in `server/`.
 
+### 2026-12-03 — Prompt T2: red tests for S2, seed and sign-in
+Tool: Claude Sonnet 5.5.
+
+Asked for: tests only, in `server/test/`: S2 (a server without `JWT_SECRET` or `DATABASE_URL` stops with a message, `.env.example` has placeholders only), the seed run twice leaves the same row counts, and sign-in with JWT (short-lived token, wrong password and unknown e-mail look the same, invalid tokens get 401, the role comes from the token). Each test had to fail on an assertion on the skeleton. (Full prompt: brief.md, Prompt T2, committed before I sent it.)
+
+Kept: `s2-secret.test.js` (1 test), `seed.test.js` (2 tests), `auth.test.js` (4 tests), and two changes to `test/helpers.js`: environment values set to `undefined` are deleted before the server starts, and `lockDb()`, a PostgreSQL advisory lock so the test files do not reset the shared test database at the same time.
+
+Changed: nothing by hand.
+
+Rejected: nothing.
+
+What went wrong: first the assistant stopped, because `docs/api/01-auth.md` had the credentials of Student A only; the gap was in my brief, which named the five accounts but not their e-mail and password, so I added the table to `docs/api/01-auth.md` and a line under `## Changes`, committed before the tests (commit 7ab0891). The assistant also added `lockDb()`, which Prompt T2 did not ask for, but it told me about it and I kept it. It put the three S2 checks of the prompt into one test, so the checks for `DATABASE_URL` and `.env.example` do not run while the first one fails. The four AUTH tests fail at the seed step (`src/seed/run.js` does not exist), so their token checks are not run yet.
+
+By hand: ran `npm test` in `server/`: `tests 7`, `pass 0`, `fail 7`, `skipped 0`, `todo 0`, every failure an `ERR_ASSERTION`; `git status` showed only the three new test files and `test/helpers.js`; read `git diff test/helpers.js`; added the credentials to `docs/api/` by hand.
+
