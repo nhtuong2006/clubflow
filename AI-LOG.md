@@ -927,7 +927,7 @@ What went wrong: after I shortlisted or rejected an application, the cards chang
 
 By hand: I restarted the mock, shortlisted one application and rejected another, and checked that the cards, the line and the rows agreed each time without a reload; checked a failed decision (mock in error mode) leaves rows and counts unchanged and shows the error; read the mock log (no new request after a decision); `git diff --stat` showed only client/src; `npm run build` succeeded.
 
-## PA#3
+## PA#4
 
 ### Member A — Đào Duy Long (24127443)
 
@@ -949,10 +949,25 @@ What went wrong: nothing that I found: I read the rules R1–R8 and the flaws S1
 
 By hand: I read the file against the rubric criterion 8 (what the brief must hand over, the order, the stack and variables, how done is checked) and against the rules and flaws of the rubric.
 
+### 2026-12-02 — Server section of CLAUDE.md for PA#4
+Tool: Claude Sonnet 5.5.
+
+Asked for: the lines to add to CLAUDE.md for the server of PA#4: the stack, the commands, the structure, the order of work for every rule, and a never list. (Full request: my message asking the assistant to guide the first task of PA#4, whose answer listed this step.)
+
+Kept: the whole section, as given, added as a new section "Server (PA#4)" at the end of CLAUDE.md (commit e842ed0). The front end part was not changed in this commit.
+
+Changed: nothing by hand.
+
+Rejected: nothing.
+
+What went wrong: nothing that I found in this section. The lines of the PA#3 part that no longer held at PA#4 (the ban on editing docs/api, the rules about the stack) were not in this request; I checked them in the next one (see the entry of 2026-12-03).
+
+By hand: I added the section to CLAUDE.md and committed it as a commit of its own (e842ed0).
+
 ### 2026-12-03 — Scope the PA#3 rules of CLAUDE.md to client/
 Tool: Claude Sonnet 5.5.
 
-Asked for: I sent the old CLAUDE.md (PA#3) and the new one (with the section "Server (PA#4)" added) and asked the assistant to check whether any line of the PA#3 part no longer holds at PA#4, and to give the old and the new text of each change, without touching the Server section. (Full request: <paste the text you sent, or write "my message with the two files of CLAUDE.md">.)
+Asked for: I sent the old CLAUDE.md (PA#3) and the new one (with the section "Server (PA#4)" added) and asked the assistant to check whether any line of the PA#3 part no longer holds at PA#4, and to give the old and the new text of each change, without touching the Server section. (Full request: my message with the two files of CLAUDE.md.)
 
 Kept: the five edits it proposed: the title ("rules for the assistant (PA#3 front end, PA#4 server)"), "What you build (client/)", "Stack of client/" (the rules "no other framework" and "no new dependency" apply to client/ only), the line on docs/api, and point 6 of "How done is checked" (a change to docs/api without a matching ## Changes line is rejected).
 
@@ -961,4 +976,6 @@ Changed: the line on docs/api: the assistant's wording allowed adding only a lin
 Rejected: the assistant's wording of the docs/api line.
 
 What went wrong: the assistant's wording of the docs/api line did not say what PA#4 needs: the contract may change when I ask for it, with its ## Changes line, committed before the test and the code. I found it by reading the line against the order of work of the Server section.
+
 By hand: I read each edit against the PA#4 rubric (criterion 8: the rules file records the server stack and a never list) and `git diff -- CLAUDE.md` showed five changes and none in the Server section.
+
