@@ -1009,3 +1009,17 @@ What went wrong: first the assistant stopped, because `docs/api/01-auth.md` had 
 
 By hand: ran `npm test` in `server/`: `tests 7`, `pass 0`, `fail 7`, `skipped 0`, `todo 0`, every failure an `ERR_ASSERTION`; `git status` showed only the three new test files and `test/helpers.js`; read `git diff test/helpers.js`; added the credentials to `docs/api/` by hand.
 
+### 2026-12-03 — Prompt T3: code for the red tests of T2
+Tool: Claude Sonnet 5.5.
+
+Asked for: the code that makes the tests of Prompt T2 pass: one config module, the database module, the `users` table and the seed of the five demo accounts, sign-in and current-user endpoints with JWT, and a role check; no CORS, no other table. One test, `AUTH ignores claimed roles and authorizes the Executive token for an Executive-only route`, was to stay red on purpose, because `GET /api/applications` needs the applications table, which comes with the applications request. (Full prompt: brief.md, Prompt T3, committed before I sent it.)
+
+Kept: `src/config.js`, `src/db.js`, `schema/01-core.sql`, `src/seed/`, the changes of `src/app.js` and `src/server.js`, and the change of the `test` script (`--test-concurrency=1`).
+
+Changed: in `package.json` I raised multer from 2.0.2 to 2.5.0 (exact version, lock file updated with `npm install --save-exact --ignore-scripts`), and added `--env-file-if-exists=.env` to the `start` and `seed` scripts.
+
+Rejected: nothing.
+
+What went wrong: the assistant chose multer 2.0.2, which `npm audit` reported as one high-severity vulnerability (denial of service in versions up to 2.4.0); I found it in the output of `npm ci`, ran `npm audit`, and did not use `npm audit fix --force`. The `start` and `seed` scripts did not load `.env`, so `npm run seed` failed with "client password must be a string" while `npm test` passed; I found it by running the script by hand. The seed does not stop with a message when `DATABASE_URL` is missing; I did not change that because no test or brief line asks the seed for it.
+
+By hand: `npm ci --ignore-scripts`; `npm test`: `tests 7`, `pass 6`, `fail 1` (the test named above, `404 !== 403`), `skipped 0`, `todo 0`; `npm run seed` twice, both without error after my change; `npm audit` printed 0 vulnerabilities after the multer change; `git diff --stat -- server/test docs/api` printed nothing; I changed the two scripts and the multer version myself.
