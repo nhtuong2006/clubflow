@@ -138,3 +138,19 @@ Write the code that makes those tests pass. Work in `server/src/`, `server/schem
 8. In `server/package.json` add `--test-concurrency=1` to the `test` script. No new dependency, no package with an install script.
 
 Done means: `npm ci --ignore-scripts` works; `npm test` in `server/` shows 6 of the 7 tests of T2 passing and only the test named in item 6 failing, none skipped, none todo; `npm run seed` twice in a row both exit 0; `npm start` without `JWT_SECRET` stops with a message; `git diff --stat -- server/test docs/api` shows nothing.
+
+### Prompt T4 — tests for S3 (CORS) and S1 (sign-in)
+
+Read `brief.md`, `CLAUDE.md` (section "Server (PA#4)"), `docs/api/README.md`, `docs/api/01-auth.md`, `server/test/helpers.js` and `server/test/auth.test.js` (to see how a test seeds and signs in). Work only in `server/test/`.
+
+Write tests only. Do not write or change any code in `server/src/`, and do not change `docs/api/`. Each test name starts with its id; each test that checks a refusal also sends, in the same test, the request that must succeed. Use `lockDb`, `resetDb`, `runSeed` and `startApi` of `test/helpers.js` the way `auth.test.js` does. Do not change `helpers.js`; if you need a change, stop and tell me. Do not use `.skip`, `.only` or `todo`.
+
+1. `test/s3-cors.test.js` (the server has no CORS code yet, so the first two tests must fail on an assertion)
+   - S3 with `CORS_ORIGIN` set to `http://localhost:5173`, a request with `Origin: http://localhost:5173` gets exactly that origin in `Access-Control-Allow-Origin` (and `Vary: Origin`), and in the same test a request with `Origin: http://attacker.example` gets no `Access-Control-Allow-Origin` header at all. Do it for `GET /api/health` and for `POST /api/auth/login`.
+   - S3 the same for a preflight `OPTIONS /api/auth/login` with `Access-Control-Request-Method: POST`: the allowed origin is answered as allowed, `http://attacker.example` is not.
+   - S3 with `CORS_ORIGIN` not set, a request from `http://attacker.example` gets no `Access-Control-Allow-Origin` and never `*`, and in the same test a request with no `Origin` header answers 200 as usual.
+2. `test/s1-login.test.js` (seed first; this test may already pass on the existing code, which is fine, but it must be able to fail)
+   - S1 sign-in with SQL text in the e-mail and in the password gets no token and never 200 or 500: use `' OR '1'='1` as the e-mail, as the password, and in both; `studenta@clubflow.test' --` as the e-mail; and `'; DROP TABLE users; --` as the e-mail and as the password. The status must be the one `docs/api/01-auth.md` gives for that kind of input (validation error or wrong credentials); read it and use exactly that. In the same test, the right e-mail and password of Student A still gives 200 and a token.
+   - S1 after all those requests the `users` table still exists and still has the five demo accounts (check with `pg`), and each of the five can still sign in.
+
+Done means: `npm test` runs the new tests; the tests of `s3-cors.test.js` fail with an assertion message, none crashes; `git status` shows only new files in `server/test/`. Say in your answer which of the new tests pass and which fail.
