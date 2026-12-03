@@ -1,8 +1,14 @@
 import { createApp } from './app.js';
+import { DATABASE_URL, JWT_SECRET, PORT } from './config.js';
 
-const port = Number(process.env.PORT ?? 3001);
-const app = createApp();
+const missing = !DATABASE_URL ? 'DATABASE_URL' : !JWT_SECRET ? 'JWT_SECRET' : undefined;
 
-app.listen(port, () => {
-  console.log(`ClubFlow server listening on port ${port}`);
-});
+if (missing) {
+  process.stderr.write(`${missing} is required.\n`);
+  process.exitCode = 1;
+} else {
+  const app = createApp();
+  app.listen(PORT, () => {
+    console.log(`ClubFlow server listening on port ${PORT}`);
+  });
+}
