@@ -68,6 +68,47 @@ Never change a test, the contract or the seed to make something pass. If you thi
 - `git diff --stat -- server/test docs/api` shows only changes I asked for.
 
 ## Member A — Đào Duy Long (24127443)
+
+### Prompt L1: red tests cho file 03
+
+Read brief.md, CLAUDE.md (section "Server (PA#4)"), docs/api/README.md, docs/api/01-auth.md,
+docs/api/03-setup.md, server/test/helpers.js and server/test/auth.test.js (for the style and
+for how a test signs in).
+Work only in server/test/. Create server/test/setup.test.js. Do not edit helpers.js or any other
+existing file. Do not touch server/src/, server/schema/, docs/api/, client/ or mock/.
+
+Write tests only. No code, no stubs, no fixtures in server/src/.
+Use node:test and the helpers exactly as auth.test.js does (startApi, resetDb, runSeed, lockDb).
+Sign in through POST /api/auth/login with the demo accounts of docs/api/01-auth.md; if a small
+sign-in function is needed, put it in a new file server/test/sign-in.js.
+Every path, field name, status code, error code, id and message shape comes from 03-setup.md and
+README.md. Invent nothing; if the contract is unclear on a point, skip that point and tell me.
+Every test name starts with SETUP. Every test starts from resetDb + runSeed.
+Every test that checks a refusal (400, 401, 403, 404) sends, in the same test, the request that
+must succeed (200), so the test cannot pass on a route that does not exist yet.
+
+Tests, one per rule the contract states; at least:
+1. SETUP the Executive saves the setup of c-2026 and reads it back (PUT, then GET returns what PUT
+   returned; slot ids are the server-assigned ones the contract shows)
+2. SETUP slot duration must be 15, 20 or 30 (20 succeeds; 25 and a string are 400 with a message
+   for slotDuration)
+3. SETUP every slot needs a start before its end, and the slot list cannot be empty
+4. SETUP rooms must come from the fixed list and cannot be empty
+5. SETUP interviewer availability may name only slots of this setup (only if 03 states it)
+6. SETUP only the Executive may read or save the setup (Executive 200; studentA, int-content 403;
+   no token 401)
+7. SETUP the slot list is for Applicant and Executive, not for an Interviewer
+8. SETUP an unknown campaign id is 404 on all three endpoints (c-2026 answers 200 first)
+9. SETUP broken JSON is 400, and an unknown field is refused or ignored, never stored
+Add a test for any other rule 03 states that these do not cover, and list those in your reply.
+Do not test the lock after a confirmed schedule (that is R7, a later task).
+No .skip, .only or todo.
+
+Done means: after Tường's T3 code is pulled, npm test runs setup.test.js and every test in it
+fails on an assertion about a status code or a body, none by a sign-in failure, TypeError,
+syntax error or connection error. Report each test with its failure reason.
+git status shows only new files in server/test/.
+
 ## Member B — Nguyễn Hữu Tường (24127584)
 
 ### Prompt T1 — server skeleton and test helper
