@@ -69,3 +69,26 @@ Never change a test, the contract or the seed to make something pass. If you thi
 
 ## Member A — Đào Duy Long (24127443)
 ## Member B — Nguyễn Hữu Tường (24127584)
+
+### Prompt T1 — server skeleton and test helper
+
+Read `brief.md` (the sections above), `CLAUDE.md` (section "Server (PA#4)") and `docs/api/README.md`. Work only in `server/`.
+
+Create the skeleton of the server and the test helper. Do not implement any rule and do not write any test yet.
+
+1. `server/package.json`: `"type": "module"`, `"engines": {"node": ">=22"}`, scripts `start` = `node src/server.js` and `test` = `node --env-file-if-exists=.env --test "test/*.test.js"`. Dependencies with exact versions (no `^`): `express` (5.x), `pg`, `jsonwebtoken`, `bcryptjs`, `multer`. No other package. Create `package-lock.json` with `npm install`. No package with an install script.
+2. `server/.env.example`: `PORT`, `DATABASE_URL`, `JWT_SECRET`, `UPLOAD_DIR`, `APP_TODAY`, `CORS_ORIGIN`, each with a placeholder and a one-line comment. No real value.
+3. `server/.gitignore`: `node_modules`, `.env`, `uploads`.
+4. `server/src/app.js`: `createApp()` returns an Express app with only `GET /api/health` answering `200 {"status":"ok"}` and one error handler in the error shape of `docs/api/README.md`.
+5. `server/src/server.js`: starts the app on `PORT` (default 3001). It does not read `DATABASE_URL` or `JWT_SECRET` yet (that comes with a test first).
+6. `server/test/helpers.js`:
+   - `startApi({ env })` starts `node src/server.js` as a child process with a free port, a temporary `UPLOAD_DIR`, and `env` merged over the process environment. It waits until `/api/health` answers (at most 10 s). If the process exits first, it resolves with `{ exited: true, code, output }` so a test can check that the server stopped with a message. Otherwise it resolves with `{ baseUrl, stop(), get, post, put, patch, del, upload, stored() }`.
+   - `get/post/put/patch/del(path, { token, headers, body })` use Node's `fetch` and return `{ status, headers, body }` (body parsed as JSON when the answer is JSON, otherwise text).
+   - `upload(path, { token, fields, file: { name, type, bytes } })` sends multipart form data.
+   - `stored()` lists the files in that run's `UPLOAD_DIR`.
+   - `resetDb()` drops and recreates the `public` schema of `DATABASE_URL`, and refuses to run if the database name does not end with `_test`.
+   - `runSeed()` runs `node src/seed/run.js` with the same environment and resolves with `{ code, output }` (the file does not exist yet).
+
+Do not touch `client/`, `docs/api/`, `mock/` or the root files. Do not add a dependency that is not listed. If something here is unclear or you think it is wrong, stop and ask me.
+
+Done means: `npm ci --ignore-scripts` works in `server/`; `node src/server.js` answers `GET /api/health`; `npm test` runs and prints `tests 0`, `fail 0`; `git status` shows only new files in `server/`.
