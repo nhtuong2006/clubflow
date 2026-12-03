@@ -948,3 +948,17 @@ Rejected: nothing.
 What went wrong: nothing that I found: I read the rules R1–R8 and the flaws S1–S5 of the brief against the PA#4 rubric.
 
 By hand: I read the file against the rubric criterion 8 (what the brief must hand over, the order, the stack and variables, how done is checked) and against the rules and flaws of the rubric.
+
+### 2026-12-03 — Scope the PA#3 rules of CLAUDE.md to client/
+Tool: Claude Sonnet 5.5.
+
+Asked for: I sent the old CLAUDE.md (PA#3) and the new one (with the section "Server (PA#4)" added) and asked the assistant to check whether any line of the PA#3 part no longer holds at PA#4, and to give the old and the new text of each change, without touching the Server section. (Full request: <paste the text you sent, or write "my message with the two files of CLAUDE.md">.)
+
+Kept: the five edits it proposed: the title ("rules for the assistant (PA#3 front end, PA#4 server)"), "What you build (client/)", "Stack of client/" (the rules "no other framework" and "no new dependency" apply to client/ only), the line on docs/api, and point 6 of "How done is checked" (a change to docs/api without a matching ## Changes line is rejected).
+
+Changed: the line on docs/api: the assistant's wording allowed adding only a line under ## Changes, and not the change to the contract itself; I changed it to "Edit docs/api/ only when I ask for the change, and add its line under ## Changes in the same commit, before the test and the code".
+
+Rejected: the assistant's wording of the docs/api line.
+
+What went wrong: the assistant's wording of the docs/api line did not say what PA#4 needs: the contract may change when I ask for it, with its ## Changes line, committed before the test and the code. I found it by reading the line against the order of work of the Server section.
+By hand: I read each edit against the PA#4 rubric (criterion 8: the rules file records the server stack and a never list) and `git diff -- CLAUDE.md` showed five changes and none in the Server section.
