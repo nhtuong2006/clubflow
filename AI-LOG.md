@@ -1123,3 +1123,18 @@ Rejected: nothing.
 What went wrong: the assistant did not follow item 3 of the prompt. In `src/app.js` it sets `acceptingApplications` to `campaign.status === 'published'` and never uses `APP_TODAY`, although the contract says the server decides this field and the assignment says to read today from `APP_TODAY` (the lecturer keeps the value `2026-11-18`, after the closing date `2026-11-15` of the seed campaign). I found it by calling `GET /api/campaigns/current` by hand (it said `true`), then reading `docs/api/02-campaigns.md` and searching `src/` for `APP_TODAY` (only `config.js` mentions it). I did not fix it in this request: the fix comes with its own tests first (Prompt T8, then T9).
 
 By hand: ran `npm test` in `server/`: `pass 15`, `fail 1` (the `AUTH` test that is red on purpose), `skipped 0`, `todo 0`; ran `npm run seed` twice without error; `git diff --stat -- server/test docs/api server/package.json` printed nothing; started the server and called `curl.exe -i http://localhost:3001/api/campaigns/current`, compared it with the example of `02-campaigns.md`; searched the contract and `src/` for `acceptingApplications` and `APP_TODAY`.
+
+### 2026-12-04 — Prompt T8: red tests, the current campaign is open or closed by APP_TODAY
+Tool: Claude Sonnet 5.5.
+
+Asked for: tests only, in `server/test/`: `acceptingApplications` of the seeded campaign follows `APP_TODAY` (true on 2026-11-10, false on 2026-11-18), a published campaign before its opening date is current but not accepting applications, and `acceptingApplications` is never taken from a request body. Each test had to fail on an assertion. (Full prompt: brief.md, Prompt T8, committed before I sent it.)
+
+Kept: `r2-open.test.js` (3 tests), the only file the assistant added.
+
+Changed: nothing by hand.
+
+Rejected: nothing.
+
+What went wrong: nothing that I found in the assistant's work. Two of the three tests fail on an assertion (`true !== false`) because the server decides from `status` only; the third, about `acceptingApplications` sent in a request body, passes at once, because the code of Prompt T7 already ignores that field.
+
+By hand: ran `npm test` in `server/`: `tests 19`, `pass 16`, `fail 3` (the `AUTH` test that is red on purpose and the two R2 tests), `skipped 0`, `todo 0`; `git status` showed only the new test file; `git diff --stat -- server/src docs/api server/test/helpers.js` printed nothing.
