@@ -6,6 +6,7 @@ import { isAcceptingApplications } from './campaign-state.js';
 import { query } from './db.js';
 import { authenticate, requireRole } from './middleware.js';
 import { router as setupRouter } from './routes/setup.js';
+import { router as scheduleRouter } from './routes/schedule.js';
 
 const dummyPasswordHash = await bcrypt.hash('clubflow-dummy-password', 12);
 
@@ -212,6 +213,7 @@ export function createApp() {
   });
 
   app.use(setupRouter);
+  app.use(scheduleRouter);
 
   app.use((_request, _response, next) => {
     next(apiError(404, 'NOT_FOUND', 'The API endpoint was not found.'));
