@@ -1108,3 +1108,18 @@ Rejected: nothing.
 What went wrong: the mistake was in my prompt, not in the assistant. I wrote the prompt without reading `docs/api/02-campaigns.md`: I named the file `02-campaign.md`, I asked that `GET /api/campaigns/current` without a token get 401 although the contract makes it public and answers 200, and I asked the tests to read a draft back although the contract has no endpoint to read one campaign. The assistant stopped and told me instead of guessing. I wrote a clarification (the draft is shown to stay a draft only with endpoints of the contract; no new endpoint) and committed it in brief.md before I sent it.
 
 By hand: ran `npm test` in `server/`: `tests 16`, `pass 11`, `fail 5` (the `AUTH` test that is red on purpose and the 4 new R1 tests), every new test failing with an assertion (`404 !== 200`, `404 !== 201`, `404 !== 201`, `404 !== 403`), none crashing, `skipped 0`, `todo 0`; `git status` showed only the new test file.
+
+### 2026-12-04 — Prompt T7: code for the R1 tests
+Tool: Claude Sonnet 5.5.
+
+Asked for: the code that makes the tests of `r1-campaign.test.js` pass: the campaign, department and position tables in `schema/01-core.sql`, the seed of the campaign `c-2026` as in the examples of `docs/api/02-campaigns.md`, the current campaign, creating a draft, publishing with the checks of R1, and Executive only; where the contract speaks of open or closed, compare with `APP_TODAY`. (Full prompt: brief.md, Prompt T7, committed before I sent it.)
+
+Kept: the code of `src/`, `schema/01-core.sql` and `src/seed/core.js` as the assistant wrote them.
+
+Changed: nothing by hand.
+
+Rejected: nothing.
+
+What went wrong: the assistant did not follow item 3 of the prompt. In `src/app.js` it sets `acceptingApplications` to `campaign.status === 'published'` and never uses `APP_TODAY`, although the contract says the server decides this field and the assignment says to read today from `APP_TODAY` (the lecturer keeps the value `2026-11-18`, after the closing date `2026-11-15` of the seed campaign). I found it by calling `GET /api/campaigns/current` by hand (it said `true`), then reading `docs/api/02-campaigns.md` and searching `src/` for `APP_TODAY` (only `config.js` mentions it). I did not fix it in this request: the fix comes with its own tests first (Prompt T8, then T9).
+
+By hand: ran `npm test` in `server/`: `pass 15`, `fail 1` (the `AUTH` test that is red on purpose), `skipped 0`, `todo 0`; ran `npm run seed` twice without error; `git diff --stat -- server/test docs/api server/package.json` printed nothing; started the server and called `curl.exe -i http://localhost:3001/api/campaigns/current`, compared it with the example of `02-campaigns.md`; searched the contract and `src/` for `acceptingApplications` and `APP_TODAY`.
