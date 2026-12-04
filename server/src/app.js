@@ -1,7 +1,7 @@
 import express from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { JWT_SECRET } from './config.js';
+import { CORS_ORIGIN, JWT_SECRET } from './config.js';
 import { query } from './db.js';
 
 const dummyPasswordHash = await bcrypt.hash('clubflow-dummy-password', 12);
@@ -12,6 +12,23 @@ function apiError(status, code, message, fields) {
   error.code = code;
   error.fields = fields;
   return error;
+}
+
+function cors(request, response, next) {
+  if (request.get('origin') !== CORS_ORIGIN || !CORS_ORIGIN) {
+    next();
+    return;
+  }
+
+  response.set('Access-Control-Allow-Origin', CORS_ORIGIN);
+  response.set('Vary', 'Origin');
+  if (request.method === 'OPTIONS') {
+    response.set('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE');
+    response.set('Access-Control-Allow-Headers', 'Authorization, Content-Type');
+    response.sendStatus(204);
+    return;
+  }
+  next();
 }
 
 function authenticate(request, _response, next) {
@@ -46,6 +63,7 @@ export function requireRole(...roles) {
 
 export function createApp() {
   const app = express();
+  app.use(cors);
   app.use(express.json());
 
   app.get('/api/health', (_request, response) => {
