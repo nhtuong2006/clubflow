@@ -420,3 +420,19 @@ File `test/r3-one-per-position.test.js`:
 - R3 two identical applications of Student A for `p-events` sent at the same time (`Promise.all`) give exactly one 201 and one 409, and the stats `total` is 25.
 
 Done means: `npm test` in `server/` runs the new tests; every one of them fails with an assertion message (none crashes, none passes, none is skipped); `git status` shows only new files in `server/test/`. Say in your answer which route each test uses and which seed values each test assumes.
+
+### Prompt T11 — red tests for S5 (uploads)
+
+Read `brief.md`, `CLAUDE.md` (section "Server (PA#4)"), `docs/api/README.md`, `docs/api/04-applications.md` (`POST /api/applications` and `GET /api/applications/:id/cv`), `server/test/helpers.js` (above all `upload` and `stored`) and `server/test/r2-apply.test.js`. Work only in `server/test/`.
+
+Write tests only. Do not write or change code in `server/src/`, and do not change `docs/api/`. Take every route, field, status and header from the contract; if the contract does not say something a test needs, stop and ask me. Each test name starts with its id. Each test that checks a refusal also sends, in the same test, the request that must succeed. Use `lockDb`, `resetDb`, `runSeed` and `startApi` the way the other tests do, with `APP_TODAY=2026-11-10` set in `env` by each test; do not change `helpers.js` (if you need a change, stop and tell me). No `.skip`, `.only` or `todo`. Build every file in the test.
+
+The seed state is the one of the contract: Student A applying for `p-events` creates `A25`. Send a valid application of Student A (all text fields valid, `availability` `["s-1"]`) with the CV that each test says.
+
+File `test/s5-upload.test.js`:
+- S5 a PDF of 5 MB plus one byte is refused (400 or 413, in the error shape of the contract) and nothing is stored (`stored()` has no file and the Executive stats `total` stays 24); in the same test a real PDF of exactly 5 MB is accepted with 201.
+- S5 an HTML file named `cv.pdf` and sent as `application/pdf` (its content does not start with `%PDF-`) is refused (400 or 413, in the error shape) and nothing is stored; in the same test a real PDF is accepted with 201.
+- S5 a real PDF whose file name is `../../index.js` is accepted with 201 and stored under a name the server makes up: `stored()` shows exactly one new file, its name is not the one sent, contains no `/`, `\` or `..`, and the file lies inside the `UPLOAD_DIR` of that server; nothing named `index.js` appears outside it. Two uploads with the same file name are stored under two different names.
+- S5 a stored CV is served as `application/pdf`, never as HTML: after a valid application, `GET /api/applications/<id>/cv` as the Executive and as the owner gets 200 with `Content-Type: application/pdf`, the `Content-Disposition` of the contract and the same bytes that were uploaded; an HTML file stored under the name of a CV cannot be requested (nothing is served for a path the server did not make up, as the contract's 404 says).
+
+Done means: `npm test` in `server/` runs the new tests; every one of them fails with an assertion message (none crashes, none passes, none is skipped); `git status` shows only a new file in `server/test/`. Say in your answer which route each test uses and which header or field of the contract each assertion follows.
