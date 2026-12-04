@@ -1023,3 +1023,18 @@ Rejected: nothing.
 What went wrong: the assistant chose multer 2.0.2, which `npm audit` reported as one high-severity vulnerability (denial of service in versions up to 2.4.0); I found it in the output of `npm ci`, ran `npm audit`, and did not use `npm audit fix --force`. The `start` and `seed` scripts did not load `.env`, so `npm run seed` failed with "client password must be a string" while `npm test` passed; I found it by running the script by hand. The seed does not stop with a message when `DATABASE_URL` is missing; I did not change that because no test or brief line asks the seed for it.
 
 By hand: `npm ci --ignore-scripts`; `npm test`: `tests 7`, `pass 6`, `fail 1` (the test named above, `404 !== 403`), `skipped 0`, `todo 0`; `npm run seed` twice, both without error after my change; `npm audit` printed 0 vulnerabilities after the multer change; `git diff --stat -- server/test docs/api` printed nothing; I changed the two scripts and the multer version myself.
+
+### 2026-12-04 — Prompt T4: tests for S3 (CORS) and S1 (sign-in)
+Tool: Claude Sonnet 5.5.
+
+Asked for: tests only, in `server/test/`: S3 (only the configured origin is allowed on health, login and a login preflight; no origin is allowed when `CORS_ORIGIN` is not set; never `*`) and S1 (SQL text in the sign-in fields is rejected and the users table stays intact). (Full prompt: brief.md, Prompt T4, committed before I sent it.)
+
+Kept: `s3-cors.test.js` (3 tests) and `s1-login.test.js` (2 tests), as the assistant wrote them.
+
+Changed: nothing by hand.
+
+Rejected: nothing.
+
+What went wrong: the S1 tests for sign-in were written after the sign-in code, because my plan put all of S1 on one later day and Prompt T2 did not include them; so they passed at once instead of failing first. To show that they can fail, I changed the sign-in query to build its text from the e-mail, ran `npm test` and both S1 tests failed, then restored `server/src` with `git checkout -- server/src`; the tests passed again. The three S3 tests: two fail on an assertion (no CORS code yet), and the one for "no configured origin" passes because the server sends no CORS header yet.
+
+By hand: ran `npm test` in `server/`: `tests 12`, `pass 9`, `fail 3` (the test of the applications route that is red on purpose and the two S3 tests), `skipped 0`, `todo 0`; `git status` showed only the two new test files; ran the broken-query check described above.
