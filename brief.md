@@ -296,3 +296,12 @@ File `test/r1-campaign.test.js` (the server has no campaign code yet, so every t
 - R1 only the Executive can create or publish a campaign: Student A and an Interviewer get 403 and nothing changes, a request without a token gets 401; in the same test the Executive's request succeeds.
 
 Done means: `npm test` in `server/` runs the new tests; every one of them fails with an assertion message (none crashes, none passes, none is skipped); `git status` shows only new files in `server/test/`. Say in your answer which route each test uses.
+
+#### Prompt T6, clarification (after the assistant stopped)
+
+Two corrections to Prompt T6, both mine:
+
+1. The file is `docs/api/02-campaigns.md`. `GET /api/campaigns/current` can be called with or without a token and answers 200 in both cases (see its no-token example); do not expect 401 for it. Test the no-token request as the contract says. A request without a token still gets 401 where the contract says so (for example creating or publishing a campaign).
+2. The contract has no way to read one campaign by id, and I do not want a new endpoint. Show that a campaign "stays a draft" after a refused publish only with endpoints that are in `02-campaigns.md`: after the refusal, the draft does not appear as the open campaign in `GET /api/campaigns/current`, and after the wrong fields are corrected as the contract allows, publishing the same draft succeeds. If the contract gives no way to do this, stop and tell me; do not add an endpoint and do not read the database in the test.
+
+Everything else in Prompt T6 stays as it was. Tell me in your answer which route each test uses.
