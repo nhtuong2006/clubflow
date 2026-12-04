@@ -1188,3 +1188,18 @@ Rejected: nothing.
 What went wrong: the assistant stopped at Prompt T9 because two tests contradicted each other on the same date. The R1 tests of Prompt T6 set `APP_TODAY=2026-11-18` and expected `acceptingApplications: true`; the R2 tests of Prompt T8 expected `false` on that date, because the seeded campaign closes on 2026-11-15. The R1 tests were wrong: the date was my prompt's choice (the example date of the assignment), and the examples of the contract describe an open campaign. I also first wrongly thought the R1 tests took `APP_TODAY` from my `.env`; I corrected that after searching the tests for `APP_TODAY`. This is a change of a test after it was committed, made with its reason in the commit message and without loosening any assertion; a copy of the first R1 test file run against the final code would fail on that one date.
 
 By hand: searched `server/test/` for `APP_TODAY`; changed the one line; ran `npm test` before and after: the same `pass 16`, `fail 3`; `git diff server/test/r1-campaign.test.js` showed only that line.
+
+### 2026-12-04 — Prompt T9: code for the R2 open/closed tests
+Tool: Claude Sonnet 5.5.
+
+Asked for: the code that makes the tests of `r2-open.test.js` pass: `acceptingApplications` decided by the server from the campaign's `status`, its opening and closing dates and `APP_TODAY`, in one function that the application checks of R2 and the confirmation check of R7 will use later. (Full prompt: brief.md, Prompt T9, committed before I sent it.)
+
+Kept: the code of `src/`, as the assistant wrote it.
+
+Changed: nothing by hand in the code.
+
+Rejected: nothing.
+
+What went wrong: the assistant first stopped without writing code, because two tests contradicted each other on the same date: the R1 tests ran with `APP_TODAY=2026-11-18` and expected an open campaign, the R2 tests expected it closed. The R1 tests were wrong, not the assistant; I changed their date by hand in a separate commit with its reason (see the entry "R1 tests: APP_TODAY inside the campaign window") and told the assistant to continue.
+
+By hand: ran `npm test` in `server/`: `pass 18`, `fail 1` (the `AUTH` test that is red on purpose), `skipped 0`, `todo 0`; `git status` showed changes only in `server/src/`; `git diff --stat -- server/test docs/api server/package.json server/schema` printed nothing.
