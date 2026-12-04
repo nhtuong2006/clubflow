@@ -4,6 +4,8 @@ import jwt from 'jsonwebtoken';
 import { CORS_ORIGIN, JWT_SECRET } from './config.js';
 import { isAcceptingApplications } from './campaign-state.js';
 import { query } from './db.js';
+import { authenticate, requireRole } from './middleware.js';
+import { router as setupRouter } from './routes/setup.js';
 
 const dummyPasswordHash = await bcrypt.hash('clubflow-dummy-password', 12);
 
@@ -30,36 +32,6 @@ function cors(request, response, next) {
     return;
   }
   next();
-}
-
-function authenticate(request, _response, next) {
-  const authorization = request.get('authorization');
-  const match = authorization?.match(/^Bearer (.+)$/);
-  if (!match) {
-    next(apiError(401, 'UNAUTHENTICATED', 'Authentication is required.'));
-    return;
-  }
-
-  try {
-    const token = jwt.verify(match[1], JWT_SECRET, { algorithms: ['HS256'] });
-    if (typeof token !== 'object' || typeof token.id !== 'string' || typeof token.role !== 'string') {
-      throw new Error('Invalid token payload');
-    }
-    request.user = { id: token.id, role: token.role };
-    next();
-  } catch {
-    next(apiError(401, 'UNAUTHENTICATED', 'Authentication is required.'));
-  }
-}
-
-export function requireRole(...roles) {
-  return (request, _response, next) => {
-    if (!roles.includes(request.user.role)) {
-      next(apiError(403, 'FORBIDDEN', 'You are not allowed to do that.'));
-      return;
-    }
-    next();
-  };
 }
 
 async function campaignById(id) {
@@ -238,6 +210,8 @@ export function createApp() {
       response.status(200).json(await campaignById(campaign.id));
     } catch (error) { next(error); }
   });
+
+  app.use(setupRouter);
 
   app.use((_request, _response, next) => {
     next(apiError(404, 'NOT_FOUND', 'The API endpoint was not found.'));
