@@ -1020,6 +1020,22 @@ What went wrong: the assistant created middleware.js to extract authenticate and
 
 By hand: I ran `npm test` on an empty database after creating clubflow_test: 40 tests, 31 pass, 9 fail. All 13 SETUP tests pass. The 9 failures are in auth.test.js, r2-apply.test.js and r3-one-per-position.test.js (404 instead of expected status codes), because those endpoints do not exist yet. `git diff --stat -- server/test docs/api` shows nothing (no test or contract changed).
 
+### 2026-12-05 — Red tests for R5 (Draft Schedule Generation) - L3
+Tool: Kiro (agentic session in the repository).
+
+Asked for: 11 red tests for R5 (draft schedule generation) covering: only Shortlisted scheduled, correct interviewer-position matching, slot/room availability, campaign's slot duration, no overlapping interviews for same student, unassigned entries with reasons, authorization (Executive only), validation (bad body, unknown campaign). Tests named "R5 [description]". Each test builds state through API (setup → shortlist → generate). (Full prompt: brief.md, Prompt L3, committed before execution.)
+
+Kept: all 11 R5 tests as written.
+
+Changed: nothing by hand. The assistant created server/test/r5-schedule.test.js (X lines) with 11 tests following the same pattern as setup.test.js.
+
+Rejected: nothing.
+
+What went wrong: nothing. All 11 R5 tests fail with 404 NOT_FOUND because the decision endpoint (POST /api/applications/:id/decision) and schedule generation endpoints do not exist yet — this is correct TDD red behavior. Some failures are from missing R4 endpoints (Tường's work), but the tests themselves are correct. Tests will be implemented in L4.
+
+By hand: I ran `npm test`: 11 R5 tests (0 pass, 11 fail with 404). `git status` shows only server/test/r5-schedule.test.js (new file).
+
+
 ### Member B — Nguyễn Hữu Tường (24127584)
 
 ### 2026-12-02 — Draft of brief.md for PA#4
