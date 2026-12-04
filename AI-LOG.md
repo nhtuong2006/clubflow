@@ -1038,3 +1038,18 @@ Rejected: nothing.
 What went wrong: the S1 tests for sign-in were written after the sign-in code, because my plan put all of S1 on one later day and Prompt T2 did not include them; so they passed at once instead of failing first. To show that they can fail, I changed the sign-in query to build its text from the e-mail, ran `npm test` and both S1 tests failed, then restored `server/src` with `git checkout -- server/src`; the tests passed again. The three S3 tests: two fail on an assertion (no CORS code yet), and the one for "no configured origin" passes because the server sends no CORS header yet.
 
 By hand: ran `npm test` in `server/`: `tests 12`, `pass 9`, `fail 3` (the test of the applications route that is red on purpose and the two S3 tests), `skipped 0`, `todo 0`; `git status` showed only the two new test files; ran the broken-query check described above.
+
+### 2026-12-04 — Prompt T5: code for the S3 tests (CORS)
+Tool: Claude Sonnet 5.5.
+
+Asked for: one hand-written CORS middleware in `server/src/` that makes the tests of `s3-cors.test.js` pass: only the origin in `CORS_ORIGIN`, matched exactly, gets `Access-Control-Allow-Origin` (with `Vary: Origin`, and the preflight headers and 204 for `OPTIONS`); any other origin, or no `CORS_ORIGIN`, gets no CORS header; never `*`; no new dependency. (Full prompt: brief.md, Prompt T5, committed before I sent it.)
+
+Kept: the middleware and its use in `src/app.js`, as the assistant wrote them.
+
+Changed: nothing by hand.
+
+Rejected: nothing.
+
+What went wrong: nothing that I found.
+
+By hand: ran `npm test` in `server/`: the S3 tests pass and only `AUTH ignores claimed roles and authorizes the Executive token for an Executive-only route` still fails (`404 !== 403`), on purpose; `git diff --stat -- server/test docs/api server/package.json` printed nothing; read `git diff server/src` and `git grep Access-Control-Allow-Origin`: the value comes from `CORS_ORIGIN`, no `*`, no `cors` package.
