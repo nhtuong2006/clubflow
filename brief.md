@@ -251,6 +251,44 @@ Done means: npm test runs r5-schedule.test.js and every test in it fails on a st
 assertion, none on a sign-in error, TypeError or syntax error. Report each test's failure reason.
 git status shows only new files in server/test/.
 
+### Prompt L4: Implement R5 (Draft Schedule Generation)
+
+Read brief.md, CLAUDE.md, docs/api/README.md, docs/api/05-schedule.md, server/test/r5-schedule.test.js
+(the tests are the specification).
+
+Work only in server/schema/03-schedule.sql (add tables for the schedule and its entries),
+server/src/routes/schedule.js (POST generate and GET schedule only), and the mount lines in app.js.
+Do not touch server/test/, docs/api/, client/, mock/, schema/01-core.sql, schema/02-setup.sql,
+seed/core.js, seed/setup.js, or any route file that is not mine; if one of them must change, stop
+and tell me.
+
+1. server/schema/03-schedule.sql: tables for schedules and schedule_entries. Use CREATE TABLE IF NOT
+   EXISTS. schedule_entries reference applications with ON DELETE CASCADE (application ids come from
+   the applications table Tường will create). Every foreign key to a table in 01-core.sql or 02-setup.sql
+   is ON DELETE CASCADE.
+
+2. server/src/routes/schedule.js: implement POST /api/campaigns/:id/schedule/generate and GET
+   /api/campaigns/:id/schedule as docs/api/05-schedule.md describes them. Use the authenticate and
+   requireRole middleware from app.js. Implement the generation algorithm following R5 (brief.md):
+   - Only Shortlisted applications get entries
+   - Each assignment has an interviewer assigned to that position
+   - Assignments use slots both parties have free
+   - No room conflicts
+   - Use campaign's slot duration
+   - Same student never in overlapping interviews
+   - Unassignable applications are Unassigned with reason (not rejected)
+
+   Validate every body, path and query value before use, answer 400 with a message per field in the
+   error shape of README.md. Answer 404 for unknown campaign. Do not implement PATCH, save, export
+   or confirm yet (those are R6, R7).
+
+3. server/src/app.js: import the router and mount it with app.use().
+
+4. Every query takes request data as parameters. No stack trace in any answer. Use the existing error handler.
+
+Done means: npm test shows r5-schedule.test.js green (11 tests pass) and all earlier tests still green;
+npm run seed twice in a row succeeds; git diff --stat -- server/test docs/api shows nothing.
+
 ## Member B — Nguyễn Hữu Tường (24127584)
 
 ### Prompt T1 — server skeleton and test helper
