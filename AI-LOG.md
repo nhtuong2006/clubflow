@@ -971,6 +971,41 @@ lines), and 06-assessments.md (+389/-1 lines) changed. Each has one new ## Chang
 82 of 94 examples answered as written, 12 FAIL lines (1 in 05, 11 in 06, all 409 CONFLICT from
 duplicate requests in the PA#3 mock). The setup blocks are ready for PA#4.
 
+### 2026-12-04 — Red tests for Interview Setup (Prompt L1)
+Tool: Kiro
+
+Asked for: red tests for docs/api/03-setup.md in server/test/setup.test.js, following the style
+of auth.test.js, testing all three endpoints (GET/PUT interview-setup, GET slots), validation
+rules (slot duration 15/20/30, slots non-empty with start < end, rooms from fixed list,
+interviewers with valid positions and slot IDs), role authorization (Executive only for GET/PUT
+setup, Applicant+Executive for GET slots, Interviewer gets 403), unknown campaign 404, and broken
+JSON handling. Also created server/test/sign-in.js helper.
+
+Kept: All 13 tests written exactly as specified. Every test name starts with "SETUP". Every test
+starts from resetDb + runSeed. Every refusal test (400, 401, 403, 404) also tests the success
+case (200) in the same test. All paths, field names, status codes, error codes come from
+03-setup.md and README.md. Kiro added 4 extra validation tests beyond the original 9: missing
+slotDuration, invalid position id, invalid userId (404), and empty positions array. The sign-in
+helper function takes (api, email, password) and returns the full response, matching the pattern
+in auth.test.js.
+
+Changed: nothing by hand.
+
+Rejected: nothing.
+
+What went wrong: nothing in the tests. All 13 SETUP tests fail with ECONNREFUSED on port 5432
+(PostgreSQL not running). This is correct behavior for red tests before database setup and code
+implementation. No syntax errors, no TypeError, no import errors. The tests are ready for code
+implementation (Prompt L2).
+
+By hand: Ran `git diff --stat`: only server/test/setup.test.js (new file, 638 lines) and
+server/test/sign-in.js (new file, 3 lines) added. No other files changed. Ran `npm test` in
+server/: 32 tests total (13 SETUP + 19 from Tường), 1 pass (S2), 31 fail. All 31 fail with
+ECONNREFUSED because PostgreSQL is not running yet. The 13 SETUP tests follow the contract
+exactly and will fail on assertions (404 or validation errors) once PostgreSQL is started and
+the endpoints are implemented in L2.
+
+
 ### Member B — Nguyễn Hữu Tường (24127584)
 
 ### 2026-12-02 — Draft of brief.md for PA#4
