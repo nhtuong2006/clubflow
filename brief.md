@@ -220,24 +220,36 @@ git diff --stat -- server/test docs/api shows nothing.
 
 ### Prompt L3: red tests cho R5 (Draft Schedule Generation)
 
-Read brief.md, CLAUDE.md, docs/api/README.md, docs/api/05-schedule.md, 04-applications.md,
-03-setup.md, 02-campaigns.md and server/test/schedule.test.js.
-Work only in server/test/. Do not touch server/src/ or docs/api/.
+Read brief.md, CLAUDE.md, docs/api/README.md, docs/api/01-auth.md, docs/api/05-schedule.md,
+04-applications.md (decisions), 03-setup.md, 02-campaigns.md, server/test/helpers.js,
+and server/test/setup.test.js (for the style).
 
-server/test/schedule.test.js does not follow Prompt L3: its tests are named SCHEDULE, and it mixes
-R5 (draft schedule) with R6 (editing), R7 (confirmation and lock), saving, roles, 404 and broken JSON.
+Work only in server/test/. Create server/test/r5-schedule.test.js (reuse server/test/sign-in.js).
+Do not edit helpers.js, sign-in.js or any other existing file. Do not touch server/src/, server/schema/,
+docs/api/, client/ or mock/.
 
-1. Create server/test/r5-schedule.test.js with ONLY the R5 tests of Prompt L3 (rewrite the
-   assertions that apply from the old file; keep what the contract states). Every test name starts
-   with "R5 ". One behaviour per test (do not put room, interviewer and student conflicts into one
-   test). Each test starts from resetDb + runSeed and builds its own state through the API.
-   Every refusal test also sends the request that must succeed in the same test.
-2. Delete server/test/schedule.test.js. Do not move its PATCH, save, confirm, lock, role,
-   404 and JSON tests anywhere; they come in later prompts (R6, R7).
-3. List which old tests were kept in R5, which were dropped, and why.
-Done means: git status shows one new file and one deleted file in server/test/ and nothing else;
-every test name starts with R5; running the file, every test fails on a status or body assertion
-and none on a sign-in error, TypeError or syntax error; no .skip, .only or todo.
+Tests only; no code in server/src/. Each test name starts with "R5 ". Every test starts from resetDb +
+runSeed and creates its own state through the API, as the files of docs/api do: save the setup (PUT
+/api/campaigns/:id/interview-setup), create applications if needed, Shortlist them (POST
+/api/applications/:id/decision), then POST /api/campaigns/:id/schedule/generate. Every test that
+checks a refusal also sends in the same test the request that must succeed.
+
+Tests (only what 05-schedule.md states; use the contract's text and field names):
+1. R5 only Shortlisted applications are scheduled (a submitted and a rejected application get no entry).
+2. R5 each assignment has an interviewer assigned to that position.
+3. R5 an assignment uses a slot that the interviewer and the applicant both have free.
+4. R5 no room has two interviews at the same time.
+5. R5 all entries use the campaign's one slot duration.
+6. R5 the same student is never in two overlapping interviews (A01 and A02 are both from studentA).
+7. R5 an application that cannot be placed is Unassigned with a reason and stays Shortlisted (not rejected).
+8. R5 only the Executive may generate; GET /api/campaigns/:id/schedule answers 404 before any generate.
+9. R5 generate refuses a bad body with 400 and a message per field, and an unknown campaign with 404.
+
+No .skip, .only or todo.
+
+Done means: npm test runs r5-schedule.test.js and every test in it fails on a status or body
+assertion, none on a sign-in error, TypeError or syntax error. Report each test's failure reason.
+git status shows only new files in server/test/.
 
 ## Member B — Nguyễn Hữu Tường (24127584)
 
