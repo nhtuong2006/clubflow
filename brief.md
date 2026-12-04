@@ -69,7 +69,7 @@ Never change a test, the contract or the seed to make something pass. If you thi
 
 ## Member A — Đào Duy Long (24127443)
 
-### Prompt L0: Sửa contract files 04, 05, 06 để chạy độc lập trên fresh seed
+### Prompt L0: Fix contract files 04, 05, 06 to run on a fresh seed
 
 Read brief.md, CLAUDE.md, docs/api/README.md and docs/api/03-setup.md, 04-applications.md,
 05-schedule.md, 06-assessments.md.
@@ -145,7 +145,7 @@ saying: "Added setup requests at the top so the file runs on a fresh seed."
 Done means: `git diff --stat` shows only 04-applications.md, 05-schedule.md and 06-assessments.md, each with
 a new Changes line. Each file starts with a "Set up the state" block that makes it runnable on a fresh seed.
 
-### Prompt L1: red tests cho file 03
+### Prompt L1: red tests for file 03
 
 Read brief.md, CLAUDE.md (section "Server (PA#4)"), docs/api/README.md, docs/api/01-auth.md,
 docs/api/03-setup.md, server/test/helpers.js and server/test/auth.test.js (for the style and
@@ -218,7 +218,7 @@ Done means: npm test shows setup.test.js green and every earlier test still gree
 npm run seed twice in a row succeeds;
 git diff --stat -- server/test docs/api shows nothing.
 
-### Prompt L3: red tests cho R5 (Draft Schedule Generation)
+### Prompt L3: red tests for R5 (Draft Schedule Generation)
 
 Read brief.md, CLAUDE.md, docs/api/README.md, docs/api/01-auth.md, docs/api/05-schedule.md,
 04-applications.md (decisions), 03-setup.md, 02-campaigns.md, server/test/helpers.js,
@@ -288,6 +288,42 @@ and tell me.
 
 Done means: npm test shows r5-schedule.test.js green (11 tests pass) and all earlier tests still green;
 npm run seed twice in a row succeeds; git diff --stat -- server/test docs/api shows nothing.
+
+### Prompt L5: red tests for R6 (Schedule Editing & Conflict Detection)
+
+Read brief.md, CLAUDE.md, docs/api/README.md, docs/api/01-auth.md, docs/api/05-schedule.md
+(PATCH /api/schedule/entries/:id section), server/test/helpers.js, and server/test/r5-schedule.test.js
+(for the style and patterns).
+
+Work only in server/test/. Create server/test/r6-edit.test.js (reuse server/test/sign-in.js).
+Do not edit helpers.js, sign-in.js or any other existing file. Do not touch server/src/, server/schema/,
+docs/api/, client/ or mock/.
+
+Tests only; no code in server/src/. Each test name starts with "R6 ". Every test starts from resetDb +
+runSeed and creates its own state through the API, as r5-schedule.test.js does: save setup, shortlist
+applications, POST generate, then PATCH entries. Every test that checks a refusal also sends in the same
+test the request that must succeed.
+
+**R6 rule (brief.md):** Every edit is checked again: moving A01 and A02 both to 09:00–09:20 makes both
+Conflict, naming each other; so does giving one interviewer or one room two interviews at once.
+
+Tests (only what 05-schedule.md states about PATCH):
+1. R6 moving A01 and A02 to the same slot makes both Conflict, each reason naming the other (applicant conflict).
+2. R6 giving one interviewer two interviews at the same time makes both Conflict, each reason naming the other (interviewer conflict).
+3. R6 giving one room two interviews at the same time makes both Conflict, each reason naming the other (room conflict).
+4. R6 an interviewer who is not assigned to the position is refused with 400; a slot outside the
+   interviewer's or the applicant's availability is refused with 400; a room outside the fixed list
+   is refused with 400 (use the contract's exact field names and status codes).
+5. R6 after a PATCH the answer returns the whole recomputed schedule (the contract says what PATCH returns);
+   moving an entry back to a valid assignment clears the Conflict.
+6. R6 only the Executive may PATCH (studentA, int-content: 403; no token: 401); an unknown entry id is 404
+   (a valid PATCH succeeds in the same test).
+
+No .skip, .only or todo.
+
+Done means: npm test runs r6-edit.test.js and every test in it fails on a status or body assertion,
+none on a sign-in error, TypeError or syntax error. Report each test's failure reason. git status shows
+only new files in server/test/.
 
 ## Member B — Nguyễn Hữu Tường (24127584)
 
