@@ -518,6 +518,86 @@ Content-Type: application/json
 }
 ```
 
+## Shortlist A01 and A02 for the schedule examples
+
+Before generating the schedule in 05-schedule.md we need to shortlist both A01 and A02.
+
+Example — shortlist application A01:
+
+```http
+POST /api/applications/A01/decision
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{
+  "status": "shortlisted"
+}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "id": "A01",
+  "campaignId": "c-2026",
+  "positionId": "p-content",
+  "positionTitle": "Content Team Specialist",
+  "applicantId": "u-studenta",
+  "applicantName": "Student A",
+  "studentId": "24127000",
+  "studentEmail": "studenta@clubflow.test",
+  "phone": "0901234567",
+  "statement": "…",
+  "availability": ["s-1", "s-2", "s-3"],
+  "submittedAt": "2026-11-10T08:00:00+07:00",
+  "status": "shortlisted",
+  "note": "Strong copywriting portfolio; references confirmed.",
+  "interview": null,
+  "result": null,
+  "assessment": null,
+  "resultPublished": false
+}
+```
+
+Example — shortlist application A02:
+
+```http
+POST /api/applications/A02/decision
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{
+  "status": "shortlisted"
+}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "id": "A02",
+  "campaignId": "c-2026",
+  "positionId": "p-communications",
+  "positionTitle": "Communications Officer",
+  "applicantId": "u-studenta",
+  "applicantName": "Student A",
+  "studentId": "24127000",
+  "studentEmail": "studenta@clubflow.test",
+  "phone": "0901234567",
+  "statement": "…",
+  "availability": ["s-1", "s-2", "s-3"],
+  "submittedAt": "2026-11-10T08:05:00+07:00",
+  "status": "shortlisted",
+  "note": null,
+  "interview": null,
+  "result": null,
+  "assessment": null,
+  "resultPublished": false
+}
+```
+
 ## `POST /api/applications/:id/decision`
 
 **Who may call it:** Executive only.
@@ -910,3 +990,5 @@ Content-Type: application/json
 - 2026-11-29: Added `assessment` and `resultPublished` to the Executive-view examples of an application (GET /api/applications/:id and the answers of note and decision), because 06 defines both fields for the Executive view (commit a1c4cc6). The mock now sends both fields in every Executive view; the first mock left them out (commit 1d1f7f0). (recorded 2026-11-29)
 
 - 2026-11-30 — mock: the placeholder statements ("…") in mock/data/applications.mjs were replaced by real motivation statements. Why: the Executive and the Interviewer saw "…" instead of a statement. No change to the fields or to the answers shown in the contract examples. (commit e32c3b3, recorded afterwards)
+
+- 2026-12-04: Added setup requests at the top so the file runs on a fresh seed.

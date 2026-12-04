@@ -1,6 +1,6 @@
 # Assessments and results
 
-These examples start from the end state of `05-schedule.md`: campaign `c-2026` has a confirmed schedule with e-01 for A01 / u-int-content, e-02 for A02 / u-int-comms, and e-03 for A25 / u-int-content.
+These examples start from a fresh seed and run the full chain to establish a confirmed schedule.
 
 All answers in this file are JSON. Error answers use the shared error shape in
 [README.md](./README.md#the-error-shape). The assessment and result stages are
@@ -33,6 +33,442 @@ included in the **Executive view** only unless stated otherwise.
 The Applicant never sees `assessment`, and sees `result` only after
 publication. The Interviewer never sees `result`, `note`, `studentEmail`, or
 `phone`.
+
+## Set up the state for this file's examples
+
+These examples run the full chain from 05-schedule.md to establish a confirmed schedule.
+
+### Save the interview setup
+
+```http
+PUT /api/campaigns/c-2026/interview-setup
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{
+  "slotDuration": 20,
+  "slots": [
+    {
+      "start": "2026-11-20T09:00:00+07:00",
+      "end": "2026-11-20T09:20:00+07:00"
+    },
+    {
+      "start": "2026-11-20T09:20:00+07:00",
+      "end": "2026-11-20T09:40:00+07:00"
+    },
+    {
+      "start": "2026-11-20T09:40:00+07:00",
+      "end": "2026-11-20T10:00:00+07:00"
+    }
+  ],
+  "rooms": ["Room A-101", "Room B-202"],
+  "interviewers": [
+    {
+      "userId": "u-int-content",
+      "positions": ["p-content", "p-design", "p-events"],
+      "availableSlots": ["s-1", "s-2"]
+    },
+    {
+      "userId": "u-int-comms",
+      "positions": ["p-communications"],
+      "availableSlots": ["s-1", "s-2", "s-3"]
+    }
+  ]
+}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "campaignId": "c-2026",
+  "slotDuration": 20,
+  "slots": [
+    {
+      "id": "s-1",
+      "start": "2026-11-20T09:00:00+07:00",
+      "end": "2026-11-20T09:20:00+07:00"
+    },
+    {
+      "id": "s-2",
+      "start": "2026-11-20T09:20:00+07:00",
+      "end": "2026-11-20T09:40:00+07:00"
+    },
+    {
+      "id": "s-3",
+      "start": "2026-11-20T09:40:00+07:00",
+      "end": "2026-11-20T10:00:00+07:00"
+    }
+  ],
+  "rooms": ["Room A-101", "Room B-202"],
+  "interviewers": [
+    {
+      "userId": "u-int-content",
+      "name": "Content Interviewer",
+      "positions": ["p-content", "p-design", "p-events"],
+      "availableSlots": ["s-1", "s-2"]
+    },
+    {
+      "userId": "u-int-comms",
+      "name": "Communications Interviewer",
+      "positions": ["p-communications"],
+      "availableSlots": ["s-1", "s-2", "s-3"]
+    }
+  ]
+}
+```
+
+### Shortlist A01
+
+```http
+POST /api/applications/A01/decision
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{
+  "status": "shortlisted"
+}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "id": "A01",
+  "status": "shortlisted"
+}
+```
+
+### Shortlist A02
+
+```http
+POST /api/applications/A02/decision
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{
+  "status": "shortlisted"
+}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "id": "A02",
+  "status": "shortlisted"
+}
+```
+
+### Create A25 as studentA
+
+```sh
+curl -X POST /api/applications \
+  -H "Authorization: Bearer {{token:studentA}}" \
+  -F "campaignId=c-2026" \
+  -F "positionId=p-events" \
+  -F "studentId=24127000" \
+  -F "studentEmail=studenta@clubflow.test" \
+  -F "phone=0901234567" \
+  -F "statement=I am passionate about event operations and would love to contribute to campus life logistics." \
+  -F 'availability=["s-1","s-3"]' \
+  -F "cv=@{{file:cv.pdf:1MB}};type=application/pdf"
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{
+  "id": "A25",
+  "status": "submitted"
+}
+```
+
+### Shortlist A25
+
+```http
+POST /api/applications/A25/decision
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{
+  "status": "shortlisted"
+}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "id": "A25",
+  "campaignId": "c-2026",
+  "positionId": "p-events",
+  "positionTitle": "Event Operations Coordinator",
+  "applicantId": "u-studenta",
+  "applicantName": "Student A",
+  "studentId": "24127000",
+  "studentEmail": "studenta@clubflow.test",
+  "phone": "0901234567",
+  "statement": "…",
+  "availability": ["s-1", "s-3"],
+  "submittedAt": "…",
+  "status": "shortlisted",
+  "note": null,
+  "interview": null,
+  "result": null,
+  "assessment": null,
+  "resultPublished": false
+}
+```
+
+### Generate the draft schedule
+
+```http
+POST /api/campaigns/c-2026/schedule/generate
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{
+  "date": "2026-11-20",
+  "windowStart": "09:00",
+  "windowEnd": "12:00",
+  "slotDuration": 20
+}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "campaignId": "c-2026",
+  "state": "draft",
+  "entries": [
+    {
+      "id": "e-01",
+      "applicationId": "A01",
+      "status": "proposed"
+    },
+    {
+      "id": "e-02",
+      "applicationId": "A02",
+      "status": "conflict"
+    },
+    {
+      "id": "e-03",
+      "applicationId": "A25",
+      "status": "unassigned"
+    }
+  ]
+}
+```
+
+### Resolve e-02 to s-3
+
+```http
+PATCH /api/schedule/entries/e-02
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{
+  "slotId": "s-3"
+}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "entries": [
+    {
+      "id": "e-01",
+      "status": "proposed"
+    },
+    {
+      "id": "e-02",
+      "status": "proposed"
+    },
+    {
+      "id": "e-03",
+      "status": "unassigned"
+    }
+  ]
+}
+```
+
+### Edit e-01 to s-2 + Room B-202
+
+```http
+PATCH /api/schedule/entries/e-01
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{
+  "slotId": "s-2",
+  "room": "Room B-202"
+}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "entries": [
+    {
+      "id": "e-01",
+      "status": "proposed"
+    },
+    {
+      "id": "e-02",
+      "status": "proposed"
+    },
+    {
+      "id": "e-03",
+      "status": "unassigned"
+    }
+  ]
+}
+```
+
+### Assign e-03 to s-1 + Room A-101
+
+```http
+PATCH /api/schedule/entries/e-03
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{
+  "slotId": "s-1",
+  "room": "Room A-101"
+}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "entries": [
+    {
+      "id": "e-01",
+      "applicationId": "A01",
+      "status": "proposed"
+    },
+    {
+      "id": "e-02",
+      "applicationId": "A02",
+      "status": "proposed"
+    },
+    {
+      "id": "e-03",
+      "applicationId": "A25",
+      "status": "proposed"
+    }
+  ]
+}
+```
+
+### Close applications
+
+```http
+PUT /api/campaigns/c-2026
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{
+  "name": "SAB Recruitment 2026",
+  "club": "Student Activities Board (SAB)",
+  "description": "Join our student community and help organize creative campus events, lead impactful multimedia storytelling, and foster campus life across university cohorts.",
+  "instructions": "complete the form, submit a motivation statement (max 300 words), and attach your CV as a PDF (max 5 MB).",
+  "opensAt": "2026-11-02T00:00:00+07:00",
+  "closesAt": "2026-11-14T00:00:00+07:00",
+  "positions": [
+    {
+      "id": "p-content",
+      "department": "Media & Communications",
+      "title": "Content Team Specialist",
+      "quota": 3,
+      "description": "Write engaging social media posts, press copy, and brainstorm thematic campaign narratives.",
+      "requirements": "Strong copywriting skills, familiarity with university channels, creative storytelling"
+    },
+    {
+      "id": "p-events",
+      "department": "Logistics & Planning",
+      "title": "Event Operations Coordinator",
+      "quota": 5,
+      "description": "Support on-ground logistics, venue booking coordination, and stage management during events.",
+      "requirements": "Teamwork, problem-solving under pressure, on-site event coordination experience"
+    },
+    {
+      "id": "p-design",
+      "department": "Creative Arts",
+      "title": "Media & Visual Designer",
+      "quota": 2,
+      "description": "Produce poster designs, stage visuals, digital flyers, and assist with club event photography.",
+      "requirements": "Proficiency in Canva / Adobe Creative Suite, basic photography, visual design portfolio"
+    },
+    {
+      "id": "p-communications",
+      "department": "Media & Communications",
+      "title": "Communications Officer",
+      "quota": 2,
+      "description": "Write announcements, run the club's social channels and answer applicants' questions.",
+      "requirements": "Clear writing, reliable replies, basic social-media experience."
+    }
+  ]
+}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "id": "c-2026",
+  "acceptingApplications": false
+}
+```
+
+### Confirm the schedule
+
+```http
+POST /api/campaigns/c-2026/schedule/confirm
+Authorization: Bearer {{token:exec}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "campaignId": "c-2026",
+  "state": "confirmed",
+  "entries": [
+    {
+      "id": "e-01",
+      "applicationId": "A01",
+      "status": "confirmed"
+    },
+    {
+      "id": "e-02",
+      "applicationId": "A02",
+      "status": "confirmed"
+    },
+    {
+      "id": "e-03",
+      "applicationId": "A25",
+      "status": "confirmed"
+    }
+  ]
+}
+```
 
 ## `GET /api/interviews/mine`
 
@@ -700,3 +1136,5 @@ Content-Type: application/json
 ## Changes
 
 - 2026-11-29: The mock sends `assessment` and `resultPublished` in every Executive view of an application, which this file defines and the first mock left out (commit 1d1f7f0). (recorded 2026-11-29)
+
+- 2026-12-04: Added setup requests at the top so the file runs on a fresh seed.

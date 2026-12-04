@@ -40,20 +40,204 @@ Each schedule entry has:
 | `status` | string | `proposed`, `unassigned`, `conflict`, or `confirmed`. |
 | `reason` | string or `null` | For `unassigned` and `conflict`: one sentence naming the reason or the conflicting parties. `null` for `proposed` and `confirmed`. |
 
-## State established before this file's examples
+## Set up the state for this file's examples
 
-After 04-applications.md, the state is:
-- c-2026 published, still accepting applications.
-- A01 (Student A / p-content): `shortlisted`.
-- A02 (Student A / p-communications): `shortlisted`.
-- A03–A24: `rejected` (seeded that way; belong to 22 other applicants).
-- A25 (Student A / p-events): `submitted`.
+These examples start from a fresh seed and establish the needed state.
 
-The interview setup (from 03-setup.md): u-int-content covers p-content,
-p-design, p-events and is available at s-1 and s-2; u-int-comms covers
-p-communications and is available at s-1, s-2, s-3. Student A's availability is
-`["s-1", "s-2", "s-3"]` for A01 and A02, and `["s-1", "s-3"]` for A25. The
-rooms in use are Room A-101 and Room B-202.
+### Save the interview setup
+
+```http
+PUT /api/campaigns/c-2026/interview-setup
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{
+  "slotDuration": 20,
+  "slots": [
+    {
+      "start": "2026-11-20T09:00:00+07:00",
+      "end": "2026-11-20T09:20:00+07:00"
+    },
+    {
+      "start": "2026-11-20T09:20:00+07:00",
+      "end": "2026-11-20T09:40:00+07:00"
+    },
+    {
+      "start": "2026-11-20T09:40:00+07:00",
+      "end": "2026-11-20T10:00:00+07:00"
+    }
+  ],
+  "rooms": ["Room A-101", "Room B-202"],
+  "interviewers": [
+    {
+      "userId": "u-int-content",
+      "positions": ["p-content", "p-design", "p-events"],
+      "availableSlots": ["s-1", "s-2"]
+    },
+    {
+      "userId": "u-int-comms",
+      "positions": ["p-communications"],
+      "availableSlots": ["s-1", "s-2", "s-3"]
+    }
+  ]
+}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "campaignId": "c-2026",
+  "slotDuration": 20,
+  "slots": [
+    {
+      "id": "s-1",
+      "start": "2026-11-20T09:00:00+07:00",
+      "end": "2026-11-20T09:20:00+07:00"
+    },
+    {
+      "id": "s-2",
+      "start": "2026-11-20T09:20:00+07:00",
+      "end": "2026-11-20T09:40:00+07:00"
+    },
+    {
+      "id": "s-3",
+      "start": "2026-11-20T09:40:00+07:00",
+      "end": "2026-11-20T10:00:00+07:00"
+    }
+  ],
+  "rooms": ["Room A-101", "Room B-202"],
+  "interviewers": [
+    {
+      "userId": "u-int-content",
+      "name": "Content Interviewer",
+      "positions": ["p-content", "p-design", "p-events"],
+      "availableSlots": ["s-1", "s-2"]
+    },
+    {
+      "userId": "u-int-comms",
+      "name": "Communications Interviewer",
+      "positions": ["p-communications"],
+      "availableSlots": ["s-1", "s-2", "s-3"]
+    }
+  ]
+}
+```
+
+### Shortlist A01
+
+```http
+POST /api/applications/A01/decision
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{
+  "status": "shortlisted"
+}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "id": "A01",
+  "campaignId": "c-2026",
+  "positionId": "p-content",
+  "positionTitle": "Content Team Specialist",
+  "applicantId": "u-studenta",
+  "applicantName": "Student A",
+  "studentId": "24127000",
+  "studentEmail": "studenta@clubflow.test",
+  "phone": "0901234567",
+  "statement": "…",
+  "availability": ["s-1", "s-2", "s-3"],
+  "submittedAt": "2026-11-10T08:00:00+07:00",
+  "status": "shortlisted",
+  "note": "Strong copywriting portfolio; references confirmed.",
+  "interview": null,
+  "result": null,
+  "assessment": null,
+  "resultPublished": false
+}
+```
+
+### Shortlist A02
+
+```http
+POST /api/applications/A02/decision
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{
+  "status": "shortlisted"
+}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "id": "A02",
+  "campaignId": "c-2026",
+  "positionId": "p-communications",
+  "positionTitle": "Communications Officer",
+  "applicantId": "u-studenta",
+  "applicantName": "Student A",
+  "studentId": "24127000",
+  "studentEmail": "studenta@clubflow.test",
+  "phone": "0901234567",
+  "statement": "…",
+  "availability": ["s-1", "s-2", "s-3"],
+  "submittedAt": "2026-11-10T08:05:00+07:00",
+  "status": "shortlisted",
+  "note": null,
+  "interview": null,
+  "result": null,
+  "assessment": null,
+  "resultPublished": false
+}
+```
+
+### Create A25 as studentA
+
+```sh
+curl -X POST /api/applications \
+  -H "Authorization: Bearer {{token:studentA}}" \
+  -F "campaignId=c-2026" \
+  -F "positionId=p-events" \
+  -F "studentId=24127000" \
+  -F "studentEmail=studenta@clubflow.test" \
+  -F "phone=0901234567" \
+  -F "statement=I am passionate about event operations and would love to contribute to campus life logistics." \
+  -F 'availability=["s-1","s-3"]' \
+  -F "cv=@{{file:cv.pdf:1MB}};type=application/pdf"
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{
+  "id": "A25",
+  "campaignId": "c-2026",
+  "positionId": "p-events",
+  "positionTitle": "Event Operations Coordinator",
+  "applicantId": "u-studenta",
+  "applicantName": "Student A",
+  "studentId": "24127000",
+  "studentEmail": "studenta@clubflow.test",
+  "phone": "0901234567",
+  "statement": "…",
+  "availability": ["s-1", "s-3"],
+  "submittedAt": "…",
+  "status": "submitted",
+  "interview": null,
+  "result": null
+}
+```
 
 ## Shortlist A25 before generating
 
@@ -1162,3 +1346,5 @@ availability.
 - 2026-11-29: Added `assessment` and `resultPublished` to the Executive-view examples that show an application, as 06 defines (commit a1c4cc6). (recorded 2026-11-29)
 - 2026-11-29: The mock's `POST /api/campaigns/:id/schedule/generate` now returns the draft of the contract example (one proposed, one conflict, one unassigned); first-fit gave no conflict, so the screen could not show Resolve and + Assign Slot (commit 7041b92). (recorded 2026-11-29)
 - 2026-11-29: The mock accepts the optional `MOCK_SCENARIO=schedule`, which starts with A01, A02 and A25 shortlisted so that the schedule screens can be walked without the examples of 04; the contract is unchanged (commit 579cea7). (recorded 2026-11-29)
+
+- 2026-12-04: Added setup requests at the top so the file runs on a fresh seed.
