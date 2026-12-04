@@ -28,7 +28,7 @@ async function responseBody(response) {
 }
 
 async function request(baseUrl, method, path, options = {}) {
-  const { token, headers = {}, body } = options;
+  const { token, headers = {}, body, raw = false } = options;
   const requestHeaders = new Headers(headers);
 
   if (token) requestHeaders.set('authorization', `Bearer ${token}`);
@@ -45,7 +45,7 @@ async function request(baseUrl, method, path, options = {}) {
   return {
     status: response.status,
     headers: Object.fromEntries(response.headers),
-    body: await responseBody(response),
+    body: raw ? Buffer.from(await response.arrayBuffer()) : await responseBody(response),
   };
 }
 
@@ -112,6 +112,7 @@ export async function startApi({ env = {} } = {}) {
 
   return {
     baseUrl,
+    uploadDir: uploadDirectory,
     stop,
     ...methods,
     async upload(path, { token, fields = {}, file }) {
