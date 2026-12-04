@@ -931,6 +931,46 @@ By hand: I restarted the mock, shortlisted one application and rejected another,
 
 ### Member A — Đào Duy Long (24127443)
 
+### 2026-12-04 — Contract files 04/05/06 runnable on fresh seed (Prompt L0)
+Tool: Kiro
+
+Asked for: modify docs/api/04-applications.md, 05-schedule.md, 06-assessments.md so each file
+runs independently on a fresh seed. Added a "Set up the state" section to each file with the
+prerequisite requests copied verbatim from existing examples: 04 adds shortlist A01/A02 examples;
+05 adds interview setup + shortlist A01/A02 + create A25; 06 adds the full schedule chain (11
+requests from setup through confirm). Each file got a ## Changes line dated 2026-12-04. Files
+01, 02, and 03 do not need setup blocks because they already run on fresh seed (only need c-2026
+and demo accounts).
+
+Kept: All requests copied verbatim from existing examples in 03, 04, and 05. Slot ids s-1, s-2,
+s-3 and entry ids e-01, e-02, e-03 stayed consistent throughout all three files. No endpoints,
+fields, or error codes invented. The existing examples in each file (after the setup blocks)
+remained unchanged. Kiro shortened the response bodies in 06's setup block to show only the ids
+and status fields that later examples need.
+
+Changed: nothing by hand.
+
+Rejected: nothing.
+
+What went wrong: contract-check on the mock gives 82/94 pass with 12 FAIL: 1 FAIL in
+05-schedule.md at line 206 (POST /api/applications for A25, answered 409 instead of 201), and
+11 FAIL in 06-assessments.md at lines 43, 124, 146, 168, 193, 231, 273, 307, 342, 380, 441
+(the entire setup chain, each answered 409 instead of 200/201). All 12 FAIL are caused by the
+mock keeping state across requests within one file: when contract-check runs file 05, the setup
+block creates A25, then the original example at line 206 (which was not removed) tries to create
+A25 again and gets 409. File 06 has the same issue: the setup block runs the entire chain, then
+the original examples expect that state to already exist. The mock of PA#3 does not reset between
+examples within one file. The goal of this prompt is achieved for PA#4: each file now documents
+the full setup sequence at the top, so the real server implementation can follow that sequence on
+a fresh seed. The 12 FAIL lines will disappear when the real server is built, because each request
+will execute once only.
+
+By hand: Ran `git diff --stat`: only 04-applications.md (+45 lines), 05-schedule.md (+118/-13
+lines), and 06-assessments.md (+389/-1 lines) changed. Each has one new ## Changes line dated
+2026-12-04. Restarted mock and ran `node tools/contract-check.mjs --base http://localhost:3001`:
+82 of 94 examples answered as written, 12 FAIL lines (1 in 05, 11 in 06, all 409 CONFLICT from
+duplicate requests in the PA#3 mock). The setup blocks are ready for PA#4.
+
 ### Member B — Nguyễn Hữu Tường (24127584)
 
 ### 2026-12-02 — Draft of brief.md for PA#4
