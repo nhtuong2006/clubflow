@@ -334,3 +334,13 @@ File `test/r2-open.test.js` (the server decides open or closed only from `status
 - R2 `acceptingApplications` never comes from the request: a request that sends `acceptingApplications: true` in a body is refused or ignored as the contract says (read the "server-controlled" lines), and in the same test the same request without that field is accepted.
 
 Done means: `npm test` runs the new tests; every one fails with an assertion message (none crashes, none passes, none is skipped); `git status` shows only a new file in `server/test/`. Say in your answer which route each test uses.
+
+### Prompt T9 — code for the R2 open/closed tests
+
+Read `brief.md`, `CLAUDE.md` (section "Server (PA#4)"), `docs/api/02-campaigns.md`, `server/src/config.js`, `server/src/app.js` and `server/test/r2-open.test.js`. The tests are the specification; where anything else disagrees, the tests win.
+
+Make the tests of `r2-open.test.js` pass. Work only in `server/src/`. Do not touch `server/test/`, `docs/api/`, `client/`, `mock/`, `package.json` or `server/schema/`, and add no dependency. If you think a test or the contract is wrong, stop and tell me.
+
+`acceptingApplications` must be decided by the server from the campaign's `status`, its `opensAt` and `closesAt`, and today's date, as the contract and the tests say. Today comes from `APP_TODAY` in `config.js` (a date such as `2026-11-18`); if it is not set, today is the server's current date. Put the rule in one function (for example `isAcceptingApplications(campaign)`) in its own small module, because the application checks of R2 and the confirmation check of R7 will use it later. Nothing else changes: every other answer of the campaign routes stays as it is, and the R1 tests keep passing.
+
+Done means: `npm test` in `server/` shows all the tests of `r2-open.test.js` and `r1-campaign.test.js` passing and only the test named `AUTH ignores claimed roles and authorizes the Executive token for an Executive-only route` still failing, none skipped, none todo; `git diff --stat -- server/test docs/api server/package.json server/schema` shows nothing; `git status` shows changes only in `server/src/`.
