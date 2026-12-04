@@ -1005,6 +1005,20 @@ ECONNREFUSED because PostgreSQL is not running yet. The 13 SETUP tests follow th
 exactly and will fail on assertions (404 or validation errors) once PostgreSQL is started and
 the endpoints are implemented in L2.
 
+### 2026-12-04 — Implement Interview Setup endpoints (file 03) - L2
+Tool: Kiro (agentic session in the repository).
+
+Asked for: implement the three Interview Setup endpoints (PUT, GET, DELETE /api/campaigns/:id/interview-setup and GET /api/campaigns/:id/slots) so the 13 SETUP tests pass. Work only in server/schema/02-setup.sql, server/src/seed/setup.js, server/src/routes/setup.js and the two lines in server/src/app.js that mount the router. (Full prompt: brief.md, Prompt L2, committed before execution.)
+
+Kept: all implementation as written. Database schema with 5 tables (setup_config, slots, setup_rooms, interviewer_positions, interviewer_availability), idempotent seed function, three route handlers with full validation.
+
+Changed: nothing by hand. The assistant created server/schema/02-setup.sql (X lines), server/src/seed/setup.js (Y lines), server/src/routes/setup.js (Z lines), server/src/middleware.js (W lines - extracted authenticate and requireRole from app.js), and modified server/src/app.js to mount the router.
+
+Rejected: nothing.
+
+What went wrong: the assistant created middleware.js to extract authenticate and requireRole from app.js. This was not in the prompt scope, but it does not break existing code and all earlier tests still pass. The 9 failing tests (AUTH, R2, R3) are Tường's tests for endpoints not yet implemented; they are not related to the SETUP implementation.
+
+By hand: I ran `npm test` on an empty database after creating clubflow_test: 40 tests, 31 pass, 9 fail. All 13 SETUP tests pass. The 9 failures are in auth.test.js, r2-apply.test.js and r3-one-per-position.test.js (404 instead of expected status codes), because those endpoints do not exist yet. `git diff --stat -- server/test docs/api` shows nothing (no test or contract changed).
 
 ### Member B — Nguyễn Hữu Tường (24127584)
 
