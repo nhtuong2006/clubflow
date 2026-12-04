@@ -305,3 +305,18 @@ Two corrections to Prompt T6, both mine:
 2. The contract has no way to read one campaign by id, and I do not want a new endpoint. Show that a campaign "stays a draft" after a refused publish only with endpoints that are in `02-campaigns.md`: after the refusal, the draft does not appear as the open campaign in `GET /api/campaigns/current`, and after the wrong fields are corrected as the contract allows, publishing the same draft succeeds. If the contract gives no way to do this, stop and tell me; do not add an endpoint and do not read the database in the test.
 
 Everything else in Prompt T6 stays as it was. Tell me in your answer which route each test uses.
+
+### Prompt T7 — code for the R1 tests (campaigns, positions, current campaign)
+
+Read `brief.md`, `CLAUDE.md` (section "Server (PA#4)"), `docs/api/README.md`, `docs/api/02-campaigns.md`, the tests in `server/test/r1-campaign.test.js`, and the existing `server/src/`, `server/schema/01-core.sql`, `server/src/seed/core.js`. The tests are the specification; where anything else disagrees, the tests win.
+
+Write the code that makes the tests of `r1-campaign.test.js` pass. Work in `server/src/` and `server/schema/`. Do not touch `server/test/`, `docs/api/`, `client/`, `mock/` or `package.json`, and add no dependency. If you think a test or the contract is wrong, stop and tell me; do not change either.
+
+1. `server/schema/01-core.sql`: add the tables the campaign needs (the campaign with its status, opening and closing dates and the other fields of the contract, the departments, and the positions with their quota), with `CREATE TABLE IF NOT EXISTS`. Keep the `users` table as it is. Only what R1 needs: no table for applications, rooms or interviews.
+2. `server/src/seed/core.js`: add the campaign state that the examples of `docs/api/02-campaigns.md` describe (same ids, names, dates, departments, positions and quotas as written there). The seed must still give the same state on an empty database and on a seeded one (clear the demo rows of the new tables too, then insert them), and `npm run seed` twice must still exit 0.
+3. The routes of `docs/api/02-campaigns.md` for R1: the current campaign (public, with or without a token, as the contract says), creating a draft, and publishing. Where the contract speaks of a campaign being open or closed, compare with `APP_TODAY` from `config.js`, never with the real clock.
+4. R1: a campaign publishes only when it is complete. A required field missing, a closing date before the opening date, or a position with no quota gives 400 in the error shape with a message for each wrong field, and the campaign stays a draft. A draft is never returned as the current campaign to an applicant.
+5. Only the Executive creates or publishes a campaign: use `requireRole`, so a request without a token gets 401 and another role gets 403. The role comes from the verified token only.
+6. Every query takes request data as parameters. One error handler, in the error shape of `docs/api/README.md`, no stack trace in any answer.
+
+Done means: `npm test` in `server/` shows all 4 tests of `r1-campaign.test.js` passing and only the test named `AUTH ignores claimed roles and authorizes the Executive token for an Executive-only route` still failing (it waits for the applications route), none skipped, none todo; `npm run seed` twice in a row both exit 0; `git diff --stat -- server/test docs/api server/package.json` shows nothing; `git status` shows changes only in `server/src/` and `server/schema/`.
