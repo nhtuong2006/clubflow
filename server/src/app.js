@@ -2,6 +2,7 @@ import express from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { CORS_ORIGIN, JWT_SECRET } from './config.js';
+import { isAcceptingApplications } from './campaign-state.js';
 import { query } from './db.js';
 
 const dummyPasswordHash = await bcrypt.hash('clubflow-dummy-password', 12);
@@ -82,7 +83,9 @@ async function campaignById(id) {
   return {
     id: campaign.id, name: campaign.name, club: campaign.club, description: campaign.description,
     instructions: campaign.instructions, opensAt: campaign.opens_at, closesAt: campaign.closes_at,
-    status: campaign.status, acceptingApplications: campaign.status === 'published', positions: positionResult.rows,
+    status: campaign.status, acceptingApplications: isAcceptingApplications({
+      status: campaign.status, opensAt: campaign.opens_at, closesAt: campaign.closes_at,
+    }), positions: positionResult.rows,
   };
 }
 
