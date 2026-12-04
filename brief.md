@@ -185,6 +185,40 @@ fails on an assertion about a status code or a body, none by a sign-in failure, 
 syntax error or connection error. Report each test with its failure reason.
 git status shows only new files in server/test/.
 
+### Prompt L2 — Implement Interview Setup endpoints (file 03)
+
+Read brief.md, CLAUDE.md (section "Server (PA#4)"), docs/api/README.md, docs/api/03-setup.md and
+server/test/setup.test.js (the tests are the specification).
+
+Work only in server/schema/02-setup.sql, server/src/seed/setup.js, server/src/routes/setup.js
+and the two lines in server/src/app.js that mount the router. Do not touch server/test/, docs/api/,
+client/, mock/, schema/01-core.sql, seed/core.js or any route file that is not mine; if one of them
+must change, stop and tell me.
+
+1. server/schema/02-setup.sql: tables for the interview setup (slot duration, slots, rooms,
+   interviewer positions and availability) as docs/api/03-setup.md describes them. Use
+   CREATE TABLE IF NOT EXISTS. Every foreign key to a table in 01-core.sql is ON DELETE CASCADE,
+   because seed/core.js clears and re-inserts its rows on every seed.
+
+2. server/src/seed/setup.js: seeds the setup of the PUT example in 03-setup.md for c-2026
+   (same ids, durations, rooms, interviewers). Idempotent: clear my tables, then insert, so a
+   second run gives the same state (the SEED idempotency test counts every table).
+
+3. server/src/routes/setup.js: the three endpoints of 03-setup.md. Use the authenticate and
+   requireRole middleware that exist in app.js; export a router. Validate every body, path and
+   query value before use, answer 400 with a message per field in the error shape of README.md.
+   The room list lives in one constant. Slot ids are assigned by the server as the contract shows.
+
+4. server/src/app.js: import the router and mount it with app.use().
+
+5. Every query takes request data as parameters. No stack trace in any answer. Use the existing
+   error handler.
+
+Done means: npm test shows setup.test.js green and every earlier test still green;
+npm run seed twice in a row succeeds;
+git diff --stat -- server/test docs/api shows nothing.
+
+
 ## Member B — Nguyễn Hữu Tường (24127584)
 
 ### Prompt T1 — server skeleton and test helper
