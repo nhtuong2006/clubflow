@@ -1203,3 +1203,18 @@ Rejected: nothing.
 What went wrong: the assistant first stopped without writing code, because two tests contradicted each other on the same date: the R1 tests ran with `APP_TODAY=2026-11-18` and expected an open campaign, the R2 tests expected it closed. The R1 tests were wrong, not the assistant; I changed their date by hand in a separate commit with its reason (see the entry "R1 tests: APP_TODAY inside the campaign window") and told the assistant to continue.
 
 By hand: ran `npm test` in `server/`: `pass 18`, `fail 1` (the `AUTH` test that is red on purpose), `skipped 0`, `todo 0`; `git status` showed changes only in `server/src/`; `git diff --stat -- server/test docs/api server/package.json server/schema` printed nothing.
+
+### 2026-12-04 — Prompt T10: red tests for R2 and R3
+Tool: Claude Sonnet 5.5.
+
+Asked for: tests only, in `server/test/`, from `docs/api/04-applications.md`: R2 (an application is checked before it is stored: wrong text fields, a statement of 301 words, availability outside the club's slots, a CV of 5 MB plus one byte, a closed campaign by `APP_TODAY`, Applicant only) and R3 (one application per position: 409 with the id of the existing application, per applicant, and two identical requests sent at the same time), each refusal paired with the request that must succeed. Each test had to fail on an assertion. (Full prompt: brief.md, Prompt T10, committed before I sent it.)
+
+Kept: `r2-apply.test.js` (5 tests) and `r3-one-per-position.test.js` (3 tests), the only files the assistant added.
+
+Changed: nothing by hand.
+
+Rejected: nothing.
+
+What went wrong: nothing that I found in the assistant's work. The availability checks need the club's slots (`s-1`, `s-2`, `s-3`), which come from Long's interview setup and are not in the seed yet, so those tests also wait for his part before they can pass.
+
+By hand: ran `npm test` in `server/`: `tests 27`, `pass 18`, `fail 9` (the `AUTH` test that is red on purpose, the 5 R2 tests and the 3 R3 tests), `skipped 0`, `todo 0`; the new tests fail on an assertion (`404 !== 201`, `404 !== 400`, `404 !== 409`, `404 !== 403`, and `0 !== 1` for the simultaneous submissions), none crashes; the 3 tests of `r2-open.test.js` and the 4 R1 tests still pass; `git status` showed only the new test files.
