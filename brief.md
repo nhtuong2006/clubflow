@@ -320,3 +320,17 @@ Write the code that makes the tests of `r1-campaign.test.js` pass. Work in `serv
 6. Every query takes request data as parameters. One error handler, in the error shape of `docs/api/README.md`, no stack trace in any answer.
 
 Done means: `npm test` in `server/` shows all 4 tests of `r1-campaign.test.js` passing and only the test named `AUTH ignores claimed roles and authorizes the Executive token for an Executive-only route` still failing (it waits for the applications route), none skipped, none todo; `npm run seed` twice in a row both exit 0; `git diff --stat -- server/test docs/api server/package.json` shows nothing; `git status` shows changes only in `server/src/` and `server/schema/`.
+
+### Prompt T8 — red tests: the current campaign is open or closed by APP_TODAY
+
+Read `brief.md`, `CLAUDE.md` (section "Server (PA#4)"), `docs/api/README.md`, `docs/api/02-campaigns.md` (above all the `status` and `acceptingApplications` fields, and what `queued` and `published` mean), `server/test/helpers.js` and `server/test/r1-campaign.test.js`. Work only in `server/test/`.
+
+Write tests only. Do not write or change code in `server/src/`, and do not change `docs/api/`. Take every status and field from the contract; if the contract does not say what a test needs, stop and ask me. Each test name starts with its id. Each test that checks a refusal also sends, in the same test, the request that must succeed. Use `lockDb`, `resetDb`, `runSeed` and `startApi`; do not change `helpers.js`. No `.skip`, `.only` or `todo`.
+
+File `test/r2-open.test.js` (the server decides open or closed only from `status`, not from the date, so these tests must fail on an assertion):
+
+- R2 on the seeded campaign `c-2026`, `GET /api/campaigns/current` says `acceptingApplications: true` when the server runs with `APP_TODAY=2026-11-10` (between the opening and the closing date of the seed), and `false` when it runs with `APP_TODAY=2026-11-18` (after the closing date). Start the server twice with `startApi({ env: { APP_TODAY: ... } })` on the same seeded database; the answer has the other fields of the contract unchanged.
+- R2 before the opening date (`APP_TODAY=2026-11-01`) the answer is the one the contract gives for a campaign that has not opened yet (read `queued` and `published` in the contract; if it is not clear, stop and ask me).
+- R2 `acceptingApplications` never comes from the request: a request that sends `acceptingApplications: true` in a body is refused or ignored as the contract says (read the "server-controlled" lines), and in the same test the same request without that field is accepted.
+
+Done means: `npm test` runs the new tests; every one fails with an assertion message (none crashes, none passes, none is skipped); `git status` shows only a new file in `server/test/`. Say in your answer which route each test uses.
