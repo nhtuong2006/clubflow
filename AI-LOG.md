@@ -1093,3 +1093,18 @@ Rejected: nothing.
 What went wrong: nothing that I found.
 
 By hand: ran `npm test` in `server/`: the S3 tests pass and only `AUTH ignores claimed roles and authorizes the Executive token for an Executive-only route` still fails (`404 !== 403`), on purpose; `git diff --stat -- server/test docs/api server/package.json` printed nothing; read `git diff server/src` and `git grep Access-Control-Allow-Origin`: the value comes from `CORS_ORIGIN`, no `*`, no `cors` package.
+
+### 2026-12-04 — Prompt T6: red tests for R1 (campaign) and the current campaign
+Tool: Claude Sonnet 5.5.
+
+Asked for: tests only, in `server/test/`: the current campaign on a fresh seed, publishing refused (a required field missing, closing date before opening date, a position with no quota) with a message per field while the campaign stays a draft, and only the Executive can create or publish a campaign; each refusal paired with the request that must succeed. Each test had to fail on an assertion. (Full prompt: brief.md, Prompt T6 and its clarification, committed before I sent them.)
+
+Kept: `r1-campaign.test.js` (4 tests), the only file the assistant added.
+
+Changed: nothing by hand.
+
+Rejected: nothing.
+
+What went wrong: the mistake was in my prompt, not in the assistant. I wrote the prompt without reading `docs/api/02-campaigns.md`: I named the file `02-campaign.md`, I asked that `GET /api/campaigns/current` without a token get 401 although the contract makes it public and answers 200, and I asked the tests to read a draft back although the contract has no endpoint to read one campaign. The assistant stopped and told me instead of guessing. I wrote a clarification (the draft is shown to stay a draft only with endpoints of the contract; no new endpoint) and committed it in brief.md before I sent it.
+
+By hand: ran `npm test` in `server/`: `tests 16`, `pass 11`, `fail 5` (the `AUTH` test that is red on purpose and the 4 new R1 tests), every new test failing with an assertion (`404 !== 200`, `404 !== 201`, `404 !== 201`, `404 !== 403`), none crashing, `skipped 0`, `todo 0`; `git status` showed only the new test file.
