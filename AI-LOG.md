@@ -1050,6 +1050,49 @@ What went wrong: R5 tests cannot pass yet because they depend on Tường's T3 w
 
 By hand: I ran `npm test`: 51 total tests, 31 pass (earlier tests from AUTH, SEED, SETUP still green), 20 fail (9 from earlier R2/R3 tests that need Tường's work + 11 R5 tests that also need applications table and decision endpoint). All 11 R5 test failures are "404 !== 200" or "404 !== 201" on the decision endpoint, not on the schedule routes themselves — the schedule implementation is correct. I ran `npm run seed` twice: succeeds both times. `git diff --stat -- server/test docs/api` shows nothing (no test or contract changed). Checked by Kiro: server starts without errors; the two new tables exist in the database with correct columns and foreign keys.
 
+### 2026-12-05 — Red tests for R6 (Schedule Editing) - L5
+Tool: Kiro (agentic session in the repository).
+
+Asked for: red tests for R6 (schedule editing) in a new file server/test/r6-edit.test.js,
+covering PATCH /api/schedule/entries/:id: applicant/interviewer/room conflicts, validation
+(400), permissions (401/403/404), and the full recomputed schedule in the PATCH answer.
+Tests only, no code in server/src/. Each test starts from resetDb + runSeed, saves the
+3-slot setup, shortlists via POST /api/applications/:id/decision, runs POST
+/api/campaigns/:id/schedule/generate, then PATCHes. (Full prompt: brief.md, Prompt L5,
+committed before execution.)
+
+Kept: all tests as written. Six tests, every name starting with "R6". Each refusal test
+also sends, in the same test, the request that must succeed. Conflicts assert both entries
+in Conflict with reasons naming each other entry id (e-01 ↔ e-02). Validation covers
+interviewer not on the entry's position, slot outside the interviewer's availability, slot
+outside the applicant's availability, and room outside the fixed list, each with a field
+message. The recompute test asserts the PATCH answer carries campaignId, state, all entries
+including the untouched e-01, and a summary, then confirms with GET that moving e-02 to s-3
+clears the conflict. The permissions test pairs no token (401), studentA and int-content
+(403), unknown entry e-99 (404) with the Executive's PATCH succeeding (200).
+
+Changed: nothing by hand. The assistant created server/test/r6-edit.test.js only;
+git status shows no other new or modified file. Reused server/test/sign-in.js unchanged.
+
+Rejected: nothing. The contract (docs/api/05-schedule.md, PATCH section) was followed;
+nothing had to be invented.
+
+What went wrong: all 6 tests currently fail at the same setup step, not at their own
+assertions: POST /api/applications/A01/decision answers 404 ("The API endpoint was not
+found.") because Tường's T3 work (applications table, POST /api/applications, POST
+/api/applications/:id/decision) is not implemented yet — the same blocked state
+r5-schedule.test.js is in. Once the applications routes and seed exist, these tests will
+fail at their own PATCH assertions (PATCH /api/schedule/entries/:id is not implemented
+either), and then go green with the R6 code (Prompt L6). This is expected per the workflow,
+not a defect of the tests.
+
+By hand: I ran `npm test`: 61 total tests, 31 pass (AUTH, SEED, SETUP and the other green
+suites unchanged), 30 fail (24 previously failing R2/R3/R5 tests that need Tường's work +
+the 6 new R6 tests), 0 skipped. All 6 R6 failures are 404 on the decision endpoint during
+test setup, not sign-in errors, TypeErrors or syntax errors. I checked the test file: every
+failure is a status assertion, and each test builds its own state through the API.
+`git status` shows r6-edit.test.js as the only new file.
+
 ### Member B — Nguyễn Hữu Tường (24127584)
 
 ### 2026-12-02 — Draft of brief.md for PA#4
