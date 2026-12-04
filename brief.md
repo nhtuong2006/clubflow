@@ -281,3 +281,18 @@ Write the code that makes the tests of `s3-cors.test.js` pass. Work only in `ser
 Add one CORS middleware, used before the routes. It reads the allowed origin from `CORS_ORIGIN` through `config.js`. Only a request whose `Origin` is exactly equal to that value gets `Access-Control-Allow-Origin` set to that same value, with `Vary: Origin`, and for a preflight `OPTIONS` also `Access-Control-Allow-Methods` (the methods of the contract) and `Access-Control-Allow-Headers` (`Authorization, Content-Type`), answered with 204. Any other origin, and any request when `CORS_ORIGIN` is not set, gets no `Access-Control-*` header at all. Never `*`, never an echo of the request's origin, and a request with no `Origin` header is served as before.
 
 Done means: `npm test` in `server/` shows all the tests of `s3-cors.test.js` passing and only the test named `AUTH ignores claimed roles and authorizes the Executive token for an Executive-only route` still failing; `git diff --stat -- server/test docs/api server/package.json` shows nothing; `git status` shows only a change in `server/src/`.
+
+### Prompt T6 — red tests for R1 (campaign) and the current campaign
+
+Read `brief.md`, `CLAUDE.md` (section "Server (PA#4)"), `docs/api/README.md`, `docs/api/02-campaign.md` (the campaign, its positions, and publishing), `server/test/helpers.js` and `server/test/auth.test.js` (to see how a test seeds and signs in). Work only in `server/test/`.
+
+Write tests only. Do not write or change any code in `server/src/`, and do not change `docs/api/`. Take every path, field name, status code and example from `docs/api/02-campaign.md`; if the contract does not say something a test needs, stop and ask me. Each test name starts with its id. Each test that checks a refusal also sends, in the same test, the request that must succeed. Use `lockDb`, `resetDb`, `runSeed` and `startApi` the way `auth.test.js` does; do not change `helpers.js` (if you need a change, stop and tell me). Do not use `.skip`, `.only` or `todo`.
+
+File `test/r1-campaign.test.js` (the server has no campaign code yet, so every test must fail on an assertion):
+
+- R1 on a freshly seeded database, `GET /api/campaigns/current` answers with the status and the fields of the contract example for the signed-in roles the contract allows, and the same request without a token gets 401.
+- R1 the Executive creates a draft campaign as the contract says, and the draft is not visible as the open campaign to an applicant until it is published.
+- R1 publishing a campaign with a required field missing, with a closing date before the opening date, or with a position that has no quota, gives 400 in the error shape with a message for each wrong field, and the campaign stays a draft (check by reading it back); in the same test a complete campaign publishes with the status the contract gives.
+- R1 only the Executive can create or publish a campaign: Student A and an Interviewer get 403 and nothing changes, a request without a token gets 401; in the same test the Executive's request succeeds.
+
+Done means: `npm test` in `server/` runs the new tests; every one of them fails with an assertion message (none crashes, none passes, none is skipped); `git status` shows only new files in `server/test/`. Say in your answer which route each test uses.
