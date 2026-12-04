@@ -154,3 +154,13 @@ Write tests only. Do not write or change any code in `server/src/`, and do not c
    - S1 after all those requests the `users` table still exists and still has the five demo accounts (check with `pg`), and each of the five can still sign in.
 
 Done means: `npm test` runs the new tests; the tests of `s3-cors.test.js` fail with an assertion message, none crashes; `git status` shows only new files in `server/test/`. Say in your answer which of the new tests pass and which fail.
+
+### Prompt T5 — code for the S3 tests (CORS)
+
+Read `brief.md`, `CLAUDE.md` (section "Server (PA#4)"), `server/src/config.js`, `server/src/app.js` and `server/test/s3-cors.test.js`. The tests are the specification; where anything else disagrees, the tests win.
+
+Write the code that makes the tests of `s3-cors.test.js` pass. Work only in `server/src/`. Do not touch `server/test/`, `docs/api/`, `client/`, `mock/` or `package.json`, and do not add a dependency (write the middleware by hand; do not install `cors`). If you think a test is wrong, stop and tell me.
+
+Add one CORS middleware, used before the routes. It reads the allowed origin from `CORS_ORIGIN` through `config.js`. Only a request whose `Origin` is exactly equal to that value gets `Access-Control-Allow-Origin` set to that same value, with `Vary: Origin`, and for a preflight `OPTIONS` also `Access-Control-Allow-Methods` (the methods of the contract) and `Access-Control-Allow-Headers` (`Authorization, Content-Type`), answered with 204. Any other origin, and any request when `CORS_ORIGIN` is not set, gets no `Access-Control-*` header at all. Never `*`, never an echo of the request's origin, and a request with no `Origin` header is served as before.
+
+Done means: `npm test` in `server/` shows all the tests of `s3-cors.test.js` passing and only the test named `AUTH ignores claimed roles and authorizes the Executive token for an Executive-only route` still failing; `git diff --stat -- server/test docs/api server/package.json` shows nothing; `git status` shows only a change in `server/src/`.
