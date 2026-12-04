@@ -61,6 +61,77 @@ export function requireRole(...roles) {
   };
 }
 
+async function campaignById(id) {
+  const campaignResult = await query(
+    'SELECT id, name, club, description, instructions, opens_at, closes_at, status FROM campaigns WHERE id = $1', [id],
+  );
+  const campaign = campaignResult.rows[0];
+  if (!campaign) return undefined;
+  const positionResult = await query(
+    `SELECT p.id, d.name AS department, p.title, p.quota, p.description, p.requirements
+     FROM positions p JOIN departments d ON d.id = p.department_id
+     WHERE p.campaign_id = $1
+     ORDER BY CASE p.id
+       WHEN 'p-content' THEN 1
+       WHEN 'p-events' THEN 2
+       WHEN 'p-design' THEN 3
+       WHEN 'p-communications' THEN 4
+       ELSE 5
+     END, p.id`, [id],
+  );
+  return {
+    id: campaign.id, name: campaign.name, club: campaign.club, description: campaign.description,
+    instructions: campaign.instructions, opensAt: campaign.opens_at, closesAt: campaign.closes_at,
+    status: campaign.status, acceptingApplications: campaign.status === 'published', positions: positionResult.rows,
+  };
+}
+
+function createFields(body) {
+  const fields = {};
+  if (typeof body?.name !== 'string' || body.name.length < 1 || body.name.length > 120) fields.name = 'Name must be 1–120 characters.';
+  return fields;
+}
+
+function publishFields(campaign) {
+  const fields = {};
+  for (const field of ['name', 'club', 'description', 'instructions', 'opensAt', 'closesAt']) {
+    if (typeof campaign[field] !== 'string' || campaign[field].length === 0) fields[field] = 'This field is required.';
+  }
+  if (!Array.isArray(campaign.positions) || campaign.positions.length === 0) {
+    fields.positions = 'At least one position is required.';
+  } else {
+    campaign.positions.forEach((position, index) => {
+      for (const field of ['id', 'department', 'title', 'description', 'requirements']) {
+        if (typeof position[field] !== 'string' || position[field].length === 0) fields[`positions[${index}].${field}`] = 'This field is required.';
+      }
+      if (!Number.isInteger(position.quota) || position.quota <= 0) fields[`positions[${index}].quota`] = 'Quota must be a positive whole number.';
+    });
+  }
+  if (!fields.opensAt && !fields.closesAt && !(Date.parse(campaign.opensAt) < Date.parse(campaign.closesAt))) {
+    fields.closesAt = 'Closing date must be after opening date.';
+  }
+  return fields;
+}
+
+async function replaceCampaign(id, body) {
+  const fields = createFields(body);
+  if (Object.keys(fields).length) throw apiError(400, 'VALIDATION', 'Please fix the invalid fields.', fields);
+  const existing = await campaignById(id);
+  if (!existing) throw apiError(404, 'NOT_FOUND', `Campaign ${id} was not found.`);
+  if (existing.status !== 'draft') throw apiError(409, 'CONFLICT', `Campaign ${id} cannot be changed.`);
+  await query('UPDATE campaigns SET name = $1, club = $2, description = $3, instructions = $4, opens_at = $5, closes_at = $6 WHERE id = $7',
+    [body.name, body.club ?? null, body.description ?? null, body.instructions ?? null, body.opensAt ?? null, body.closesAt ?? null, id]);
+  await query('DELETE FROM positions WHERE campaign_id = $1', [id]);
+  await query('DELETE FROM departments WHERE campaign_id = $1', [id]);
+  for (const position of body.positions ?? []) {
+    const departmentId = `${id}:${position.department}`;
+    await query('INSERT INTO departments (id, campaign_id, name) VALUES ($1, $2, $3) ON CONFLICT (id) DO NOTHING', [departmentId, id, position.department ?? null]);
+    await query('INSERT INTO positions (id, campaign_id, department_id, title, quota, description, requirements) VALUES ($1, $2, $3, $4, $5, $6, $7)',
+      [position.id, id, departmentId, position.title ?? null, position.quota ?? null, position.description ?? null, position.requirements ?? null]);
+  }
+  return campaignById(id);
+}
+
 export function createApp() {
   const app = express();
   app.use(cors);
@@ -123,6 +194,46 @@ export function createApp() {
     } catch (error) {
       next(error);
     }
+  });
+
+  app.get('/api/campaigns/current', async (_request, response, next) => {
+    try {
+      const result = await query("SELECT id FROM campaigns WHERE status = 'published' ORDER BY id LIMIT 1");
+      const campaign = result.rows[0] && await campaignById(result.rows[0].id);
+      if (!campaign) throw apiError(404, 'NOT_FOUND', 'No current campaign was found.');
+      response.status(200).json(campaign);
+    } catch (error) { next(error); }
+  });
+
+  app.post('/api/campaigns', authenticate, requireRole('executive'), async (request, response, next) => {
+    try {
+      const fields = createFields(request.body);
+      if (Object.keys(fields).length) throw apiError(400, 'VALIDATION', 'Please fix the invalid fields.', fields);
+      const count = await query("SELECT COUNT(*)::integer AS count FROM campaigns WHERE id ~ '^c-[0-9]+$'");
+      const id = `c-${2026 + count.rows[0].count}`;
+      await query('INSERT INTO campaigns (id, name, club, description, instructions, opens_at, closes_at, status) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)',
+        [id, request.body.name, request.body.club ?? null, request.body.description ?? null, request.body.instructions ?? null, request.body.opensAt ?? null, request.body.closesAt ?? null, 'draft']);
+      if (request.body.positions) await replaceCampaign(id, request.body);
+      response.status(201).json(await campaignById(id));
+    } catch (error) { next(error); }
+  });
+
+  app.put('/api/campaigns/:id', authenticate, requireRole('executive'), async (request, response, next) => {
+    try { response.status(200).json(await replaceCampaign(request.params.id, request.body)); } catch (error) { next(error); }
+  });
+
+  app.post('/api/campaigns/:id/publish', authenticate, requireRole('executive'), async (request, response, next) => {
+    try {
+      const campaign = await campaignById(request.params.id);
+      if (!campaign) throw apiError(404, 'NOT_FOUND', `Campaign ${request.params.id} was not found.`);
+      if (campaign.status !== 'draft') throw apiError(409, 'CONFLICT', `Campaign ${campaign.id} is already ${campaign.status}.`);
+      const fields = publishFields(campaign);
+      if (Object.keys(fields).length) throw apiError(400, 'VALIDATION', 'Please fix the invalid fields.', fields);
+      const active = await query("SELECT 1 FROM campaigns WHERE status = 'published' LIMIT 1");
+      const status = active.rowCount ? 'queued' : 'published';
+      await query('UPDATE campaigns SET status = $1 WHERE id = $2', [status, campaign.id]);
+      response.status(200).json(await campaignById(campaign.id));
+    } catch (error) { next(error); }
   });
 
   app.use((_request, _response, next) => {
