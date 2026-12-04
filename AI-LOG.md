@@ -1138,3 +1138,18 @@ Rejected: nothing.
 What went wrong: nothing that I found in the assistant's work. Two of the three tests fail on an assertion (`true !== false`) because the server decides from `status` only; the third, about `acceptingApplications` sent in a request body, passes at once, because the code of Prompt T7 already ignores that field.
 
 By hand: ran `npm test` in `server/`: `tests 19`, `pass 16`, `fail 3` (the `AUTH` test that is red on purpose and the two R2 tests), `skipped 0`, `todo 0`; `git status` showed only the new test file; `git diff --stat -- server/src docs/api server/test/helpers.js` printed nothing.
+
+### 2026-12-04 — R1 tests: APP_TODAY inside the campaign window
+Tool: none.
+
+Asked for: nothing; I changed one line of a test by hand, after the assistant stopped at Prompt T9.
+
+Kept: the four tests of `r1-campaign.test.js`, with the same names, requests and assertions.
+
+Changed: in `server/test/r1-campaign.test.js` I changed `APP_TODAY` from `2026-11-18` to `2026-11-10`; I first added a line to `## Changes` of `docs/api/README.md` saying that the examples of `02-campaigns.md` assume a today inside the campaign window.
+
+Rejected: nothing.
+
+What went wrong: the assistant stopped at Prompt T9 because two tests contradicted each other on the same date. The R1 tests of Prompt T6 set `APP_TODAY=2026-11-18` and expected `acceptingApplications: true`; the R2 tests of Prompt T8 expected `false` on that date, because the seeded campaign closes on 2026-11-15. The R1 tests were wrong: the date was my prompt's choice (the example date of the assignment), and the examples of the contract describe an open campaign. I also first wrongly thought the R1 tests took `APP_TODAY` from my `.env`; I corrected that after searching the tests for `APP_TODAY`. This is a change of a test after it was committed, made with its reason in the commit message and without loosening any assertion; a copy of the first R1 test file run against the final code would fail on that one date.
+
+By hand: searched `server/test/` for `APP_TODAY`; changed the one line; ran `npm test` before and after: the same `pass 16`, `fail 3`; `git diff server/test/r1-campaign.test.js` showed only that line.
