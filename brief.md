@@ -218,6 +218,42 @@ Done means: npm test shows setup.test.js green and every earlier test still gree
 npm run seed twice in a row succeeds;
 git diff --stat -- server/test docs/api shows nothing.
 
+### Prompt L3: red tests cho file 05 (Schedule Generation & Edit)
+
+Read brief.md, CLAUDE.md (section "Server (PA#4)"), docs/api/README.md, docs/api/01-auth.md,
+docs/api/03-setup.md, docs/api/04-applications.md, docs/api/05-schedule.md, server/test/helpers.js,
+server/test/setup.test.js (for the style and patterns).
+
+Work only in server/test/. Create server/test/schedule.test.js. Do not edit helpers.js, sign-in.js
+or any other existing file. Do not touch server/src/, server/schema/, docs/api/, client/ or mock/.
+
+Write tests only. No code, no stubs, no fixtures in server/src/.
+Use node:test and the helpers exactly as setup.test.js does (startApi, resetDb, runSeed, lockDb).
+Sign in through the sign-in helper in server/test/sign-in.js.
+Every path, field name, status code, error code, id and message shape comes from 05-schedule.md and
+README.md. Invent nothing; if the contract is unclear on a point, skip that point and tell me.
+Every test name starts with SCHEDULE. Every test starts from resetDb + runSeed.
+Every test that checks a refusal (400, 401, 403, 404, 409) sends, in the same test, the request that
+must succeed (200), so the test cannot pass on a route that does not exist yet.
+
+Tests cover the schedule generation, editing, saving and confirmation rules (R5, R6, R7):
+1. SCHEDULE the Executive generates a draft schedule from shortlisted applications
+2. SCHEDULE generated draft follows the brief: only Shortlisted are scheduled, each has valid interviewer/slot/room
+3. SCHEDULE the Executive edits entry assignments (PATCH with slotId, room, interviewerId)
+4. SCHEDULE editing checks constraints: conflict detection when two entries share slot/interviewer/room
+5. SCHEDULE the Executive saves the draft without confirming
+6. SCHEDULE confirmation requires closed applications, all reviewed, all Shortlisted assigned, no conflicts
+7. SCHEDULE after confirmation, changing the schedule returns 409
+8. SCHEDULE only the Executive may generate, edit, save or confirm
+9. SCHEDULE unknown campaign id is 404
+10. SCHEDULE broken JSON is 400
+
+Add tests for any other rules 05-schedule.md states that these do not cover, and list those in your reply.
+No .skip, .only or todo.
+
+Done means: npm test runs schedule.test.js and every test in it fails on an assertion about a status code
+or a body, none by a sign-in failure, TypeError, syntax error or connection error. Report each test with
+its failure reason. git status shows only new files in server/test/.
 
 ## Member B — Nguyễn Hữu Tường (24127584)
 
