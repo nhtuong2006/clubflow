@@ -436,3 +436,13 @@ File `test/s5-upload.test.js`:
 - S5 a stored CV is served as `application/pdf`, never as HTML: after a valid application, `GET /api/applications/<id>/cv` as the Executive and as the owner gets 200 with `Content-Type: application/pdf`, the `Content-Disposition` of the contract and the same bytes that were uploaded; an HTML file stored under the name of a CV cannot be requested (nothing is served for a path the server did not make up, as the contract's 404 says).
 
 Done means: `npm test` in `server/` runs the new tests; every one of them fails with an assertion message (none crashes, none passes, none is skipped); `git status` shows only a new file in `server/test/`. Say in your answer which route each test uses and which header or field of the contract each assertion follows.
+
+#### Prompt T11, clarification (after the assistant stopped)
+
+Three answers to what you reported:
+
+1. You may extend `server/test/helpers.js`, only by adding, and only this: `startApi` also returns `uploadDir` (the absolute path of that run's `UPLOAD_DIR`), and the request helpers (`get`, `post`, ...) accept `{ raw: true }`, in which case `body` is the response bytes as a `Buffer`. Do not change what any existing helper returns or does when it is called as before: every earlier test must behave exactly as it does now. Tell me exactly which lines you changed.
+2. For "two uploads with the same file name", Student A applies for `p-events` the first time and for `p-design` the second time (Student A has A01 for `p-content` and A02 for `p-communications`, so `p-events` and `p-design` are the two positions that are free; the contract itself uses `p-design` for Student A in its "CV is too large" example).
+3. Everything else in Prompt T11 stays as it was.
+
+Done means: as in Prompt T11, and in addition `git diff server/test/helpers.js` shows only added lines and the tests that passed before still pass.
