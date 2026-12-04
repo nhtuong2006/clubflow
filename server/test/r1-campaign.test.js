@@ -5,7 +5,7 @@ import { lockDb, resetDb, runSeed, startApi } from './helpers.js';
 const environment = {
   DATABASE_URL: process.env.DATABASE_URL,
   JWT_SECRET: 'test-jwt-secret',
-  APP_TODAY: '2026-11-18',
+  APP_TODAY: '2026-11-10',
   CORS_ORIGIN: 'http://localhost:5173',
 };
 
