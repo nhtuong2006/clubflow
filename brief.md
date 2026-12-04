@@ -69,6 +69,82 @@ Never change a test, the contract or the seed to make something pass. If you thi
 
 ## Member A — Đào Duy Long (24127443)
 
+### Prompt L0: Sửa contract files 04, 05, 06 để chạy độc lập trên fresh seed
+
+Read brief.md, CLAUDE.md, docs/api/README.md and docs/api/03-setup.md, 04-applications.md,
+05-schedule.md, 06-assessments.md.
+
+Work only in docs/api/04-applications.md, 05-schedule.md and 06-assessments.md.
+Do not touch any other file (not 01, 02, 03, not README.md, not server/, client/, mock/).
+
+Goal: each of the three files must run on its own on a fresh seed. On a fresh seed the campaign
+c-2026 is published, A01 and A02 are submitted, no interview setup is saved, no schedule exists,
+and A25 does not exist.
+
+## Changes for 04-applications.md
+
+After the existing example "POST /api/applications/A02/note" and before "POST /api/applications/:id/decision",
+add a new section "## Shortlist A01 and A02 for the schedule examples".
+
+Add two decision examples:
+1. Shortlist A01: POST /api/applications/A01/decision with `{"status": "shortlisted"}`, answer 200 with A01 object showing `"status": "shortlisted"`.
+2. Shortlist A02: POST /api/applications/A02/decision with `{"status": "shortlisted"}`, answer 200 with A02 object showing `"status": "shortlisted"`.
+
+Write the full request (method, path, headers, body) and the full answer (status, headers, body) exactly
+in the format of the existing decision examples.
+
+## Changes for 05-schedule.md
+
+Delete the prose section "## State established before this file's examples" (lines ~44-57).
+
+In its place, add a new section "## Set up the state for this file's examples" with these requests,
+in this order, copied verbatim from the existing examples:
+
+1. The PUT of the interview setup (copy from 03-setup.md, line ~135-195): request + answer with the slot ids s-1, s-2, s-3.
+2. Shortlist A01 (copy from the new example you added to 04-applications.md above).
+3. Shortlist A02 (copy from the new example you added to 04-applications.md above).
+4. Create A25 as studentA (copy from 04-applications.md, line ~812-860): POST /api/applications with the p-events body, answer 201 with A25.
+
+The existing "## Shortlist A25 before generating" section (line ~60) stays unchanged and follows this block.
+
+## Changes for 06-assessments.md
+
+Replace the first paragraph (line ~3: "These examples start from the end state of `05-schedule.md`...")
+with: "These examples start from a fresh seed and run the full chain to establish a confirmed schedule."
+
+Add a new section "## Set up the state for this file's examples" with the whole chain of 05-schedule.md
+up to and including the confirmed schedule, copied verbatim and in this order:
+
+1. The setup block from 05 (the 4 requests above).
+2. Shortlist A25 (copy from 05-schedule.md, line ~65-100).
+3. Generate the draft (copy from 05, line ~148-230).
+4. PATCH e-02 to s-3 (copy from 05, line ~386-470).
+5. PATCH e-01 to s-2 + Room B-202 (copy from 05, line ~502-585).
+6. PATCH e-03 to s-1 + Room A-101 (copy from 05, line ~615-695).
+7. Close applications: PUT /api/campaigns/c-2026 with `"closesAt": "2026-11-14T00:00:00+07:00"` (copy from 05, line ~745-900).
+8. Confirm the schedule (copy from 05, line ~928-1000).
+
+Shorten each answer to its status line and the ids/fields that later examples need (e.g., keep slot ids, entry ids,
+status, but remove full entry arrays where not needed).
+
+The existing first example of 06 ("GET /api/interviews/mine", line ~82) stays unchanged and follows this block.
+
+## Changes lines
+
+Add one line under `## Changes` at the end of each of the three files, with today's date (run `date +%F`),
+saying: "Added setup requests at the top so the file runs on a fresh seed."
+
+## Rules
+
+- Copy requests verbatim from existing examples. Do not invent endpoints, fields, ids, bodies or error codes.
+- Do not change any existing example outside the blocks you add; only add blocks, replace the one preamble
+  and add Changes lines.
+- Ids (A25, e-01, e-02, e-03, s-1, s-2, s-3) must stay consistent.
+- In your reply list each section you added and the file and line of each request you copied.
+
+Done means: `git diff --stat` shows only 04-applications.md, 05-schedule.md and 06-assessments.md, each with
+a new Changes line. Each file starts with a "Set up the state" block that makes it runnable on a fresh seed.
+
 ### Prompt L1: red tests cho file 03
 
 Read brief.md, CLAUDE.md (section "Server (PA#4)"), docs/api/README.md, docs/api/01-auth.md,
