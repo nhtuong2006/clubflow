@@ -344,3 +344,25 @@ Make the tests of `r2-open.test.js` pass. Work only in `server/src/`. Do not tou
 `acceptingApplications` must be decided by the server from the campaign's `status`, its `opensAt` and `closesAt`, and today's date, as the contract and the tests say. Today comes from `APP_TODAY` in `config.js` (a date such as `2026-11-18`); if it is not set, today is the server's current date. Put the rule in one function (for example `isAcceptingApplications(campaign)`) in its own small module, because the application checks of R2 and the confirmation check of R7 will use it later. Nothing else changes: every other answer of the campaign routes stays as it is, and the R1 tests keep passing.
 
 Done means: `npm test` in `server/` shows all the tests of `r2-open.test.js` and `r1-campaign.test.js` passing and only the test named `AUTH ignores claimed roles and authorizes the Executive token for an Executive-only route` still failing, none skipped, none todo; `git diff --stat -- server/test docs/api server/package.json server/schema` shows nothing; `git status` shows changes only in `server/src/`.
+
+### Prompt T10 — red tests for R2 (an application is checked before it is stored) and R3 (one application per position)
+
+Read `brief.md`, `CLAUDE.md` (section "Server (PA#4)"), `docs/api/README.md`, `docs/api/04-applications.md` (above all `POST /api/applications`, `GET /api/applications/mine` and `GET /api/applications/stats`), the file of `docs/api/` that lists the club's interview slots (the interview setup), `server/test/helpers.js` and `server/test/r2-open.test.js`. Work only in `server/test/`.
+
+Write tests only. Do not write or change code in `server/src/`, and do not change `docs/api/`. Take every route, field, status and example from the contract; if the contract does not say something a test needs, stop and ask me. Each test name starts with its id. Each test that checks a refusal also sends, in the same test, the request that must succeed. Use `lockDb`, `resetDb`, `runSeed` and `startApi` the way the other tests do, with `APP_TODAY` set in `env` by each test (`2026-11-10` unless the test says otherwise); do not change `helpers.js` (if you need a change, stop and tell me). No `.skip`, `.only` or `todo`. A test must not depend on the developer's `.env` except for `DATABASE_URL`.
+
+The seed state is the one of the contract: 24 applications A01–A24 (Student A has A01 and A02; Student B has A05 for `p-design`), the next new application is A25, the club's slots include `s-1`, `s-2` and `s-3`. Build every PDF in the test (it starts with `%PDF-`).
+
+File `test/r2-apply.test.js`:
+- R2 a valid application of Student A for `p-events` gets 201 in the Applicant view (id `A25`, status `submitted`, no `note`, the availability sent); then `GET /api/applications/mine` as Student A lists it, and `GET /api/applications/stats` as the Executive says `total` 25.
+- R2 each wrong field gets 400 `VALIDATION` with a message for that field in `error.fields`, and nothing is stored (the stats `total` stays 24 after every refusal): `studentId` empty and of 21 characters; `studentEmail` that is not an e-mail; `phone` empty and of 21 characters; `statement` of 301 words; `availability` that is not a JSON array, an empty array, or has a slot id that is not one of the club's slots; a `positionId` that is not in the campaign; a `campaignId` that is not the current campaign. In the same test, a statement of exactly 300 words with valid fields gets 201.
+- R2 a CV of 5 MB plus one byte that starts with `%PDF-` gets 400 with a message in `fields.cv` and nothing is stored; in the same test a CV of 1 MB gets 201.
+- R2 with `APP_TODAY=2026-11-18` (the seeded campaign is closed) a valid application gets 409 `CONFLICT` with the closed-campaign message and nothing is stored; in the same test, the same request on a server started with `APP_TODAY=2026-11-10` gets 201 (start two servers on the same database, as `r2-open.test.js` does).
+- R2 only an Applicant applies: the Executive and an Interviewer get 403, a request without a token gets 401, nothing is stored; in the same test Student A's request gets 201.
+
+File `test/r3-one-per-position.test.js`:
+- R3 Student A applying for `p-content` again gets 409 with `error.existingId` `A01`, and for `p-communications` `A02`; in the same test applying for `p-events`, another position of the same campaign, gets 201, and only that request changed the stats `total`.
+- R3 the check is per applicant: Student B (who has A05 for `p-design`) applying for `p-design` gets 409 with `existingId` `A05`, and in the same test applying for `p-content` gets 201.
+- R3 two identical applications of Student A for `p-events` sent at the same time (`Promise.all`) give exactly one 201 and one 409, and the stats `total` is 25.
+
+Done means: `npm test` in `server/` runs the new tests; every one of them fails with an assertion message (none crashes, none passes, none is skipped); `git status` shows only new files in `server/test/`. Say in your answer which route each test uses and which seed values each test assumes.
