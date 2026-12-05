@@ -1726,3 +1726,19 @@ Rejected: Nothing.
 What went wrong: The tests of T20 were red for a wrong reason: freshApi() did not return the Executive, so the requests went out without a token and the server answered 401 where the test expected 400. I checked the T20 result only by seeing that the tests were red on assertions and did not read the message of each test, so I did not catch it. The assistant that wrote the code of T21 found it and stopped instead of changing the code, which was right, because the contract puts 401 before 400.
 
 By hand: Nothing. I wrote Prompt T22 in brief.md and committed it before sending, and checked the table of the assistant against the output of npm test.
+
+### 2026-12-05 — Code for R8: record a result, publish the results, notifications (T21)
+
+Tool: Claude Sonnet 5.5, "Follow Prompt T21 in brief.md." and then "The tests are fixed in T22. Continue Prompt T21."
+
+Asked for: Code in server/src/ (and server/schema/03-results.sql if needed) for PUT /api/applications/:id/result, POST /api/campaigns/:id/results/publish and GET /api/notifications, and the result and resultPublished fields in the views by role, so that the tests of T20 pass. No change to tests, docs/api or the seed.
+
+Kept: [The code of the assistant as it was. Confirm.] [From its answer: what it added to the schema and why, and which stored value it reads for the publication.] npm test after it: all tests pass, including the earlier ones.
+
+Changed: Nothing by hand.
+
+Rejected: Nothing.
+
+What went wrong: The first attempt stopped at once because of the defect in the tests of T20 (see the entry of T22). It made no change.
+
+By hand: I sent the first and the second message, and ran npm test after each.
