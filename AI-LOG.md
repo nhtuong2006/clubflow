@@ -1350,3 +1350,18 @@ Rejected: nothing.
 What went wrong: nothing that I found in the assistant's code. One of my own tests failed after this request: the S1 test of Prompt T4 expected the `users` table to have exactly 5 rows, and the seed of this request, which I asked to make the 22 other applicants as users, made it 26. The test was too strict, not the code; I changed it by hand in a separate commit with its reason (see the entry "S1 test: the users table is compared with itself, not with five rows"). Two parts of the request are left for later requests on purpose: the internal note of A01 in the seed, and the CV files of the 24 seeded applications. Because `GET /api/applications/:id/cv` already checks who may read a CV (the Executive and the owner only), the S4 tests for it that I write later may pass at once, as the S1 sign-in tests did.
 
 By hand: ran `npm test` in `server/`: every test of `r2-apply`, `r3-one-per-position`, `s5-upload`, `r2-open`, `r1-campaign`, S1, S2, S3 and the seed passes, and the only one of mine that still fails is `AUTH ignores claimed roles and authorizes the Executive token for an Executive-only route` (it waits for the list route), `skipped 0`, `todo 0`; ran `npm run seed` twice, both without error; started the server and asked `GET /api/applications/stats` as the Executive: `total` 24, `submitted` 2, `shortlisted` 0, `rejected` 22, `totalApplicants` 23, as in the contract; `git diff --stat -- server/test docs/api server/package.json` printed nothing before I committed.
+
+### 2026-12-05 — Prompt T13: red tests for R4, the note, and reading one application
+Tool: Claude Sonnet 5.5.
+
+Asked for: tests only, in `server/test/`, from `docs/api/04-applications.md`: the Executive reads A01 and A02 as the contract shows (with the seeded note on A01), shortlisting or rejecting A01 changes only A01, the internal note stays with the application it was written on, a wrong decision or note is refused and nothing changes, and only the Executive decides or writes a note; each refusal paired with the request that must succeed. The lock after the schedule is confirmed was left out on purpose, because it needs the confirmation of Long's part. Each test had to fail on an assertion. (Full prompt: brief.md, Prompt T13, committed before I sent it.)
+
+Kept: `r4-decision.test.js` (6 tests), the only file the assistant added.
+
+Changed: nothing by hand.
+
+Rejected: nothing.
+
+What went wrong: nothing that I found in the assistant's work. The tests assume the seeded note on A01 and the routes to read one application, to write a note and to decide, which the server does not have yet, so they fail on an assertion (`404 !== 200` and similar) until the code of the next request.
+
+By hand: ran `npm test` in `server/`: every new R4 test fails on an assertion, none crashes, `skipped 0`, `todo 0`; the earlier tests of mine still pass, except `AUTH ignores claimed roles and authorizes the Executive token for an Executive-only route`, which waits for the list route; `git status` showed only the new test file; `git diff --stat -- server/src docs/api server/test/helpers.js` printed nothing; compared the routes used in the tests with `docs/api/04-applications.md`.
