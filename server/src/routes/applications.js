@@ -9,6 +9,7 @@ import { isAcceptingApplications } from '../campaign-state.js';
 import { query } from '../db.js';
 import { authenticate, requireRole } from '../middleware.js';
 import { applicationsListRouter } from './application-list.js';
+import { isScheduleConfirmed } from '../schedule-state.js';
 
 const MAX_CV_BYTES = 5 * 1024 * 1024;
 const defaultUploadDirectory = join(dirname(fileURLToPath(import.meta.url)), '..', 'uploads');
@@ -175,12 +176,17 @@ router.post('/api/applications/:id/note', authenticate, requireRole('executive')
 
 router.post('/api/applications/:id/decision', authenticate, requireRole('executive'), async (request, response, next) => {
   try {
+    const application = await rowForId(request.params.id);
+    if (!application) throw apiError(404, 'NOT_FOUND', 'Application was not found.');
     const body = request.body ?? {};
     const fields = {};
     if (body.status !== 'shortlisted' && body.status !== 'rejected') {
       fields.status = 'Status must be shortlisted or rejected.';
     }
     if (Object.keys(fields).length) throw apiError(400, 'VALIDATION', 'Please fix the invalid fields.', fields);
+    if (await isScheduleConfirmed(application.campaign_id)) {
+      throw apiError(409, 'CONFLICT', 'The schedule has been confirmed; decisions are locked.');
+    }
     const updated = await query('UPDATE applications SET status = $1 WHERE id = $2 RETURNING id', [body.status, request.params.id]);
     if (!updated.rows[0]) throw apiError(404, 'NOT_FOUND', 'Application was not found.');
     response.json(applicationView(await rowForId(request.params.id), 'executive'));
