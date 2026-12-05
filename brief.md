@@ -354,6 +354,55 @@ assertions and no earlier test regresses; until then the R6 tests fail only at t
 setup step (decision endpoint 404). npm run seed twice in a row succeeds; git
 diff --stat -- server/test docs/api shows nothing.
 
+### Prompt L7: red tests for R7 (Schedule Confirmation)
+
+Read brief.md, CLAUDE.md, docs/api/README.md, docs/api/05-schedule.md (confirm and
+save sections), docs/api/02-campaigns.md and docs/api/04-applications.md (the
+endpoints that must answer 409 after confirmation), and server/test/r6-edit.test.js
+(for the style and the state-building helpers).
+
+Work only in server/test/. Create server/test/r7-confirm.test.js (reuse
+server/test/sign-in.js). Do not edit helpers.js, sign-in.js or any other existing
+file. Do not touch server/src/, server/schema/, docs/api/, client/ or mock/.
+
+Tests only; no code in server/src/. Each test name starts with "R7 ". Every test
+starts from resetDb + runSeed and builds its own state through the API up to the
+point it needs: save the setup (PUT /api/campaigns/:id/interview-setup), shortlist
+(POST /api/applications/:id/decision), close applications as the contract shows
+(PUT /api/campaigns/:id with an earlier closesAt), generate
+(POST /api/campaigns/:id/schedule/generate), and resolve entries
+(PATCH /api/schedule/entries/:id). Every test that checks a refusal also sends,
+in the same test, the request that must succeed.
+
+Tests, one per rule the contract states:
+
+1. R7 confirm is refused with 409 naming the campaign or applications while
+   applications are still open (acceptingApplications true).
+2. R7 confirm is refused with 409 naming the applications while one is still
+   submitted (not reviewed).
+3. R7 confirm is refused with 409 naming the entries while one is Unassigned or
+   in Conflict.
+4. R7 confirm succeeds when every condition holds: applications closed, every
+   application reviewed, every Shortlisted application validly assigned, no
+   Conflict — the answer is the confirmed schedule (state "confirmed", all
+   entries "confirmed", reason null).
+5. R7 after confirmation a PATCH of an entry, a second generate (with
+   confirm: true in the body), a PUT of the interview setup and a save
+   (POST /api/campaigns/:id/schedule/save) all answer 409.
+6. R7 after confirmation a PUT of the campaign and a decision on an
+   application answer 409.
+7. R7 only the Executive may confirm: build the state so confirm would
+   succeed, then no token 401, studentA and int-content 403, and the
+   Executive's confirm 200 in the same test.
+
+No .skip, .only or todo.
+
+Done means: npm test runs r7-confirm.test.js and every test in it fails on a
+status or body assertion (404 on POST /api/campaigns/:id/schedule/confirm, which
+is not implemented yet), none on a sign-in error, TypeError, syntax error or a
+setup step. Report each test's failure reason. git status shows only
+r7-confirm.test.js as a new file.
+
 ## Member B — Nguyễn Hữu Tường (24127584)
 
 ### Prompt T1 — server skeleton and test helper
