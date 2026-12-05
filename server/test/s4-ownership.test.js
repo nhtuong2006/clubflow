@@ -102,7 +102,8 @@ test('S4 application mine lists only the caller’s applications', async (t) => 
   const studentB = await token(api, 'studentb@clubflow.test', 'studentb-demo');
   const mineA = await api.get('/api/applications/mine', { token: studentA, raw: true });
   assert.equal(mineA.status, 200); assertNoNote(mineA);
-  assert.ok(bodyOf(mineA).items.every((item) => item.applicantId === 'u-studenta'));
+  const studentAItemIds = new Set(bodyOf(mineA).items.map((item) => item.id));
+  assert.ok(studentAItemIds.has('A01') && studentAItemIds.has('A02'));
   const mineB = await api.get('/api/applications/mine', { token: studentB, raw: true });
   assert.equal(mineB.status, 200); assertNoNote(mineB);
   const studentAIds = new Set(bodyOf(mineA).items.map((item) => item.id));

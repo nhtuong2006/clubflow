@@ -120,11 +120,31 @@ export const router = express.Router();
 router.get('/api/applications/mine', authenticate, requireRole('applicant'), async (request, response, next) => {
   try {
     const result = await query(
-      `SELECT a.*, p.title AS position_title, u.name AS applicant_name FROM applications a
-       JOIN positions p ON p.campaign_id = a.campaign_id AND p.id = a.position_id JOIN users u ON u.id = a.applicant_id
-       WHERE a.applicant_id = $1 ORDER BY a.submitted_at, a.id`, [request.user.id],
+      `SELECT a.id, a.campaign_id, a.position_id, p.title AS position_title,
+              a.submitted_at, a.status, a.result, a.result_published,
+              se.start_time AS interview_start, se.end_time AS interview_end, se.room AS interview_room
+       FROM applications a
+       JOIN positions p ON p.campaign_id = a.campaign_id AND p.id = a.position_id
+       LEFT JOIN schedule_entries se ON se.application_id = a.id AND se.status = 'confirmed'
+       LEFT JOIN schedules s ON s.campaign_id = a.campaign_id AND s.state = 'confirmed'
+         AND se.campaign_id = s.campaign_id
+       WHERE a.applicant_id = $1
+       ORDER BY a.submitted_at, a.id`,
+      [request.user.id],
     );
-    response.json({ items: result.rows.map(applicationView) });
+    const items = result.rows.map((row) => ({
+      id: row.id,
+      campaignId: row.campaign_id,
+      positionId: row.position_id,
+      positionTitle: row.position_title,
+      submittedAt: row.submitted_at,
+      status: row.status,
+      interview: (row.interview_start && row.interview_end && row.interview_room)
+        ? { start: row.interview_start, end: row.interview_end, room: row.interview_room }
+        : null,
+      result: row.result_published ? row.result ?? null : null,
+    }));
+    response.json({ items });
   } catch (error) { next(error); }
 });
 
