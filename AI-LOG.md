@@ -1646,3 +1646,19 @@ Rejected: Nothing.
 What went wrong: Nothing that I saw. For the record, the lock was missing because the decision route of T14 was written before Long's R7 existed; the R7 test is what showed the gap, not a test of mine.
 
 By hand: Nothing.
+
+### 2026-12-05 — Red tests for S4 ownership (T18)
+
+Tool: Claude Sonnet 5.5, "Follow Prompt T18 in brief.md." and then "Continue Prompt T18 with the clarification for T18 in brief.md."
+
+Asked for: Tests only, in server/test/, for S4: studentB cannot read A01 or its CV, no token gives 401, an applicant and an interviewer cannot write a note, decide, list the applications or confirm the schedule, GET /api/applications/mine lists only the caller's applications, the fields of GET /api/applications/A01 per role (no note for an applicant, no note, studentEmail, phone, availability or result for an interviewer), the CV answer is a PDF, and SQL text in the id gives 404. Each refusal is paired with a request that must succeed. The two S4 tests of Long in assessments.test.js were not to be repeated.
+
+Kept: The test file as written, test/s4-ownership.test.js, helpers.js. Confirm or list what you changed. npm test ran as expected: the S4 tests that need the CV of a seeded application or the interviewer view of A01 fail on assertions, none crashed, none is skipped. The only other red tests are the two S4 tests of Long.
+
+Changed: After the assistant stopped, I allowed one additive change in server/test/helpers.js through a clarification in brief.md: runSeed accepts { env }, and startApi uses env.UPLOAD_DIR when a test gives one. [Confirm that the diff only adds lines and that every earlier test kept its result.]
+
+Rejected: Nothing.
+
+What went wrong: The assistant stopped before writing the tests. My prompt asked for tests of the CV of seeded applications, but the seed sets cv_filename to null for every application and creates no PDF, and runSeed could not share UPLOAD_DIR with the server. I wrote the prompt without checking the seed and the helper. I fixed it with a clarification (committed before my answer) and decided that the seed will write a small PDF per seeded application in the next prompt, as the contract implies when it shows the Executive downloading the CV of A01.
+
+By hand: I wrote the clarification in brief.md, committed it. I committed helpers.js in its own commit and told Long about the change in a message.
