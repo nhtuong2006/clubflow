@@ -583,6 +583,50 @@ passes (201) and "5 MB + 1 byte is refused" still passes (400 or 413),
 and no other test regresses. git diff --stat -- server/test docs/api
 shows nothing.
 
+### Prompt L12: red tests for the shape of GET /api/applications/mine
+
+Read brief.md, CLAUDE.md (section "Server (PA#4)"), docs/api/README.md,
+docs/api/04-applications.md (the section GET /api/applications/mine and its
+examples), docs/api/05-schedule.md (the section "What the applicant sees once
+confirmed"), docs/api/06-assessments.md (the example of GET /api/applications/mine
+after the results are published), server/test/helpers.js, and
+server/test/assessments.test.js.
+Work only in server/test/.
+
+The contract-check shows that GET /api/applications/mine answers every item with
+the whole application object (it adds applicantId, applicantName, studentId,
+studentEmail, phone, statement, availability), while the contract lists only a
+few fields per item. No test of ours checks the shape of an item. Write tests
+only, in a new file test/api-applications-mine.test.js. Do not change server/src/,
+docs/api/ or helpers.js (if you need a change, stop and tell me). Take the exact
+list of fields of an item from the contract; if the contract does not say what a
+test needs, stop and ask me. Test names start with API. Each refusal is in the
+same test as a request that must succeed. Use lockDb, resetDb, runSeed, startApi
+as the other tests do, APP_TODAY 2026-11-10 where an open campaign is needed and
+2026-11-18 where it must be closed. Build states through the API, the way
+assessments.test.js does; do not edit the seed. No .skip, .only, todo.
+
+Tests:
+- API on the seed, Student A gets 200 with { "items": [...] } that has exactly
+  A01 and A02; each item has exactly the keys of the contract (compare the sorted
+  list of keys of the item with the list of the contract, so that an extra key
+  fails the test) and none of applicantId, applicantName, studentId, studentEmail,
+  phone, statement, availability, note, assessment, resultPublished; the values of
+  A01 are those of the seed (position, status, submittedAt, interview null,
+  result null).
+- API once the schedule is confirmed, each item has interview as an object with
+  exactly start, end, room (as the example of the contract shows), and result null;
+  the keys of the item are still exactly those of the contract.
+- API once the results are published, each item has result pass or fail as
+  recorded, and the keys of the item are still exactly those of the contract.
+- API only an Applicant lists: the Executive and an Interviewer get 403, no token
+  401, in the same test Student A gets 200; Student B's list has none of Student
+  A's ids.
+
+Done means: npm test in server/ runs the new file; the shape tests fail at an
+assertion about the extra keys (not because of a missing token, an undefined value
+or a crash), none is skipped; git status shows only the new file in server/test/;
+git --no-pager diff --stat -- server/src docs/api server/test/helpers.js is empty.
 
 ## Member B — Nguyễn Hữu Tường (24127584)
 
