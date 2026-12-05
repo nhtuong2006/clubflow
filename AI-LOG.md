@@ -1305,3 +1305,18 @@ Rejected: nothing.
 What went wrong: nothing that I found in the assistant's work. The availability checks need the club's slots (`s-1`, `s-2`, `s-3`), which come from Long's interview setup and are not in the seed yet, so those tests also wait for his part before they can pass.
 
 By hand: ran `npm test` in `server/`: `tests 27`, `pass 18`, `fail 9` (the `AUTH` test that is red on purpose, the 5 R2 tests and the 3 R3 tests), `skipped 0`, `todo 0`; the new tests fail on an assertion (`404 !== 201`, `404 !== 400`, `404 !== 409`, `404 !== 403`, and `0 !== 1` for the simultaneous submissions), none crashes; the 3 tests of `r2-open.test.js` and the 4 R1 tests still pass; `git status` showed only the new test files.
+
+### 2026-12-04 — Prompt T11: red tests for S5 (uploads)
+Tool: Claude Sonnet 5.5.
+
+Asked for: tests only, in `server/test/`, for S5: a PDF of 5 MB plus one byte and an HTML file named `cv.pdf` sent as `application/pdf` are refused and nothing is stored, a real PDF named `../../index.js` is stored under a name the server makes up inside `UPLOAD_DIR`, and a stored CV is served as `application/pdf` with the bytes that were uploaded; each refusal paired with the request that must succeed. Each test had to fail on an assertion. (Full prompt: brief.md, Prompt T11 and its clarification, committed before I sent them.)
+
+Kept: `s5-upload.test.js` (4 tests), and the additive change to `test/helpers.js` that I allowed: `startApi` also returns `uploadDir`, and the request helpers accept `{ raw: true }` to return the response bytes.
+
+Changed: nothing by hand.
+
+Rejected: nothing.
+
+What went wrong: the gap was in my prompt, not in the assistant. I asked the tests to check that the stored file lies inside the server's `UPLOAD_DIR` and that the downloaded bytes are the uploaded ones, but `helpers.js` showed only the names of the stored files and read every non-JSON answer as text; I also did not say which second position Student A may apply for (the first is `p-events`, and a second application for it must conflict). The assistant stopped and told me instead of guessing. I answered in a clarification committed in brief.md before I sent it: the helper may be extended by adding only, and the second application is for `p-design`, the other free position of Student A in the contract. I committed Prompt T11 and its clarification (0c53e96, 967f32d) after I had sent them to the assistant, not before as the brief says; I noticed it from the commit times when I filled in this entry. The text in brief.md is the text I sent.
+
+By hand: ran `npm test` in `server/`: every new S5 test fails on an assertion, none crashes, `skipped 0`, `todo 0`, and the tests that passed before (S1, S2, S3, R1, `r2-open`, SEED, the setup tests of Long) still pass; read `git diff server/test/helpers.js`: only added lines; `git status` showed only `helpers.js` and the new test file; `git diff --stat -- server/src docs/api` printed nothing.
