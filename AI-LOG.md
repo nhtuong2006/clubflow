@@ -1093,6 +1093,38 @@ test setup, not sign-in errors, TypeErrors or syntax errors. I checked the test 
 failure is a status assertion, and each test builds its own state through the API.
 `git status` shows r6-edit.test.js as the only new file.
 
+### 2026-12-05 — Implement R6 (Schedule Editing) - L6
+Tool: Kiro (agentic session in the repository).
+
+Asked for: implement PATCH /api/schedule/entries/:id in server/src/routes/schedule.js:
+Executive-only, 404 unknown entry, 400 with a message per field (interviewer not on the
+position, slot outside the interviewer's or applicant's availability, room outside the
+fixed list), persist then recompute all entry statuses, answer with the whole schedule;
+conflict detection shared with generate, not copied. (Full prompt: brief.md, Prompt L6,
+committed before execution.)
+
+Kept: the PATCH handler and the shared recomputeEntryStatuses function as written. It
+marks both overlapping entries conflict with reasons naming each other (applicant, then
+interviewer, then room). A 409 guard answers when the schedule is confirmed. No schema
+change was needed: schedule_entries already had every column the tests use.
+
+Changed: nothing by hand. In generate (same file, my route) the first-fit no longer
+skips a slot when the applicant is already busy, so A02 is placed at s-1 and the
+recheck marks the overlap — the contract and R6 test 1 require this. Added the
+contract's 409 on generate when a draft exists without confirm: true or the schedule
+is confirmed. Also fast-forwarded main to origin (Tường's R4 decision endpoint,
+commit 4652632) because the R6 test setup depends on it.
+
+Rejected: nothing. Two remaining failures are outside my files and fail identically
+without my change, so I stopped and reported instead of touching them: AUTH (needs
+GET /api/applications, Tường's route) and S5 (exactly 5 MB refused with 400; upload
+handling lives in applications.js). Both are Tường's work.
+
+By hand: I ran `npm test`: all 6 R6 tests green, all 11 R5 tests green, AUTH/SEED/SETUP
+suites green; 2 pre-existing failures (AUTH list, S5 5 MB edge) in Tường's files.
+I ran `npm run seed` twice: succeeds both times. `git diff --stat -- server/test docs/api`
+shows nothing. The only modified file is server/src/routes/schedule.js.
+
 ### Member B — Nguyễn Hữu Tường (24127584)
 
 ### 2026-12-02 — Draft of brief.md for PA#4
