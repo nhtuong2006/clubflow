@@ -1678,3 +1678,19 @@ Rejected: Nothing.
 What went wrong: The first run of the code made the test "R4 Executive and owner read the role-filtered A01 and A02 application views" fail: the answer of the Executive had no result key. The allowed-field list left out a field with no value, while the contract lists result, interview and assessment as null in the example. My prompt said "exactly the fields of the contract" and did not say that a listed field with no value must be present as null. I found it by running the whole suite before committing, and fixed it with a clarification in brief.md. In the same run a test of Long, S4 as int-comms, failed with 404 for the CV of A01; that was a fault of the test setup, not of this code (see the next entry).
 
 By hand: I wrote the clarification, committed it and answered the assistant.
+
+### 2026-12-05 — assessments.test.js seededApi shares one upload directory (by hand)
+
+Tool: none
+
+Asked for: Nothing; I changed the function seededApi in server/test/assessments.test.js, a file of Long, by hand.
+
+Kept: All assertions of the file as they were.
+
+Changed: seededApi now creates one temporary directory, passes it as UPLOAD_DIR to lockDb, resetDb, runSeed and startApi, and removes it when the test ends. Before, runSeed wrote the seeded CVs into the UPLOAD_DIR of .env while startApi gave the server its own temporary directory, so the test "S4 as int-comms..." got 404 for GET /api/applications/A01/cv as int-content. the file now passes: node --test test/assessments.test.js.
+
+Rejected: Nothing.
+
+What went wrong: The CV of A01 could not be found because the seed and the server used two directories; the seed has written CV files only since T19, so the test setup of Long never had to share one.
+
+By hand: The whole change, as above.
