@@ -547,3 +547,23 @@ Write the code that makes those tests pass. Work in `server/src/` and `server/sc
 6. Every query takes request data as parameters. The role comes from the verified token only. One error handler, in the error shape of `docs/api/README.md`, no stack trace in any answer. Do not implement anything else of the contract for applications (the list, one application, the note, the decision, the export): they come in later requests with their tests first.
 
 Done means: `npm test` in `server/` shows every test of `r2-apply`, `r3-one-per-position`, `s5-upload`, `r2-open`, `r1-campaign`, the seed and the setup tests of Long passing and only the test named `AUTH ignores claimed roles and authorizes the Executive token for an Executive-only route` still failing (it waits for the list route), none skipped, none todo; `npm run seed` twice in a row both exit 0; `git diff --stat -- server/test docs/api server/package.json` shows nothing; `git status` shows changes only in `server/src/` and `server/schema/`.
+
+### Prompt T13 — red tests for R4 (a decision changes one application), the note, and reading one application
+
+Read `brief.md`, `CLAUDE.md` (section "Server (PA#4)"), `docs/api/README.md`, `docs/api/04-applications.md` (above all `GET /api/applications/:id`, `POST /api/applications/:id/note`, `POST /api/applications/:id/decision` and their examples), `server/test/helpers.js` and `server/test/r3-one-per-position.test.js`. Work only in `server/test/`.
+
+Write tests only. Do not write or change code in `server/src/`, and do not change `docs/api/`. Take every route, field, status and example from the contract; if the contract does not say something a test needs, stop and ask me. Each test name starts with its id. Each test that checks a refusal also sends, in the same test, the request that must succeed. Use `lockDb`, `resetDb`, `runSeed` and `startApi` the way the other tests do, with `APP_TODAY` set to `2026-11-18` in `env` by each test; do not change `helpers.js` (if you need a change, stop and tell me). No `.skip`, `.only` or `todo`. A test must not depend on the developer's `.env` except for `DATABASE_URL`.
+
+The seed state is the one of the contract: A01 (Student A, `p-content`) and A02 (Student A, `p-communications`) are `submitted`; the seed has put the internal note of the first example of `GET /api/applications/A01` on A01 and none on A02.
+
+File `test/r4-decision.test.js`:
+- R4 the Executive reads A01 and A02 as the contract shows (`GET /api/applications/:id`): every field of the example, the seeded note on A01 and `note: null` on A02, `interview`, `result`, `assessment` null and `resultPublished` false; the `statement` is a non-empty string. Student A, as the owner, reads A01 with the fields of the applicant example and without any `note` key; an unknown id gets 404 `NOT_FOUND`.
+- R4 shortlisting A01 changes only A01: the answer is the updated application with status `shortlisted` and A01's note unchanged; A02 is still `submitted` with the same note; the stats say `submitted` 1, `shortlisted` 1, `rejected` 22; in the same test shortlisting A02 then works on its own.
+- R4 rejecting A01 changes only A01 in the same way (A02 stays `submitted`, the stats say `submitted` 1, `shortlisted` 0, `rejected` 23).
+- R4 the internal note stays with the application it was written on: after `POST /api/applications/A02/note` with a text, A02 shows that text and A01 still shows the seeded note; deciding A01 and then A02 leaves each note on its own application; `note: null` clears the note of A02 only.
+- R4 a wrong decision is refused and nothing changes: `status` `approved`, a missing `status` and a body that is not valid JSON get 400 (`VALIDATION` with `error.fields.status`, and `INVALID_JSON`); a missing or wrong `note` field gets 400 `VALIDATION`; an unknown application id gets 404 on both routes; in the same test a valid decision gets 200 and A02 is still `submitted`.
+- R4 only the Executive decides or writes a note: Student A and an Interviewer get 403 and a request without a token 401 on both routes, and A01 is still `submitted` with its seeded note afterwards; in the same test the Executive's request gets 200.
+
+Do not test the lock after the schedule is confirmed (it needs the confirmation of Long's part).
+
+Done means: `npm test` in `server/` runs the new tests; every one of them fails with an assertion message (none crashes, none passes, none is skipped); `git status` shows only a new file in `server/test/`. Say in your answer which route each test uses and which seed values each test assumes.
