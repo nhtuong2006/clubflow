@@ -1311,6 +1311,26 @@ By hand: I ran `npm test`:
 npm run seed twice: succeeds. git diff --stat -- server/test docs/api: nothing.
 The new/modified files: 03-schedule.sql, assessments.js, app.js.
 
+### 2026-12-05 — Fix S5 multer file-size boundary - L11
+Tool: Kiro (agentic session in the repository).
+
+Asked for: fix S5 test failure — exactly 5 MB PDF was refused (400) instead
+of accepted (201). Root cause: Multer rejects when bytesWritten >= fileSize,
+so limits: { fileSize: MAX_CV_BYTES } blocked exactly 5 MB before the manual
+validation check ran. Fix: change multer limit to MAX_CV_BYTES + 1 so the
+manual check (file.buffer.length > MAX_CV_BYTES) is the sole enforcer.
+(Full prompt: brief.md, Prompt L11, committed before execution.)
+
+Changed: server/src/routes/applications.js — one line:
+  limits: { fileSize: MAX_CV_BYTES } → limits: { fileSize: MAX_CV_BYTES + 1 }
+
+Rejected: nothing.
+
+By hand: I ran `npm test`: 111 total tests, 111 pass, 0 fail, 0 skipped.
+S5 "exactly 5 MB is accepted" (201): passes. S5 "5 MB + 1 byte is refused"
+(400/413): still passes — manual check catches it.
+git diff --stat -- server/test docs/api: nothing.
+
 ### Member B — Nguyễn Hữu Tường (24127584)
 
 ### 2026-12-02 — Draft of brief.md for PA#4
