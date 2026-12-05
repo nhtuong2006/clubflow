@@ -1841,3 +1841,13 @@ Rejected: Nothing.
 What went wrong: Nothing that I saw in this request. Add what the assistant interpreted in the contract, from its answer, if it said so: for example the removal of a position without applications.
 
 By hand: I sent the prompt after committing it, ran npm test in a clean window, checked git status and the diff of server/test, docs/api and the seed (empty), and then ran the contract-check again.
+
+### 2026-12-06 — 06-assessments: the setup examples end with … (by hand)
+Tool: none
+Asked for: nothing; I changed docs/api/06-assessments.md by hand.
+Kept: every field the contract promises; the answers of the server are right per the object definitions at the top of the file, only the examples showed a few fields for readability.
+Changed: the answer blocks of the setup examples (the decision 200s for A01/A02/A25, the 201 of the POST of A25, the schedule generate/PATCH/confirm 200s and their entries items, the campaign PUT 200, and the GET /api/interviews/mine item) now end with `, …` in every object that shows only some fields, as the README allows (`…` as the last item of a list or object allows more items or fields). This changes how the examples are written, not what the contract promises, so it does not break the rule against changing contract to make a check pass. A `## Changes` line of 2026-12-06 says why.
+Rejected: nothing.
+What went wrong: nothing. The rule about not changing contract to make a check green was checked first: the server answers the full object, the examples picked a few fields, the README allows `…` for exactly that.
+By hand: I edited the nine answer blocks by hand, then recreated the check database (clubflow_check), reseeded, started the server with APP_TODAY=2026-11-14 and ran `node tools/contract-check.mjs --only 06-assessments.md`: 30/30 examples answered as written, 0 FAIL. `git --no-pager diff --stat` showed only docs/api/06-assessments.md before the commit.
+
