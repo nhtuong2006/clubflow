@@ -51,7 +51,8 @@ async function request(baseUrl, method, path, options = {}) {
 
 export async function startApi({ env = {} } = {}) {
   const port = await freePort();
-  const uploadDirectory = await mkdtemp(join(tmpdir(), 'clubflow-upload-'));
+  const ownsUploadDirectory = !env.UPLOAD_DIR;
+  const uploadDirectory = env.UPLOAD_DIR ?? await mkdtemp(join(tmpdir(), 'clubflow-upload-'));
   const childEnvironment = {
     ...process.env,
     ...env,
@@ -102,7 +103,7 @@ export async function startApi({ env = {} } = {}) {
       child.kill();
       await once(child, 'exit');
     }
-    await rm(uploadDirectory, { recursive: true, force: true });
+    if (ownsUploadDirectory) await rm(uploadDirectory, { recursive: true, force: true });
   }
 
   const methods = Object.fromEntries(
@@ -170,7 +171,7 @@ export async function runSeed({ env = process.env } = {}) {
   return new Promise((resolve, reject) => {
     const child = spawn(process.execPath, ['src/seed/run.js'], {
       cwd: serverDirectory,
-      env: { ...process.env, ...env },
+      env: Object.fromEntries(Object.entries({ ...process.env, ...env }).filter(([, value]) => value !== undefined)),
       stdio: ['ignore', 'pipe', 'pipe'],
     });
     const output = [];
