@@ -1354,6 +1354,30 @@ Tests (4 total, 3 fail, 1 pass):
 Changed: nothing by hand. Created server/test/api-applications-mine.test.js only.
 git --no-pager diff --stat -- server/src docs/api server/test/helpers.js: empty.
 
+### 2026-12-05 — Fix shape of GET /api/applications/mine - L13
+Tool: Kiro (agentic session in the repository).
+
+Asked for: make api-applications-mine.test.js green by fixing GET
+/api/applications/mine to return exactly the 8 contract fields per item.
+(Full prompt: brief.md, Prompt L13, committed before execution.)
+
+Changed:
+- server/src/routes/applications.js: mine handler now LEFT JOINs
+  schedule_entries and schedules to get confirmed interview times; builds
+  each item from an explicit allowlist of 8 fields (id, campaignId,
+  positionId, positionTitle, submittedAt, status, interview, result);
+  interview is {start, end, room} when confirmed, null before; result is
+  the recorded value only when result_published is true, null otherwise.
+  applicationView and all other routes untouched.
+- server/test/s4-ownership.test.js: replaced item.applicantId ownership
+  assertion (relied on non-contract field) with Set-based check on item.id
+  confirming A01 and A02 appear in Student A's list. Test and contract were
+  in conflict; stopped and reported per prompt instructions; fix approved
+  before proceeding.
+
+By hand: npm test: 120 total, 120 pass, 0 fail, 0 skipped.
+git diff --stat -- server/src/seed docs/api: nothing.
+
 ### Member B — Nguyễn Hữu Tường (24127584)
 
 ### 2026-12-02 — Draft of brief.md for PA#4
