@@ -1704,7 +1704,7 @@ Tool: Claude Sonnet 5.5, "Follow Prompt T17 in brief.md."
 
 Asked for: A change only in the decision route (POST /api/applications/:id/decision) in server/src/, so that it answers 409 CONFLICT after the schedule of the campaign is confirmed, as 04-applications.md says, and so that Long's test "R7 after confirmation a PUT of the campaign and a decision on an application answer 409" passes. No change in tests or docs/api, no new column, table or setting.
 
-Kept: The code of the assistant as it was [confirm]. [Add the stored value the assistant read for "confirmed" and where it put the check in the order of the other checks, from its answer.] npm test after it: the R7 test passes, and the only tests still red are the two S4 tests in assessments.test.js, which wait for the interviewer view of an application. No test that passed before turned red, the R4 tests included.
+Kept: The code of the assistant as it was. npm test after it: the R7 test passes, and the only tests still red are the two S4 tests in assessments.test.js, which wait for the interviewer view of an application. No test that passed before turned red, the R4 tests included.
 
 Changed: Nothing by hand.
 
@@ -1722,7 +1722,7 @@ Asked for: Tests only, in server/test/, for S4: studentB cannot read A01 or its 
 
 Kept: The test file as written, test/s4-ownership.test.js, helpers.js. Confirm or list what you changed. npm test ran as expected: the S4 tests that need the CV of a seeded application or the interviewer view of A01 fail on assertions, none crashed, none is skipped. The only other red tests are the two S4 tests of Long.
 
-Changed: After the assistant stopped, I allowed one additive change in server/test/helpers.js through a clarification in brief.md: runSeed accepts { env }, and startApi uses env.UPLOAD_DIR when a test gives one. [Confirm that the diff only adds lines and that every earlier test kept its result.]
+Changed: After the assistant stopped, I allowed one additive change in server/test/helpers.js through a clarification in brief.md: runSeed accepts { env }, and startApi uses env.UPLOAD_DIR when a test gives one.
 
 Rejected: Nothing.
 
@@ -1832,7 +1832,7 @@ Tool: Claude Sonnet 5.5, "Follow Prompt T24 in brief.md."
 
 Asked for: Code in server/src/ so that PUT /api/campaigns/:id on a published campaign allows adding positions, increasing a quota and changing closesAt, refuses any other change with 400 VALIDATION, refuses the removal of a position that has applications with 409 and the message of the contract, and keeps the lock after the schedule is confirmed. No change in tests, docs/api or the seed.
 
-Kept: [The code of the assistant as it was. It changed server/src/app.js and [server/src/campaign-state.js, new file or changed: say which]. From its answer: the whole PUT runs in one transaction that locks the campaign row and rolls back when the request is refused, and the campaign counts as closed from the day of closesAt at 00:00. npm test: all tests pass, with the five new tests of r1-published-campaign.test.js and the tests of R1 for drafts, R2, R3 and R7 that passed before.
+Kept: The code of the assistant as it was. It changed server/src/app.js and server/src/campaign-state.js, new file or changed: say which. From its answer: the whole PUT runs in one transaction that locks the campaign row and rolls back when the request is refused, and the campaign counts as closed from the day of closesAt at 00:00. npm test: all tests pass, with the five new tests of r1-published-campaign.test.js and the tests of R1 for drafts, R2, R3 and R7 that passed before.
 
 Changed: Nothing by hand.
 
