@@ -1778,3 +1778,19 @@ Rejected: Nothing.
 What went wrong: The first run of the five tests failed for a wrong reason: resetDb refused to run because my PowerShell window still had DATABASE_URL pointing to clubflow_check from the contract-check run. I removed DATABASE_URL, APP_TODAY and PGPASSWORD from the window and ran again; then every test failed at an assertion about the missing code. The test file also exists because the contract-check showed that R1 never implemented PUT on a published campaign (the code answers 409 to every such PUT), which my tests of T6 did not cover.
 
 By hand: I wrote the Prompt T23, committed it before sending, and read the failure messages one by one before committing.
+
+### 2026-12-05 — Code for PUT on a published campaign (T24)
+
+Tool: Claude Sonnet 5.5, "Follow Prompt T24 in brief.md."
+
+Asked for: Code in server/src/ so that PUT /api/campaigns/:id on a published campaign allows adding positions, increasing a quota and changing closesAt, refuses any other change with 400 VALIDATION, refuses the removal of a position that has applications with 409 and the message of the contract, and keeps the lock after the schedule is confirmed. No change in tests, docs/api or the seed.
+
+Kept: [The code of the assistant as it was. It changed server/src/app.js and [server/src/campaign-state.js, new file or changed: say which]. From its answer: the whole PUT runs in one transaction that locks the campaign row and rolls back when the request is refused, and the campaign counts as closed from the day of closesAt at 00:00. npm test: all tests pass, with the five new tests of r1-published-campaign.test.js and the tests of R1 for drafts, R2, R3 and R7 that passed before.
+
+Changed: Nothing by hand.
+
+Rejected: Nothing.
+
+What went wrong: Nothing that I saw in this request. Add what the assistant interpreted in the contract, from its answer, if it said so: for example the removal of a position without applications.
+
+By hand: I sent the prompt after committing it, ran npm test in a clean window, checked git status and the diff of server/test, docs/api and the seed (empty), and then ran the contract-check again.
