@@ -1335,3 +1335,18 @@ Rejected: nothing.
 What went wrong: the test of Prompt T4 was too strict: it expected the table to have 5 rows, although the assignment says the seed creates at least the demo accounts. I saw `26 !== 5` when I ran `npm test` after the code of Prompt T12, whose seed adds the other applicants of the contract (users who cannot sign in). The sign-in code was not wrong. The first version of this test, run against the final code, would fail on that assertion.
 
 By hand: ran `npm test` before the change (this test failed with `26 !== 5`, the other tests of mine passed) and the test file after it (both tests of `s1-login.test.js` pass); `git diff --stat` showed only `server/test/s1-login.test.js`.
+
+### 2026-12-05 — Prompt T12: code for the R2, R3 and S5 tests
+Tool: Claude Sonnet 5.5.
+
+Asked for: the code that makes the tests of `r2-apply`, `r3-one-per-position` and `s5-upload` pass, in the structure Long had already made: the applications table with a unique constraint per applicant and position, the seed of the 24 applications A01–A24 of the contract (22 other applicants who cannot sign in), `POST /api/applications` with all the checks before anything is stored (Multer in memory with a 5 MB limit, `%PDF-` check, a file name made up by the server in `UPLOAD_DIR`, `INSERT ... ON CONFLICT DO NOTHING` for the duplicate), `GET /api/applications/mine`, `GET /api/applications/stats` and `GET /api/applications/:id/cv`; nothing else of the applications part. (Full prompt: brief.md, Prompt T12, committed before I sent it.)
+
+Kept: the code of `src/` and `schema/01-core.sql` and the seed, as the assistant wrote them.
+
+Changed: nothing by hand in the code.
+
+Rejected: nothing.
+
+What went wrong: nothing that I found in the assistant's code. One of my own tests failed after this request: the S1 test of Prompt T4 expected the `users` table to have exactly 5 rows, and the seed of this request, which I asked to make the 22 other applicants as users, made it 26. The test was too strict, not the code; I changed it by hand in a separate commit with its reason (see the entry "S1 test: the users table is compared with itself, not with five rows"). Two parts of the request are left for later requests on purpose: the internal note of A01 in the seed, and the CV files of the 24 seeded applications. Because `GET /api/applications/:id/cv` already checks who may read a CV (the Executive and the owner only), the S4 tests for it that I write later may pass at once, as the S1 sign-in tests did.
+
+By hand: ran `npm test` in `server/`: every test of `r2-apply`, `r3-one-per-position`, `s5-upload`, `r2-open`, `r1-campaign`, S1, S2, S3 and the seed passes, and the only one of mine that still fails is `AUTH ignores claimed roles and authorizes the Executive token for an Executive-only route` (it waits for the list route), `skipped 0`, `todo 0`; ran `npm run seed` twice, both without error; started the server and asked `GET /api/applications/stats` as the Executive: `total` 24, `submitted` 2, `shortlisted` 0, `rejected` 22, `totalApplicants` 23, as in the contract; `git diff --stat -- server/test docs/api server/package.json` printed nothing before I committed.
