@@ -1331,6 +1331,29 @@ S5 "exactly 5 MB is accepted" (201): passes. S5 "5 MB + 1 byte is refused"
 (400/413): still passes — manual check catches it.
 git diff --stat -- server/test docs/api: nothing.
 
+### 2026-12-05 — Red tests for shape of GET /api/applications/mine - L12
+Tool: Kiro (agentic session in the repository).
+
+Asked for: red tests checking that GET /api/applications/mine returns exactly
+the 8 contract keys (id, campaignId, positionId, positionTitle, submittedAt,
+status, interview, result) per item — no extra fields — and that interview is
+an object after confirmation and result is set after publication. (Full prompt:
+brief.md, Prompt L12, committed before execution.)
+
+Contract item keys: id, campaignId, positionId, positionTitle, submittedAt,
+status, interview, result (8 keys). Server currently returns 7 extra keys:
+applicantId, applicantName, availability, phone, statement, studentEmail,
+studentId.
+
+Tests (4 total, 3 fail, 1 pass):
+- Test 1 (seed shape + A01 values): fail on deepEqual(sortedKeys, CONTRACT_KEYS)
+- Test 2 (confirmed → interview object): fail on same assertion before interview check
+- Test 3 (published → result): fail on same assertion
+- Test 4 (access control + isolation): pass — 401/403 and cross-user isolation already correct
+
+Changed: nothing by hand. Created server/test/api-applications-mine.test.js only.
+git --no-pager diff --stat -- server/src docs/api server/test/helpers.js: empty.
+
 ### Member B — Nguyễn Hữu Tường (24127584)
 
 ### 2026-12-02 — Draft of brief.md for PA#4
