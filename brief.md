@@ -403,6 +403,21 @@ is not implemented yet), none on a sign-in error, TypeError, syntax error or a
 setup step. Report each test's failure reason. git status shows only
 r7-confirm.test.js as a new file.
 
+### Prompt L7b: red test for the schedule export
+
+Read brief.md, docs/api/05-schedule.md (export section) and
+server/test/r7-confirm.test.js (for the style and state-building).
+
+Work only in server/test/. Create server/test/r7-export.test.js with one test:
+"R7 the Executive exports the confirmed schedule as CSV" — build the state through
+the API (setup, shortlist, close, generate, resolve, confirm), then GET
+/api/campaigns/c-2026/schedule/export: 200, content-type text/csv, the header row
+exactly as the contract says, one row per entry, null fields as empty strings,
+CRLF line endings; and a refusal in the same test (no token 401, studentA 403).
+
+Done means: the test fails on a status or body assertion (404 on the export
+endpoint), none on a setup step. Report the failure reason.
+
 ## Member B — Nguyễn Hữu Tường (24127584)
 
 ### Prompt T1 — server skeleton and test helper
