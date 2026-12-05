@@ -77,6 +77,7 @@ In the seed state A01 and A02 are `submitted`; A03–A24 are `rejected`.
 
 | Status | `error.code` | When |
 |---|---|---|
+| `400` | `VALIDATION` | A query value is not allowed: `status` is not `submitted`, `shortlisted` or `rejected`; `sortBy` is not `submittedAt`, `applicantName` or `positionTitle`; `sortDir` is not `asc` or `desc`; `page` is not a whole number of 1 or more; `limit` is not a whole number from 1 to 50. `error.fields` has one message per invalid parameter. `q` and `positionId` accept any text: a value that matches nothing gives an empty list. |
 | `401` | `UNAUTHENTICATED` | No token or token unknown. |
 | `403` | `FORBIDDEN` | Signed-in user is not an Executive. |
 | `500` | `INTERNAL` | Unexpected server error. |
@@ -291,6 +292,7 @@ a double-quote are double-quote-wrapped with inner double-quotes escaped.
 
 | Status | `error.code` | When |
 |---|---|---|
+| `400` | `VALIDATION` | `status` is not `submitted`, `shortlisted` or `rejected`. `error.fields` says so. `q` and `positionId` accept any text. |
 | `401` | `UNAUTHENTICATED` | No token or token unknown. |
 | `403` | `FORBIDDEN` | Signed-in user is not an Executive. |
 | `500` | `INTERNAL` | Unexpected server error. |
@@ -913,3 +915,5 @@ Content-Type: application/json
 - 2026-12-04: Added setup requests at the top so the file runs on a fresh seed.
 
 - 2026-12-05: The first example of `GET /api/applications/A01` (Executive) shows the internal note that the seed puts on A01, `Strong copywriting portfolio; references confirmed.`, instead of `null` (the assignment asks for a screening note on A01 in the seed). The example of the shortlist of A02 lost its repeated `status`, `note` and `interview` keys. The section "Shortlist A01 and A02 for the schedule examples" was removed from this file: the decision examples below already shortlist both, and it made "A02 is still `submitted`" wrong when the file is run from top to bottom; the setup for the schedule examples belongs at the top of 05-schedule.md.
+
+- 2026-12-05 — 04-applications: `GET /api/applications` and `GET /api/applications/export` answer 400 `VALIDATION` for a query value that is not allowed (`status`, `sortBy`, `sortDir`, `page`, `limit`), with one message per parameter in `error.fields`; `q` and `positionId` accept any text. Why: the assignment asks that every query value is checked before it is used, and the contract did not say what happens for a wrong one.
