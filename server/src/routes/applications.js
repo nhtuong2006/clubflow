@@ -14,7 +14,7 @@ import { isScheduleConfirmed } from '../schedule-state.js';
 const MAX_CV_BYTES = 5 * 1024 * 1024;
 const defaultUploadDirectory = join(dirname(fileURLToPath(import.meta.url)), '..', 'uploads');
 const uploadDirectory = resolve(UPLOAD_DIR || defaultUploadDirectory);
-const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: MAX_CV_BYTES } });
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: MAX_CV_BYTES + 1 } });
 
 function apiError(status, code, message, fields, existingId) {
   const error = new Error(message);
