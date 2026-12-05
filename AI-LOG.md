@@ -1264,6 +1264,53 @@ touching POST /api/interviews/:id/assessment (endpoint not implemented). S4 #7 a
 #10 fail on Tường's application/CV routes. git status shows assessments.test.js
 as the only new file.
 
+### 2026-12-05 — Implement R8 (Assessments) - L10
+Tool: Kiro (agentic session in the repository).
+
+Asked for: implement GET /api/interviews/mine and POST /api/interviews/:id/assessment
+in a new file server/src/routes/assessments.js; add the assessments table to
+server/schema/03-schedule.sql; mount in app.js. (Full prompt: brief.md, Prompt L10,
+committed before execution.)
+
+Kept: all implementation as written.
+- server/schema/03-schedule.sql: appended assessments table (id, entry_id UNIQUE
+  referencing schedule_entries ON DELETE CASCADE, application_id, comment, score,
+  suggestion CHECK IN ('pass','fail'), submitted_at). UNIQUE on entry_id enforces
+  one assessment per interview at the database level.
+- server/src/routes/assessments.js (new): GET /api/interviews/mine (Interviewer-only,
+  joins confirmed entries where interviewer_id = caller, left-joins assessments,
+  returns {items} ordered by start_time, no note field); POST /api/interviews/:id/assessment
+  (Interviewer-only, ownership checked in the query — 403 if interviewer_id ≠ caller,
+  404 unknown entry, 409 schedule not confirmed or already has an assessment, 400 per
+  field for comment/score/suggestion, 201 assessment object).
+- server/src/app.js: added import and mount.
+
+Changed: nothing by hand.
+
+Rejected: nothing.
+
+What went wrong: S4 #7 and #9 stay red — GET /api/applications/:id by an Interviewer
+returns 403 instead of 200 ("You are not allowed to do that."). Root cause: Tường's
+applications route does not yet allow an assigned interviewer to read their assigned
+application's details. Per instructions, stopped and reported, did not touch that file.
+
+Tường must add to GET /api/applications/:id in applications.js: allow access when the
+caller is an Interviewer and they are assigned to a confirmed schedule entry for that
+application (join schedule_entries on application_id and interviewer_id = caller,
+state = 'confirmed'). The note field must still be excluded from the Interviewer's
+response.
+
+By hand: I ran `npm test`:
+- R8 #1–#6: all green ✔
+- S4 #8 (GET mine ownership): green ✔
+- S4 #10 (no token, CV is 401): green ✔
+- S4 #7, #9: fail — int-content GET /api/applications/A01 returns 403 (Tường's route)
+- R7 confirm test 6 (campaign PUT + decision 409): still red (Tường's lock guard not
+  added yet)
+- 2 pre-existing failures (auth.test.js claimed-roles, s5-upload.test.js 5 MB boundary)
+npm run seed twice: succeeds. git diff --stat -- server/test docs/api: nothing.
+The new/modified files: 03-schedule.sql, assessments.js, app.js.
+
 ### Member B — Nguyễn Hữu Tường (24127584)
 
 ### 2026-12-02 — Draft of brief.md for PA#4
