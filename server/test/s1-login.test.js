@@ -66,20 +66,24 @@ test('S1 SQL sign-in attempts leave all demo accounts and the users table intact
     { email: 'studenta@clubflow.test', password: dropTable },
   ];
 
+  const readUsers = async () => {
+    const client = new Client({ connectionString: environment.DATABASE_URL });
+    await client.connect();
+    try {
+      return (await client.query('SELECT id, email FROM users ORDER BY id')).rows;
+    } finally {
+      await client.end();
+    }
+  };
+
+  const usersBefore = await readUsers();
+  const emailsBefore = usersBefore.map((row) => row.email);
+  for (const account of demoAccounts) assert.ok(emailsBefore.includes(account.email));
+
   for (const credentials of attempts) await api.post('/api/auth/login', { body: credentials });
 
-  const client = new Client({ connectionString: environment.DATABASE_URL });
-  await client.connect();
-  try {
-    const result = await client.query('SELECT id, email FROM users ORDER BY id');
-    assert.equal(result.rowCount, 5);
-    assert.deepEqual(
-      result.rows.map((row) => row.email).sort(),
-      demoAccounts.map((account) => account.email).sort(),
-    );
-  } finally {
-    await client.end();
-  }
+  const usersAfter = await readUsers();
+  assert.deepEqual(usersAfter, usersBefore);
 
   for (const account of demoAccounts) {
     const response = await api.post('/api/auth/login', { body: account });
