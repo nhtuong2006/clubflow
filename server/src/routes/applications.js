@@ -8,6 +8,7 @@ import { UPLOAD_DIR } from '../config.js';
 import { isAcceptingApplications } from '../campaign-state.js';
 import { query } from '../db.js';
 import { authenticate, requireRole } from '../middleware.js';
+import { applicationsListRouter } from './application-list.js';
 
 const MAX_CV_BYTES = 5 * 1024 * 1024;
 const defaultUploadDirectory = join(dirname(fileURLToPath(import.meta.url)), '..', 'uploads');
@@ -90,6 +91,8 @@ router.get('/api/applications/stats', authenticate, requireRole('executive'), as
     response.json(result.rows[0]);
   } catch (error) { next(error); }
 });
+
+router.use(applicationsListRouter);
 
 router.post('/api/applications', authenticate, requireRole('applicant'), upload.single('cv'), async (request, response, next) => {
   let storedFilename;
