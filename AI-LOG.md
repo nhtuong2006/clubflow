@@ -1710,3 +1710,19 @@ Rejected: Nothing.
 What went wrong: nothing that I saw. The S1 tests of this prompt cannot show that the code is safe until the routes exist; they will be checked again with the code, with a mutation check.
 
 By hand: Nothing.
+
+### 2026-12-05 — Fix setup defects of the T20 tests (T22)
+
+Tool: Claude Sonnet 5.5, "Follow Prompt T22 in brief.md."
+
+Asked for: A change only in server/test/r8-results.test.js and server/test/s4-results.test.js: give the tests that need the Executive a real token, check every test of the two files for the same kind of defect, and show for each test the first failing assertion and why it comes from the missing code. No change to expected statuses or assertions, none in server/src, docs/api or helpers.js.
+
+Kept: The fixes of the assistant as they were. the defects it fixed, from its answer: the Executive token that was undefined, and any other.
+
+Changed: Nothing by hand.
+
+Rejected: Nothing.
+
+What went wrong: The tests of T20 were red for a wrong reason: freshApi() did not return the Executive, so the requests went out without a token and the server answered 401 where the test expected 400. I checked the T20 result only by seeing that the tests were red on assertions and did not read the message of each test, so I did not catch it. The assistant that wrote the code of T21 found it and stopped instead of changing the code, which was right, because the contract puts 401 before 400.
+
+By hand: Nothing. I wrote Prompt T22 in brief.md and committed it before sending, and checked the table of the assistant against the output of npm test.
