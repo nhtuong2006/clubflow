@@ -843,3 +843,21 @@ Done means: `npm test` in `server/` runs the new tests; those of the list and of
 #### Clarification for T15 (2026-12-05)
 
 `APP_TODAY=2026-11-18` stays for every test, except the tests that submit a new application with `POST /api/applications` (the CSV-escaping test in `api-applications-export.test.js` and the application-form test in `s1-parameters.test.js`). Those set `APP_TODAY=2026-11-10`, because the seeded campaign is open from 2026-11-02 to 2026-11-15 and a later date gives 409 `CONFLICT`. Put the reason in a one-line comment in each of those tests. Check the seed before you choose who applies for which position: an applicant who already has an application for that position gets 409 with `existingId`. Choose a pair with no application yet, from the contract, and state the pair in your answer. A test that reads the export or the stats after the new application counts 25 applications, not 24. Do not change the contract or `helpers.js`.
+
+### Prompt T16 — code for the applications list and export (makes the AUTH test green)
+
+Read `brief.md`, `CLAUDE.md` (section "Server (PA#4)"), `docs/api/README.md`, `docs/api/04-applications.md` (`GET /api/applications` and `GET /api/applications/export`, with their 400 rows), and the tests `server/test/api-applications-list.test.js`, `server/test/api-applications-export.test.js`, `server/test/s1-parameters.test.js` and `server/test/auth.test.js`. Work only in `server/src/`.
+
+Write the code that makes those tests pass. Do not change anything in `server/test/` or `docs/api/`. If a test and the contract disagree, or the contract does not say what the code must do, stop and ask me; do not change a test to make it pass.
+
+Rules for the code:
+- Both routes are for the Executive only. Reuse the authentication and role middleware that the other routes use (401 without a valid token, 403 for another role). Do not read a role from the request body, a header or the token claims that the contract does not name.
+- The routes `/export` (and `/stats`, `/mine` if they exist) must be registered before `/:id`, so that `export` is never read as an application id.
+- Validate every query value before it is used, as the contract says: `status` is one of the three values, `sortBy` one of the three fields, `sortDir` `asc` or `desc`, `page` a whole number of 1 or more, `limit` a whole number from 1 to 50. Wrong values give 400 `VALIDATION` with one message per wrong parameter in `error.fields`. Defaults are the ones of the contract.
+- S1: every value goes into the SQL as a parameter (`$1`, `$2`, ...). The column used for sorting comes from a fixed whitelist (a map from the allowed `sortBy` value to a column name written in the code), never from the request text. `q` is a text search that is passed as a parameter; characters of the text such as `%` and `_` are escaped or treated as plain text as the contract says. No string of the request is added to an SQL text.
+- The `summary` counts follow the filters of the contract (look at the examples). The list items are the summary objects of the contract, without `statement`, `availability`, `note`, `interview` or `result`.
+- The export is `text/csv`, with the header row and the columns of the contract, one row per application, a value with a comma, a double quote or a line break wrapped in double quotes with inner quotes doubled. No CV, no note.
+- Keep `server/src/config.js` as the only reader of `process.env`. No new dependency.
+- Put the new routes where the other application routes are; if a file gets longer than 250 lines, move them to a file in `src/routes/` the way Long's routes are organised.
+
+Done means: `npm test` in `server/` passes the new tests and the test `AUTH ignores claimed roles...`; no test of an earlier prompt turns red; `git status` shows only files in `server/src/`. Say in your answer which test needed which part of the code, and anything in the contract you had to interpret.
