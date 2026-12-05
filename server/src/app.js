@@ -7,6 +7,7 @@ import { query } from './db.js';
 import { authenticate, requireRole } from './middleware.js';
 import { router as setupRouter } from './routes/setup.js';
 import { router as scheduleRouter } from './routes/schedule.js';
+import { router as applicationsRouter } from './routes/applications.js';
 
 const dummyPasswordHash = await bcrypt.hash('clubflow-dummy-password', 12);
 
@@ -214,12 +215,17 @@ export function createApp() {
 
   app.use(setupRouter);
   app.use(scheduleRouter);
+  app.use(applicationsRouter);
 
   app.use((_request, _response, next) => {
     next(apiError(404, 'NOT_FOUND', 'The API endpoint was not found.'));
   });
 
   app.use((error, _request, response, _next) => {
+    if (error?.code === 'LIMIT_FILE_SIZE') {
+      response.status(400).json({ error: { code: 'VALIDATION', message: 'Please fix the invalid fields.', fields: { cv: 'CV must be a PDF file no larger than 5 MB.' } } });
+      return;
+    }
     if (error instanceof SyntaxError && error.status === 400) {
       response.status(400).json({
         error: { code: 'INVALID_JSON', message: 'The request body is not valid JSON.' },
@@ -231,6 +237,7 @@ export function createApp() {
     const message = status === 500 ? 'An unexpected error occurred.' : error.message;
     const body = { error: { code, message } };
     if (code === 'VALIDATION' && error.fields) body.error.fields = error.fields;
+    if (code === 'CONFLICT' && error.existingId) body.error.existingId = error.existingId;
     response.status(status).json(body);
   });
 

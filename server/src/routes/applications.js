@@ -1,0 +1,140 @@
+import { randomUUID } from 'node:crypto';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { basename, dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import express from 'express';
+import multer from 'multer';
+import { UPLOAD_DIR } from '../config.js';
+import { isAcceptingApplications } from '../campaign-state.js';
+import { query } from '../db.js';
+import { authenticate, requireRole } from '../middleware.js';
+
+const MAX_CV_BYTES = 5 * 1024 * 1024;
+const defaultUploadDirectory = join(dirname(fileURLToPath(import.meta.url)), '..', 'uploads');
+const uploadDirectory = resolve(UPLOAD_DIR || defaultUploadDirectory);
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: MAX_CV_BYTES } });
+
+function apiError(status, code, message, fields, existingId) {
+  const error = new Error(message);
+  error.status = status;
+  error.code = code;
+  error.fields = fields;
+  error.existingId = existingId;
+  return error;
+}
+
+function applicationView(row) {
+  return {
+    id: row.id, campaignId: row.campaign_id, positionId: row.position_id,
+    positionTitle: row.position_title, applicantId: row.applicant_id, applicantName: row.applicant_name,
+    studentId: row.student_id, studentEmail: row.student_email, phone: row.phone,
+    statement: row.statement, availability: JSON.parse(row.availability), submittedAt: row.submitted_at,
+    status: row.status, interview: null, result: null,
+  };
+}
+
+async function rowForId(id) {
+  const result = await query(
+    `SELECT a.*, p.title AS position_title, u.name AS applicant_name
+     FROM applications a JOIN positions p ON p.campaign_id = a.campaign_id AND p.id = a.position_id
+     JOIN users u ON u.id = a.applicant_id WHERE a.id = $1`, [id],
+  );
+  return result.rows[0];
+}
+
+function validationFields(body, file, slotIds, positionExists) {
+  const fields = {};
+  if (typeof body.studentId !== 'string' || body.studentId.length < 1 || body.studentId.length > 20) fields.studentId = 'Student id must be 1–20 characters.';
+  if (typeof body.studentEmail !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.studentEmail)) fields.studentEmail = 'E-mail must be a valid e-mail address.';
+  if (typeof body.phone !== 'string' || body.phone.length < 1 || body.phone.length > 20) fields.phone = 'Phone must be 1–20 characters.';
+  if (typeof body.statement !== 'string' || body.statement.trim().split(/\s+/).filter(Boolean).length > 300) fields.statement = 'Statement must be at most 300 words.';
+  if (!positionExists) fields.positionId = 'Position must belong to this campaign.';
+  let availability;
+  try { availability = JSON.parse(body.availability); } catch { availability = undefined; }
+  if (!Array.isArray(availability) || availability.length === 0 || availability.some((id) => typeof id !== 'string' || !slotIds.has(id))) {
+    fields.availability = 'Availability must be a non-empty array of campaign slot ids.';
+  }
+  if (!file || !Buffer.isBuffer(file.buffer) || file.buffer.length > MAX_CV_BYTES || !file.buffer.subarray(0, 5).equals(Buffer.from('%PDF-'))) {
+    fields.cv = 'CV must be a PDF file no larger than 5 MB.';
+  }
+  return { fields, availability };
+}
+
+export const router = express.Router();
+
+router.get('/api/applications/mine', authenticate, requireRole('applicant'), async (request, response, next) => {
+  try {
+    const result = await query(
+      `SELECT a.*, p.title AS position_title, u.name AS applicant_name FROM applications a
+       JOIN positions p ON p.campaign_id = a.campaign_id AND p.id = a.position_id JOIN users u ON u.id = a.applicant_id
+       WHERE a.applicant_id = $1 ORDER BY a.submitted_at, a.id`, [request.user.id],
+    );
+    response.json({ items: result.rows.map(applicationView) });
+  } catch (error) { next(error); }
+});
+
+router.get('/api/applications/stats', authenticate, requireRole('executive'), async (_request, response, next) => {
+  try {
+    const result = await query(
+      `SELECT COUNT(*)::integer AS total, COUNT(*) FILTER (WHERE status = 'submitted')::integer AS submitted,
+       COUNT(*) FILTER (WHERE status = 'shortlisted')::integer AS shortlisted,
+       COUNT(*) FILTER (WHERE status = 'rejected')::integer AS rejected,
+       COUNT(DISTINCT applicant_id)::integer AS "totalApplicants" FROM applications`, [],
+    );
+    response.json(result.rows[0]);
+  } catch (error) { next(error); }
+});
+
+router.post('/api/applications', authenticate, requireRole('applicant'), upload.single('cv'), async (request, response, next) => {
+  let storedFilename;
+  try {
+    const body = request.body ?? {};
+    const campaignResult = await query('SELECT id, opens_at, closes_at, status FROM campaigns WHERE id = $1', [body.campaignId]);
+    const campaign = campaignResult.rows[0];
+    if (!campaign) throw apiError(400, 'VALIDATION', 'Please fix the invalid fields.', { campaignId: 'Campaign must be the current campaign.' });
+    const positionResult = await query('SELECT 1 FROM positions WHERE campaign_id = $1 AND id = $2', [campaign.id, body.positionId]);
+    const slotResult = await query('SELECT id FROM slots WHERE campaign_id = $1', [campaign.id]);
+    const { fields, availability } = validationFields(body, request.file, new Set(slotResult.rows.map(({ id }) => id)), Boolean(positionResult.rows[0]));
+    if (Object.keys(fields).length) throw apiError(400, 'VALIDATION', 'Please fix the invalid fields.', fields);
+    if (!isAcceptingApplications({ status: campaign.status, opensAt: campaign.opens_at, closesAt: campaign.closes_at })) {
+      throw apiError(409, 'CONFLICT', 'This campaign is no longer accepting applications.');
+    }
+    await mkdir(uploadDirectory, { recursive: true });
+    storedFilename = `${randomUUID()}.pdf`;
+    await writeFile(join(uploadDirectory, storedFilename), request.file.buffer, { flag: 'wx' });
+    const inserted = await query(
+      `INSERT INTO applications (campaign_id, position_id, applicant_id, student_id, student_email, phone, statement, availability, submitted_at, status, note, cv_filename)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'submitted', NULL, $10)
+       ON CONFLICT (campaign_id, position_id, applicant_id) DO NOTHING RETURNING id`,
+      [campaign.id, body.positionId, request.user.id, body.studentId, body.studentEmail, body.phone, body.statement, JSON.stringify(availability), new Date().toISOString(), storedFilename],
+    );
+    if (!inserted.rows[0]) {
+      const existing = await query('SELECT id FROM applications WHERE campaign_id = $1 AND position_id = $2 AND applicant_id = $3', [campaign.id, body.positionId, request.user.id]);
+      throw apiError(409, 'CONFLICT', 'You already have an application for this position.', undefined, existing.rows[0]?.id);
+    }
+    storedFilename = undefined;
+    response.status(201).json(applicationView(await rowForId(inserted.rows[0].id)));
+  } catch (error) {
+    if (error.code === '23505') error = apiError(409, 'CONFLICT', 'You already have an application for this position.');
+    if (storedFilename) {
+      await rm(join(uploadDirectory, storedFilename), { force: true }).catch(() => { });
+      storedFilename = undefined;
+    }
+    next(error);
+  } finally {
+    if (storedFilename) await rm(join(uploadDirectory, storedFilename), { force: true }).catch(() => { });
+  }
+});
+
+router.get('/api/applications/:id/cv', authenticate, async (request, response, next) => {
+  try {
+    const application = await rowForId(request.params.id);
+    if (!application || !application.cv_filename) throw apiError(404, 'NOT_FOUND', 'Application CV was not found.');
+    if (request.user.role !== 'executive' && request.user.id !== application.applicant_id) throw apiError(403, 'FORBIDDEN', 'You are not allowed to do that.');
+    const filename = application.cv_filename;
+    if (filename !== basename(filename)) throw apiError(404, 'NOT_FOUND', 'Application CV was not found.');
+    let file;
+    try { file = await readFile(join(uploadDirectory, filename)); } catch { throw apiError(404, 'NOT_FOUND', 'Application CV was not found.'); }
+    response.type('application/pdf').set('Content-Disposition', `attachment; filename="cv-${application.id}.pdf"`).send(file);
+  } catch (error) { next(error); }
+});

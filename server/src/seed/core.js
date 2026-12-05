@@ -1,4 +1,6 @@
 import bcrypt from 'bcryptjs';
+import { randomBytes } from 'node:crypto';
+import { seedApplications } from '../../../mock/data/applications.mjs';
 
 const demoAccounts = [
   { id: 'u-exec', name: 'Executive', role: 'executive', email: 'exec@clubflow.test', password: 'exec-demo' },
@@ -26,6 +28,14 @@ const positions = [
 ];
 
 export default async function seedCore(client) {
+  const applications = seedApplications();
+  const extraApplicants = applications
+    .filter(({ applicantId }) => !demoAccounts.some(({ id }) => id === applicantId))
+    .map(({ applicantId, applicantName, studentEmail }) => ({
+      id: applicantId, name: applicantName, role: 'applicant', email: studentEmail,
+    }));
+  await client.query('DELETE FROM applications WHERE campaign_id = $1', [campaign.id]);
+  await client.query('DELETE FROM users WHERE id = ANY($1::text[])', [extraApplicants.map(({ id }) => id)]);
   await client.query('DELETE FROM positions WHERE campaign_id = $1', [campaign.id]);
   await client.query('DELETE FROM departments WHERE campaign_id = $1', [campaign.id]);
   await client.query('DELETE FROM campaigns WHERE id = $1', [campaign.id]);
@@ -35,6 +45,13 @@ export default async function seedCore(client) {
     await client.query(
       'INSERT INTO users (id, name, role, email, password_hash) VALUES ($1, $2, $3, $4, $5)',
       [account.id, account.name, account.role, account.email, passwordHash],
+    );
+  }
+  for (const applicant of extraApplicants) {
+    const passwordHash = await bcrypt.hash(randomBytes(32).toString('hex'), 4);
+    await client.query(
+      'INSERT INTO users (id, name, role, email, password_hash) VALUES ($1, $2, $3, $4, $5)',
+      [applicant.id, applicant.name, applicant.role, applicant.email, passwordHash],
     );
   }
   await client.query(
@@ -53,4 +70,17 @@ export default async function seedCore(client) {
       [id, campaign.id, departmentId, title, quota, description, requirements],
     );
   }
+  for (const application of applications) {
+    await client.query(
+      `INSERT INTO applications
+       (id, campaign_id, position_id, applicant_id, student_id, student_email, phone, statement, availability, submitted_at, status, note, cv_filename)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)`,
+      [
+        application.id, application.campaignId, application.positionId, application.applicantId,
+        application.studentId, application.studentEmail, application.phone, application.statement,
+        JSON.stringify(application.availability), application.submittedAt, application.status, null, null,
+      ],
+    );
+  }
+  await client.query("SELECT setval('application_id_sequence', $1, true)", [applications.length]);
 }
