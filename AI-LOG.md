@@ -1662,3 +1662,19 @@ Rejected: Nothing.
 What went wrong: The assistant stopped before writing the tests. My prompt asked for tests of the CV of seeded applications, but the seed sets cv_filename to null for every application and creates no PDF, and runSeed could not share UPLOAD_DIR with the server. I wrote the prompt without checking the seed and the helper. I fixed it with a clarification (committed before my answer) and decided that the seed will write a small PDF per seeded application in the next prompt, as the contract implies when it shows the Executive downloading the CV of A01.
 
 By hand: I wrote the clarification in brief.md, committed it. I committed helpers.js in its own commit and told Long about the change in a message.
+
+### 2026-12-05 — Code for S4: application detail by role, CV and seeded CVs (T19)
+
+Tool: Claude Sonnet 5.5, "Follow Prompt T19 in brief.md." and then "Continue Prompt T19 with the clarification for T19 in brief.md."
+
+Asked for: Code in server/src/ so that the seed writes a small PDF per seeded application into UPLOAD_DIR and stores its name in cv_filename, GET /api/applications/:id answers per role with a list of allowed fields (Executive, owner Applicant, assigned Interviewer), and GET /api/applications/:id/cv serves the PDF to the same people. No change in tests or docs/api.
+
+Kept: The code of the assistant after the clarification, as it was. After the fix: npm test passes the S4 tests of s4-ownership.test.js and the two S4 tests of assessments.test.js, and no earlier test is red. Fill in only after you ran the whole suite.
+
+Changed: Nothing in the code by hand.
+
+Rejected: Nothing.
+
+What went wrong: The first run of the code made the test "R4 Executive and owner read the role-filtered A01 and A02 application views" fail: the answer of the Executive had no result key. The allowed-field list left out a field with no value, while the contract lists result, interview and assessment as null in the example. My prompt said "exactly the fields of the contract" and did not say that a listed field with no value must be present as null. I found it by running the whole suite before committing, and fixed it with a clarification in brief.md. In the same run a test of Long, S4 as int-comms, failed with 404 for the CV of A01; that was a fault of the test setup, not of this code (see the next entry).
+
+By hand: I wrote the clarification, committed it and answered the assistant.
