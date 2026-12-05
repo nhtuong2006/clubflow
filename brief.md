@@ -556,6 +556,34 @@ Done means: R8 tests #1–#6 and S4 #8 green; S4 #7, #9, #10 may stay red if Tư
 applications routes are not complete (report which); all earlier tests green; npm run
 seed twice succeeds; git diff --stat -- server/test docs/api shows nothing.
 
+### Prompt L11: Fix S5 multer file-size boundary
+
+Read server/src/routes/applications.js.
+
+The multer upload is configured with limits: { fileSize: MAX_CV_BYTES } where
+MAX_CV_BYTES = 5 * 1024 * 1024. Multer rejects when bytesWritten >= fileSize,
+so a file of exactly 5 MB is refused before the manual validation check runs.
+The manual check (file.buffer.length > MAX_CV_BYTES) is correct: it uses
+strictly-greater-than, so exactly 5 MB passes. The fix is to let Multer pass
+exactly 5 MB through and let the manual check be the sole enforcer.
+
+Work only in server/src/routes/applications.js. Change only this one line:
+
+  const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: MAX_CV_BYTES } });
+
+to:
+
+  const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: MAX_CV_BYTES + 1 } });
+
+Do not change MAX_CV_BYTES, the manual validation check, any test file,
+the contract, or any other file.
+
+Done means: npm test shows the S5 "exactly 5 MB is accepted" assertion
+passes (201) and "5 MB + 1 byte is refused" still passes (400 or 413),
+and no other test regresses. git diff --stat -- server/test docs/api
+shows nothing.
+
+
 ## Member B — Nguyễn Hữu Tường (24127584)
 
 ### Prompt T1 — server skeleton and test helper
