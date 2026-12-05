@@ -443,6 +443,55 @@ Do not touch `client/`, `docs/api/`, `mock/` or the root files. Do not add a dep
 
 Done means: `npm ci --ignore-scripts` works in `server/`; `node src/server.js` answers `GET /api/health`; `npm test` runs and prints `tests 0`, `fail 0`; `git status` shows only new files in `server/`.
 
+### Prompt L8: Implement R7 (Confirmation, Save, Export)
+
+Read brief.md, CLAUDE.md, docs/api/README.md, docs/api/05-schedule.md, and
+server/test/r7-confirm.test.js and server/test/r7-export.test.js (the tests are
+the specification).
+
+Work only in server/src/routes/schedule.js (POST confirm, POST save, GET export),
+server/src/routes/setup.js (use the lock in the PUT), and one new module
+server/src/schedule-state.js exporting isScheduleConfirmed(campaignId), which
+reads the schedule state from the database. Do not touch server/test/, docs/api/,
+client/, mock/, the schema files, the seed files, app.js, or any route file that
+is not mine; if one of them must change, stop and tell me.
+
+1. POST /api/campaigns/:id/schedule/confirm as 05-schedule.md says: Executive-only
+   (authenticate + requireRole, role from the verified token), 404 for an unknown
+   campaign, the conditions checked in the order of the contract — applications
+   closed (acceptingApplications false), every application reviewed, every
+   Shortlisted application validly assigned, no Conflict remaining — with ALL
+   failing conditions named in one 409 message, in the format of the contract's
+   example. On success every entry becomes confirmed with reason null, the state
+   becomes "confirmed", and the answer is the confirmed schedule with the summary.
+
+2. POST /api/campaigns/:id/schedule/save as the contract says: Executive-only, 404
+   for an unknown campaign or when no draft exists, 409 when the schedule is
+   confirmed, otherwise the saved schedule object.
+
+3. GET /api/campaigns/:id/schedule/export as the contract says: Executive-only,
+   404 for an unknown campaign, 200 with text/csv, UTF-8, CRLF line endings
+   (BR-14), the exact header row
+   entryId,applicationId,applicantName,positionTitle,interviewerName,room,start,end,status,
+   one row per entry, null fields as empty strings.
+
+4. Use isScheduleConfirmed(campaignId) as the lock in my own routes: PATCH
+   /api/schedule/entries/:id, POST generate, PUT /api/campaigns/:id/interview-setup
+   and save — each answers 409 with the contract's read-only message when the
+   schedule is confirmed. The campaign PUT (PUT /api/campaigns/:id) and the
+   application decision (POST /api/applications/:id/decision) belong to Tường:
+   do NOT edit them. If the r7 tests for those two stay red because they do not
+   call isScheduleConfirmed yet, stop and tell me which two lines Tường must add;
+   do not change the tests.
+
+5. Every query takes request data as parameters. No stack trace in any answer.
+   Use the existing error handler, one error shape per README.md.
+
+Done means: r7-confirm.test.js and r7-export.test.js green except the campaign
+and decision tests if Tường has not added the call yet (say exactly which); all
+earlier tests green; npm run seed twice in a row succeeds; git diff --stat --
+server/test docs/api shows nothing.
+
 ### Prompt T2 — red tests: S2, seed twice, sign-in and JWT
 
 Read `brief.md`, `CLAUDE.md` (section "Server (PA#4)"), `docs/api/README.md` and `docs/api/01-auth.md`. Work only in `server/test/`.
