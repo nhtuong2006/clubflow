@@ -659,3 +659,30 @@ Write the code that makes the tests of `r4-decision.test.js` pass. Work in `serv
 5. Every query takes request data as parameters. The role comes from the verified token only. One error handler, in the error shape of `docs/api/README.md`, no stack trace in any answer. Do not implement anything else of the contract for applications (the list and the export).
 
 Done means: `npm test` in `server/` shows every test of `r4-decision.test.js` and all the earlier tests of mine passing and only the test named `AUTH ignores claimed roles and authorizes the Executive token for an Executive-only route` still failing (it waits for the list route), none skipped, none todo; `npm run seed` twice in a row both exit 0; `git diff --stat -- server/test docs/api server/package.json` shows nothing; `git status` shows changes only in `server/src/` and `server/schema/`.
+
+### Prompt T15 — red tests for the applications list and export, and S1 for every query and path value
+
+Read `brief.md`, `CLAUDE.md` (section "Server (PA#4)"), `docs/api/README.md`, `docs/api/04-applications.md` (above all `GET /api/applications`, `GET /api/applications/export`, and the new 400 rows of their error tables), `server/test/helpers.js` and `server/test/s1-login.test.js`. Work only in `server/test/`.
+
+Write tests only. Do not write or change code in `server/src/`, and do not change `docs/api/`. Take every route, parameter, header, status and example from the contract; if the contract does not say something a test needs, stop and ask me. Each test name starts with its id (`API` for the contract of the list and the export, `S1` for the injection tests). Each test that checks a refusal also sends, in the same test, the request that must succeed. Use `lockDb`, `resetDb`, `runSeed` and `startApi` the way the other tests do, with `APP_TODAY` set to `2026-11-18` in `env` by each test; do not change `helpers.js` (if you need a change, stop and tell me). No `.skip`, `.only` or `todo`. A test must not depend on the developer's `.env` except for `DATABASE_URL`.
+
+The seed state is the one of the contract: 24 applications A01–A24, A01 and A02 `submitted`, the others `rejected`, `p-design` with exactly A05, A09, A14 and A20.
+
+File `test/api-applications-list.test.js`:
+- API `GET /api/applications` as the Executive answers as the first example (page 1, limit 2: A01 and A02, `total` 24, the `summary` counts); the items are summary objects without `statement`, `availability`, `note`, `interview` or `result`; the default page has 10 items and page 3 has 4.
+- API the filters follow the contract: `positionId=p-design` gives A05, A09, A14 and A20 with `total` 4 and the summary of the example; `status=shortlisted` after the Executive shortlisted A01 gives only A01 with `shortlisted` 1 and the other two counts 0; `q=nobody` gives the empty answer of the example; `q=Student A` gives only applications whose applicant name contains it, A01 and A02 among them.
+- API the sort follows the contract: `sortBy=applicantName` with `sortDir=asc` and with `desc` give the names in opposite order, `sortBy=positionTitle` sorts by position title, and the default is `submittedAt` ascending (choose a field and a request where the order is not a tie).
+- API a wrong query value is refused with 400 `VALIDATION` and one message per wrong parameter in `error.fields`: `status=abc`, `sortBy=password`, `sortDir=sideways`, `page=0`, `page=abc`, `limit=0`, `limit=51`, `limit=abc`; in the same test the request with valid values gets 200.
+- API only the Executive lists: Student A and an Interviewer get 403, no token 401; in the same test the Executive gets 200. (This is the route that the `AUTH ignores claimed roles...` test also uses.)
+
+File `test/api-applications-export.test.js`:
+- API `GET /api/applications/export` as the Executive answers `text/csv` with the header row of the contract and one row per application (24), no CV and no note in it; the filters `positionId=p-design` and `status=submitted` give only the matching rows; a wrong `status` gets 400; only the Executive may call it (403 for Student A, 401 without a token).
+- API a value that contains a comma or a double quote is wrapped in double quotes with the inner quotes doubled: Student A applies for `p-events` with the `studentId` `a,b"c` (valid: 1–20 characters), and the CSV row of that application shows it as the contract says.
+
+File `test/s1-parameters.test.js` (use the strings `' OR '1'='1` and `'; DROP TABLE users; --`; after each group read back that the tables still exist and the Executive's unfiltered list still has `total` 24):
+- S1 in `q` and in `positionId` of the list and of the export: the answer is 200 with no more items than the same request with a text that matches nothing (empty: `total` 0), never all 24, never 500; in the same test the plain request `q=Student A` still gives A01 and A02.
+- S1 in `status`, `sortBy`, `sortDir`, `page` and `limit` the answer is 400 `VALIDATION`, never 200 with data and never 500.
+- S1 in the application id of the path (`GET /api/applications/<text>`, `GET /api/applications/<text>/cv`, `POST .../note`, `POST .../decision`), URL-encoded: 404, never 200 with an application, never 500; in the same test A01 is still readable.
+- S1 in the fields of an application form (`studentId`, `studentEmail`, `phone`, `statement`) and in the `note` of a note: the SQL text is stored or refused as plain text, nothing else changes (the user and application tables are intact, the stats `total` is what it should be), never 500.
+
+Done means: `npm test` in `server/` runs the new tests; those of the list and of the export fail with an assertion message (none crashes, none is skipped); the tests that already pass on the existing code may pass (say which, and why they can); `git status` shows only new files in `server/test/`. Say in your answer which route each test uses.
