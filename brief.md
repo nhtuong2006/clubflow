@@ -516,6 +516,46 @@ may fail because the applications routes (Tường's code) are not complete: rep
 which ones, and what the actual vs expected status is. git status shows only
 assessments.test.js as the only new file.
 
+### Prompt L10: Implement R8 (Assessments)
+
+Read brief.md, CLAUDE.md, docs/api/README.md, docs/api/06-assessments.md, and
+server/test/assessments.test.js (the tests are the specification).
+
+Work only in server/src/routes/assessments.js (new file), server/schema/03-schedule.sql
+(add the assessments table), and the two mount lines in server/src/app.js. Do not touch
+server/test/, docs/api/, client/, mock/, schema/01-core.sql, schema/02-setup.sql, seed
+files, or any existing route file; if one of them must change, stop and tell me.
+
+1. server/schema/03-schedule.sql: add a new table assessments with CREATE TABLE IF NOT
+   EXISTS. Fields: id (text primary key), entry_id (text not null, unique, references
+   schedule_entries(id) on delete cascade), application_id (text not null), comment
+   (text not null), score (integer), suggestion (text check in ('pass','fail')),
+   submitted_at (timestamptz not null). The unique on entry_id enforces one assessment
+   per interview at the database level.
+
+2. server/src/routes/assessments.js: implement two endpoints as 06-assessments.md says:
+   - GET /api/interviews/mine — Interviewer-only; 200 the caller's confirmed schedule
+     entries with assessment: null or the submitted assessment object, ordered by start
+     time. The note field must never appear in this answer.
+   - POST /api/interviews/:id/assessment — Interviewer-only, the assigned interviewer
+     only (check inside the query, not after fetching); 404 unknown entry id; 409 when
+     the schedule is not confirmed or the interview already has an assessment; 400 with
+     a message per field (comment required 1–2000 chars, score integer 1–5, suggestion
+     "pass" or "fail"); 201 the assessment object.
+
+3. server/src/app.js: import the router and mount it.
+
+4. Every query takes request data as parameters. No stack trace. Use the existing
+   authenticate and requireRole middleware. Use the existing error handler.
+
+If an S4 test stays red because of a route that belongs to Tường (applications, CV),
+stop and tell me which one and what the actual vs expected status is; do not edit
+those routes and do not change the tests.
+
+Done means: R8 tests #1–#6 and S4 #8 green; S4 #7, #9, #10 may stay red if Tường's
+applications routes are not complete (report which); all earlier tests green; npm run
+seed twice succeeds; git diff --stat -- server/test docs/api shows nothing.
+
 ## Member B — Nguyễn Hữu Tường (24127584)
 
 ### Prompt T1 — server skeleton and test helper
