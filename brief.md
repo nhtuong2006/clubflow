@@ -418,31 +418,6 @@ CRLF line endings; and a refusal in the same test (no token 401, studentA 403).
 Done means: the test fails on a status or body assertion (404 on the export
 endpoint), none on a setup step. Report the failure reason.
 
-## Member B — Nguyễn Hữu Tường (24127584)
-
-### Prompt T1 — server skeleton and test helper
-
-Read `brief.md` (the sections above), `CLAUDE.md` (section "Server (PA#4)") and `docs/api/README.md`. Work only in `server/`.
-
-Create the skeleton of the server and the test helper. Do not implement any rule and do not write any test yet.
-
-1. `server/package.json`: `"type": "module"`, `"engines": {"node": ">=22"}`, scripts `start` = `node src/server.js` and `test` = `node --env-file-if-exists=.env --test "test/*.test.js"`. Dependencies with exact versions (no `^`): `express` (5.x), `pg`, `jsonwebtoken`, `bcryptjs`, `multer`. No other package. Create `package-lock.json` with `npm install`. No package with an install script.
-2. `server/.env.example`: `PORT`, `DATABASE_URL`, `JWT_SECRET`, `UPLOAD_DIR`, `APP_TODAY`, `CORS_ORIGIN`, each with a placeholder and a one-line comment. No real value.
-3. `server/.gitignore`: `node_modules`, `.env`, `uploads`.
-4. `server/src/app.js`: `createApp()` returns an Express app with only `GET /api/health` answering `200 {"status":"ok"}` and one error handler in the error shape of `docs/api/README.md`.
-5. `server/src/server.js`: starts the app on `PORT` (default 3001). It does not read `DATABASE_URL` or `JWT_SECRET` yet (that comes with a test first).
-6. `server/test/helpers.js`:
-   - `startApi({ env })` starts `node src/server.js` as a child process with a free port, a temporary `UPLOAD_DIR`, and `env` merged over the process environment. It waits until `/api/health` answers (at most 10 s). If the process exits first, it resolves with `{ exited: true, code, output }` so a test can check that the server stopped with a message. Otherwise it resolves with `{ baseUrl, stop(), get, post, put, patch, del, upload, stored() }`.
-   - `get/post/put/patch/del(path, { token, headers, body })` use Node's `fetch` and return `{ status, headers, body }` (body parsed as JSON when the answer is JSON, otherwise text).
-   - `upload(path, { token, fields, file: { name, type, bytes } })` sends multipart form data.
-   - `stored()` lists the files in that run's `UPLOAD_DIR`.
-   - `resetDb()` drops and recreates the `public` schema of `DATABASE_URL`, and refuses to run if the database name does not end with `_test`.
-   - `runSeed()` runs `node src/seed/run.js` with the same environment and resolves with `{ code, output }` (the file does not exist yet).
-
-Do not touch `client/`, `docs/api/`, `mock/` or the root files. Do not add a dependency that is not listed. If something here is unclear or you think it is wrong, stop and ask me.
-
-Done means: `npm ci --ignore-scripts` works in `server/`; `node src/server.js` answers `GET /api/health`; `npm test` runs and prints `tests 0`, `fail 0`; `git status` shows only new files in `server/`.
-
 ### Prompt L8: Implement R7 (Confirmation, Save, Export)
 
 Read brief.md, CLAUDE.md, docs/api/README.md, docs/api/05-schedule.md, and
@@ -491,6 +466,80 @@ Done means: r7-confirm.test.js and r7-export.test.js green except the campaign
 and decision tests if Tường has not added the call yet (say exactly which); all
 earlier tests green; npm run seed twice in a row succeeds; git diff --stat --
 server/test docs/api shows nothing.
+
+### Prompt L9: red tests for R8 and S4 (Assessments)
+
+Read brief.md, CLAUDE.md, docs/api/README.md, docs/api/06-assessments.md,
+docs/api/05-schedule.md, docs/api/04-applications.md. Work only in server/test/.
+Create server/test/assessments.test.js (reuse sign-in.js). Do not edit helpers.js,
+sign-in.js or any other existing file. Do not touch server/src/, server/schema/,
+docs/api/, client/ or mock/.
+
+Tests only; no code in server/src/. Each test name starts with "R8" or "S4". Every
+test starts from resetDb + runSeed and builds a confirmed schedule through the API
+(setup PUT, shortlist decisions, generate, resolve entries, confirm) up to the point
+the test needs. Every test that checks a refusal also sends, in the same test, the
+request that must succeed.
+
+Tests:
+
+1. R8 the assigned interviewer submits an assessment (201) and it shows in
+   GET /api/interviews/mine with assessment: non-null.
+2. R8 a second assessment for the same interview is refused with 409 (the first
+   submission succeeds in the same test).
+3. R8 an assessment submitted while the schedule is still a draft (not confirmed)
+   is refused with 409 (the same assessment after confirm succeeds in the same test).
+4. R8 comment, score and suggestion are validated with 400 and a message per field:
+   missing comment, comment empty string, score 0 (below range), score 6 (above
+   range), suggestion "maybe" (not "pass"/"fail").
+5. R8 an interviewer not assigned to the interview gets 403, and the assigned
+   interviewer succeeds (201) in the same test.
+6. R8 an unknown interview id is 404 (the valid one succeeds first).
+7. S4 as int-comms: reading A01 (GET /api/applications/A01), opening its CV
+   (GET /api/applications/A01/cv), and submitting A01's assessment
+   (POST /api/interviews/e-01/assessment) each return 403 or 404; as int-content
+   the same requests succeed in the same test.
+8. S4 GET /api/interviews/mine returns only the caller's interviews: int-content
+   sees only their own entries, not int-comms's, and vice versa.
+9. S4 the text of the internal screening note on A01
+   ("Strong copywriting portfolio; references confirmed.") appears in no answer to
+   studentA, int-content or int-comms: call every GET of the contract these roles
+   may call (before and after confirm, after assessment), and search each body for
+   the note text.
+10. S4 no token: opening a CV (GET /api/applications/A01/cv) is 401.
+
+No .skip, .only or todo.
+
+Done means: npm test runs assessments.test.js and every test fails on a status or
+body assertion; none on a sign-in error, TypeError or syntax error. Some S4 tests
+may fail because the applications routes (Tường's code) are not complete: report
+which ones, and what the actual vs expected status is. git status shows only
+assessments.test.js as the only new file.
+
+## Member B — Nguyễn Hữu Tường (24127584)
+
+### Prompt T1 — server skeleton and test helper
+
+Read `brief.md` (the sections above), `CLAUDE.md` (section "Server (PA#4)") and `docs/api/README.md`. Work only in `server/`.
+
+Create the skeleton of the server and the test helper. Do not implement any rule and do not write any test yet.
+
+1. `server/package.json`: `"type": "module"`, `"engines": {"node": ">=22"}`, scripts `start` = `node src/server.js` and `test` = `node --env-file-if-exists=.env --test "test/*.test.js"`. Dependencies with exact versions (no `^`): `express` (5.x), `pg`, `jsonwebtoken`, `bcryptjs`, `multer`. No other package. Create `package-lock.json` with `npm install`. No package with an install script.
+2. `server/.env.example`: `PORT`, `DATABASE_URL`, `JWT_SECRET`, `UPLOAD_DIR`, `APP_TODAY`, `CORS_ORIGIN`, each with a placeholder and a one-line comment. No real value.
+3. `server/.gitignore`: `node_modules`, `.env`, `uploads`.
+4. `server/src/app.js`: `createApp()` returns an Express app with only `GET /api/health` answering `200 {"status":"ok"}` and one error handler in the error shape of `docs/api/README.md`.
+5. `server/src/server.js`: starts the app on `PORT` (default 3001). It does not read `DATABASE_URL` or `JWT_SECRET` yet (that comes with a test first).
+6. `server/test/helpers.js`:
+   - `startApi({ env })` starts `node src/server.js` as a child process with a free port, a temporary `UPLOAD_DIR`, and `env` merged over the process environment. It waits until `/api/health` answers (at most 10 s). If the process exits first, it resolves with `{ exited: true, code, output }` so a test can check that the server stopped with a message. Otherwise it resolves with `{ baseUrl, stop(), get, post, put, patch, del, upload, stored() }`.
+   - `get/post/put/patch/del(path, { token, headers, body })` use Node's `fetch` and return `{ status, headers, body }` (body parsed as JSON when the answer is JSON, otherwise text).
+   - `upload(path, { token, fields, file: { name, type, bytes } })` sends multipart form data.
+   - `stored()` lists the files in that run's `UPLOAD_DIR`.
+   - `resetDb()` drops and recreates the `public` schema of `DATABASE_URL`, and refuses to run if the database name does not end with `_test`.
+   - `runSeed()` runs `node src/seed/run.js` with the same environment and resolves with `{ code, output }` (the file does not exist yet).
+
+Do not touch `client/`, `docs/api/`, `mock/` or the root files. Do not add a dependency that is not listed. If something here is unclear or you think it is wrong, stop and ask me.
+
+Done means: `npm ci --ignore-scripts` works in `server/`; `node src/server.js` answers `GET /api/health`; `npm test` runs and prints `tests 0`, `fail 0`; `git status` shows only new files in `server/`.
 
 ### Prompt T2 — red tests: S2, seed twice, sign-in and JWT
 
