@@ -1230,6 +1230,40 @@ By hand: I ran `npm test`:
 git diff --stat -- server/test docs/api shows nothing.
 The only modified/new files: schedule-state.js (new), schedule.js, setup.js.
 
+### 2026-12-05 — Red tests for R8 and S4 (Assessments) - L9
+Tool: Kiro (agentic session in the repository).
+
+Asked for: 10 red tests in server/test/assessments.test.js covering R8 (assessment
+submission, duplicate, draft guard, validation, ownership, unknown id) and S4
+(ownership enforcement for int-comms on A01, GET mine isolation, note text leak,
+no-token CV). Each test builds a confirmed schedule through the API. (Full prompt:
+brief.md, Prompt L9, committed before execution.)
+
+Kept: all 10 tests as written, every name starting with "R8" or "S4". Each builds
+its own state through the API and pairs every refusal with a succeeding request in
+the same test.
+
+Changed: nothing by hand. The assistant created assessments.test.js only.
+
+Rejected: nothing.
+
+What went wrong: none — all 10 tests fail correctly.
+Two S4 tests fail because of Tường's incomplete routes, not because of missing
+assessments code:
+- S4 #7: GET /api/applications/A01 as int-comms returns 200 instead of 403/404
+  (applications route does not restrict access to assigned interviewer yet).
+- S4 #10: GET /api/applications/A01/cv without token returns a status other than
+  401 (CV endpoint does not require auth yet).
+S4 #9 (note leak) also depends on GET /api/applications/A01 and
+GET /api/applications/mine returning correctly filtered responses.
+
+By hand: I ran `npm test`: 97 total, 73 pass, 24 fail, 0 skipped. All 10
+assessments tests fail on status or body assertions — none on sign-in errors,
+TypeErrors or syntax errors. The R8 tests (#1–#6) all fail on the first assertion
+touching POST /api/interviews/:id/assessment (endpoint not implemented). S4 #7 and
+#10 fail on Tường's application/CV routes. git status shows assessments.test.js
+as the only new file.
+
 ### Member B — Nguyễn Hữu Tường (24127584)
 
 ### 2026-12-02 — Draft of brief.md for PA#4
