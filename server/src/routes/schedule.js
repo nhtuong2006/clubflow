@@ -1,6 +1,7 @@
 import express from 'express';
 import { query } from '../db.js';
 import { authenticate, requireRole } from '../middleware.js';
+import { isScheduleConfirmed } from '../schedule-state.js';
 
 export const router = express.Router();
 
@@ -419,6 +420,175 @@ router.get('/api/campaigns/:id/schedule', authenticate, requireRole('executive')
     }
 
     response.status(200).json(schedule);
+  } catch (error) {
+    next(error);
+  }
+});
+
+// POST /api/campaigns/:id/schedule/save
+router.post('/api/campaigns/:id/schedule/save', authenticate, requireRole('executive'), async (request, response, next) => {
+  try {
+    const campaignId = request.params.id;
+
+    // Check campaign exists
+    const campaignResult = await query('SELECT id FROM campaigns WHERE id = $1', [campaignId]);
+    if (campaignResult.rows.length === 0) {
+      throw apiError(404, 'NOT_FOUND', `Campaign ${campaignId} was not found.`);
+    }
+
+    // No draft: 404
+    const scheduleResult = await query('SELECT state FROM schedules WHERE campaign_id = $1', [campaignId]);
+    if (scheduleResult.rows.length === 0) {
+      throw apiError(404, 'NOT_FOUND', 'No draft schedule exists for this campaign.');
+    }
+
+    // Confirmed: 409
+    if (scheduleResult.rows[0].state === 'confirmed') {
+      throw apiError(409, 'CONFLICT', 'The schedule has been confirmed and is read-only.');
+    }
+
+    const schedule = await loadCampaignSchedule(campaignId);
+    response.status(200).json(schedule);
+  } catch (error) {
+    next(error);
+  }
+});
+
+// POST /api/campaigns/:id/schedule/confirm
+router.post('/api/campaigns/:id/schedule/confirm', authenticate, requireRole('executive'), async (request, response, next) => {
+  try {
+    const campaignId = request.params.id;
+
+    // Check campaign exists
+    const campaignResult = await query(
+      `SELECT c.id, c.closes_at, c.status
+       FROM campaigns c WHERE c.id = $1`,
+      [campaignId],
+    );
+    if (campaignResult.rows.length === 0) {
+      throw apiError(404, 'NOT_FOUND', `Campaign ${campaignId} was not found.`);
+    }
+
+    // No draft: 404
+    const scheduleResult = await query('SELECT state FROM schedules WHERE campaign_id = $1', [campaignId]);
+    if (scheduleResult.rows.length === 0) {
+      throw apiError(404, 'NOT_FOUND', 'No draft schedule exists for this campaign.');
+    }
+    if (scheduleResult.rows[0].state === 'confirmed') {
+      throw apiError(409, 'CONFLICT', 'The schedule has already been confirmed.');
+    }
+
+    // Gather all failing conditions and name them in one 409.
+    const problems = [];
+
+    // Precondition 1: campaign not accepting applications
+    const { isAcceptingApplications } = await import('../campaign-state.js');
+    const campaign = campaignResult.rows[0];
+    const { rows: campRows } = await query(
+      'SELECT opens_at, closes_at, status FROM campaigns WHERE id = $1',
+      [campaignId],
+    );
+    const campRow = campRows[0];
+    const accepting = isAcceptingApplications({
+      status: campRow.status,
+      opensAt: campRow.opens_at,
+      closesAt: campRow.closes_at,
+    });
+    if (accepting) {
+      problems.push('the campaign is still accepting applications');
+    }
+
+    // Precondition 2: every application has a decision (none submitted)
+    const submittedResult = await query(
+      "SELECT id FROM applications WHERE campaign_id = $1 AND status = 'submitted'",
+      [campaignId],
+    );
+    for (const row of submittedResult.rows) {
+      problems.push(`${row.id} is still submitted`);
+    }
+
+    // Precondition 3 + 4: no Unassigned or Conflict entries
+    const badEntriesResult = await query(
+      `SELECT se.id, se.application_id, se.status
+       FROM schedule_entries se
+       WHERE se.campaign_id = $1 AND se.status IN ('unassigned', 'conflict')
+       ORDER BY se.id`,
+      [campaignId],
+    );
+    for (const row of badEntriesResult.rows) {
+      const statusLabel = row.status === 'conflict' ? 'Conflict' : 'Unassigned';
+      problems.push(`${row.id} (${row.application_id}) is in ${statusLabel}`);
+    }
+
+    if (problems.length > 0) {
+      const message = 'Cannot confirm: ' + problems.join('; ') + '.';
+      throw apiError(409, 'CONFLICT', message);
+    }
+
+    // All conditions pass: set every entry to confirmed with reason null, and
+    // set the schedule state to confirmed.
+    await query(
+      "UPDATE schedule_entries SET status = 'confirmed', reason = NULL WHERE campaign_id = $1",
+      [campaignId],
+    );
+    await query(
+      "UPDATE schedules SET state = 'confirmed' WHERE campaign_id = $1",
+      [campaignId],
+    );
+
+    const schedule = await loadCampaignSchedule(campaignId);
+    response.status(200).json(schedule);
+  } catch (error) {
+    next(error);
+  }
+});
+
+// GET /api/campaigns/:id/schedule/export
+router.get('/api/campaigns/:id/schedule/export', authenticate, requireRole('executive'), async (request, response, next) => {
+  try {
+    const campaignId = request.params.id;
+
+    // Check campaign exists
+    const campaignResult = await query('SELECT id FROM campaigns WHERE id = $1', [campaignId]);
+    if (campaignResult.rows.length === 0) {
+      throw apiError(404, 'NOT_FOUND', `Campaign ${campaignId} was not found.`);
+    }
+
+    // No schedule: 404
+    const scheduleResult = await query('SELECT state FROM schedules WHERE campaign_id = $1', [campaignId]);
+    if (scheduleResult.rows.length === 0) {
+      throw apiError(404, 'NOT_FOUND', 'No schedule exists for this campaign.');
+    }
+
+    const entriesResult = await query(
+      `SELECT id, application_id, applicant_name, position_title,
+              interviewer_name, room, start_time, end_time, status
+       FROM schedule_entries
+       WHERE campaign_id = $1
+       ORDER BY id`,
+      [campaignId],
+    );
+
+    const header = 'entryId,applicationId,applicantName,positionTitle,interviewerName,room,start,end,status';
+    const rows = entriesResult.rows.map((row) => {
+      const fields = [
+        row.id,
+        row.application_id,
+        row.applicant_name,
+        row.position_title,
+        row.interviewer_name ?? '',
+        row.room ?? '',
+        row.start_time ?? '',
+        row.end_time ?? '',
+        row.status,
+      ];
+      return fields.join(',');
+    });
+
+    const csv = [header, ...rows].join('\r\n') + '\r\n';
+
+    response.setHeader('Content-Type', 'text/csv');
+    response.status(200).send(Buffer.from(csv, 'utf8'));
   } catch (error) {
     next(error);
   }

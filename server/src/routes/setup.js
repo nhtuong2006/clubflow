@@ -1,6 +1,7 @@
 import express from 'express';
 import { query } from '../db.js';
 import { authenticate, requireRole } from '../middleware.js';
+import { isScheduleConfirmed } from '../schedule-state.js';
 
 const VALID_ROOMS = ['Room A-101', 'Room A-102', 'Room B-201', 'Room B-202', 'Room C-301'];
 
@@ -120,6 +121,11 @@ router.put('/api/campaigns/:id/interview-setup', authenticate, requireRole('exec
     );
     if (!campaignResult.rows[0]) {
       throw apiError(404, 'NOT_FOUND', `Campaign ${campaignId} was not found.`);
+    }
+
+    // R7: schedule confirmed → read-only
+    if (await isScheduleConfirmed(campaignId)) {
+      throw apiError(409, 'CONFLICT', 'The schedule has been confirmed and is read-only.');
     }
 
     // Validate slotDuration
