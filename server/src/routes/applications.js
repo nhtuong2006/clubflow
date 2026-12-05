@@ -41,6 +41,28 @@ function applicationView(row, role = 'applicant') {
   return application;
 }
 
+const applicationFields = {
+  executive: ['id', 'campaignId', 'positionId', 'positionTitle', 'applicantId', 'applicantName', 'studentId', 'studentEmail', 'phone', 'statement', 'availability', 'submittedAt', 'status', 'note', 'interview', 'result', 'assessment', 'resultPublished'],
+  applicant: ['id', 'campaignId', 'positionId', 'positionTitle', 'applicantId', 'applicantName', 'studentId', 'studentEmail', 'phone', 'statement', 'availability', 'submittedAt', 'status', 'interview', 'result'],
+  interviewer: ['id', 'campaignId', 'positionId', 'positionTitle', 'applicantId', 'applicantName', 'studentId', 'statement', 'submittedAt', 'status'],
+};
+
+function applicationDetailView(row, role, interview) {
+  const values = {
+    id: row.id, campaignId: row.campaign_id, positionId: row.position_id,
+    positionTitle: row.position_title, applicantId: row.applicant_id, applicantName: row.applicant_name,
+    studentId: row.student_id, studentEmail: row.student_email, phone: row.phone,
+    statement: row.statement, availability: JSON.parse(row.availability), submittedAt: row.submitted_at,
+    status: row.status, note: row.note,
+    interview: interview ? { start: interview.start_time, end: interview.end_time, room: interview.room } : null,
+    result: null, assessment: null, resultPublished: false,
+  };
+  const fields = role === 'interviewer' && interview
+    ? [...applicationFields.interviewer, 'interview']
+    : applicationFields[role];
+  return Object.fromEntries(fields.map((field) => [field, values[field]]));
+}
+
 async function rowForId(id) {
   const result = await query(
     `SELECT a.*, p.title AS position_title, u.name AS applicant_name
@@ -48,6 +70,22 @@ async function rowForId(id) {
      JOIN users u ON u.id = a.applicant_id WHERE a.id = $1`, [id],
   );
   return result.rows[0];
+}
+
+async function confirmedInterview(applicationId) {
+  const result = await query(
+    `SELECT se.interviewer_id, se.start_time, se.end_time, se.room
+     FROM schedule_entries se JOIN schedules s ON s.campaign_id = se.campaign_id
+     WHERE se.application_id = $1 AND s.state = 'confirmed' AND se.status = 'confirmed'`,
+    [applicationId],
+  );
+  return result.rows[0];
+}
+
+function mayViewApplication(user, application, interview) {
+  return user.role === 'executive'
+    || (user.role === 'applicant' && user.id === application.applicant_id)
+    || (user.role === 'interviewer' && interview?.interviewer_id === user.id);
 }
 
 function validationFields(body, file, slotIds, positionExists) {
@@ -139,8 +177,10 @@ router.post('/api/applications', authenticate, requireRole('applicant'), upload.
 router.get('/api/applications/:id/cv', authenticate, async (request, response, next) => {
   try {
     const application = await rowForId(request.params.id);
-    if (!application || !application.cv_filename) throw apiError(404, 'NOT_FOUND', 'Application CV was not found.');
-    if (request.user.role !== 'executive' && request.user.id !== application.applicant_id) throw apiError(403, 'FORBIDDEN', 'You are not allowed to do that.');
+    if (!application) throw apiError(404, 'NOT_FOUND', 'Application CV was not found.');
+    const interview = request.user.role === 'interviewer' ? await confirmedInterview(application.id) : undefined;
+    if (!mayViewApplication(request.user, application, interview)) throw apiError(403, 'FORBIDDEN', 'You are not allowed to do that.');
+    if (!application.cv_filename) throw apiError(404, 'NOT_FOUND', 'Application CV was not found.');
     const filename = application.cv_filename;
     if (filename !== basename(filename)) throw apiError(404, 'NOT_FOUND', 'Application CV was not found.');
     let file;
@@ -153,10 +193,11 @@ router.get('/api/applications/:id', authenticate, async (request, response, next
   try {
     const application = await rowForId(request.params.id);
     if (!application) throw apiError(404, 'NOT_FOUND', 'Application was not found.');
-    if (request.user.role !== 'executive' && request.user.id !== application.applicant_id) {
+    const interview = await confirmedInterview(application.id);
+    if (!mayViewApplication(request.user, application, interview)) {
       throw apiError(403, 'FORBIDDEN', 'You are not allowed to do that.');
     }
-    response.json(applicationView(application, request.user.role));
+    response.json(applicationDetailView(application, request.user.role, interview));
   } catch (error) { next(error); }
 });
 

@@ -1,6 +1,14 @@
 import bcrypt from 'bcryptjs';
 import { randomBytes } from 'node:crypto';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { seedApplications } from '../../../mock/data/applications.mjs';
+import { UPLOAD_DIR } from '../config.js';
+
+const defaultUploadDirectory = join(dirname(fileURLToPath(import.meta.url)), '..', 'uploads');
+const uploadDirectory = resolve(UPLOAD_DIR || defaultUploadDirectory);
+const seededPdf = Buffer.from('%PDF-1.4\n% ClubFlow seeded CV\n1 0 obj\n<< /Type /Catalog >>\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%EOF\n');
 
 const demoAccounts = [
   { id: 'u-exec', name: 'Executive', role: 'executive', email: 'exec@clubflow.test', password: 'exec-demo' },
@@ -29,6 +37,10 @@ const positions = [
 
 export default async function seedCore(client) {
   const applications = seedApplications();
+  await mkdir(uploadDirectory, { recursive: true });
+  for (const application of applications) {
+    await writeFile(join(uploadDirectory, `seed-${application.id}.pdf`), seededPdf);
+  }
   const extraApplicants = applications
     .filter(({ applicantId }) => !demoAccounts.some(({ id }) => id === applicantId))
     .map(({ applicantId, applicantName, studentEmail }) => ({
@@ -79,7 +91,7 @@ export default async function seedCore(client) {
         application.id, application.campaignId, application.positionId, application.applicantId,
         application.studentId, application.studentEmail, application.phone, application.statement,
         JSON.stringify(application.availability), application.submittedAt, application.status,
-        application.id === 'A01' ? 'Strong copywriting portfolio; references confirmed.' : null, null,
+        application.id === 'A01' ? 'Strong copywriting portfolio; references confirmed.' : null, `seed-${application.id}.pdf`,
       ],
     );
   }
