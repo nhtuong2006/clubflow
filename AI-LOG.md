@@ -1762,3 +1762,19 @@ Rejected: Nothing.
 What went wrong: The first attempt stopped at once because of the defect in the tests of T20 (see the entry of T22). It made no change.
 
 By hand: I sent the first and the second message, and ran npm test after each.
+
+### 2026-12-05 — Red tests for PUT on a published campaign (T23)
+
+Tool: Claude Sonnet 5.5, "Follow Prompt T23 in brief.md."
+
+Asked for: Tests only, in a new file server/test/r1-published-campaign.test.js, for PUT /api/campaigns/:id on a published campaign as 02-campaigns.md describes it: closing early with a new closesAt, adding a position, increasing a quota, 400 VALIDATION for any other change, 409 for the removal of a position that has applications, and the roles and the unknown id. No change in server/src, docs/api or helpers.js.
+
+Kept: The five tests fail on assertions about the missing behaviour: 409 !== 200 on the PUT for the closing, the added position and quota, and the Executive's request; 409 !== 400 for a change outside the allowed ones; and the message of the removal of a position with applications. None crashed, none is skipped.
+
+Changed: Nothing by hand.
+
+Rejected: Nothing.
+
+What went wrong: The first run of the five tests failed for a wrong reason: resetDb refused to run because my PowerShell window still had DATABASE_URL pointing to clubflow_check from the contract-check run. I removed DATABASE_URL, APP_TODAY and PGPASSWORD from the window and ran again; then every test failed at an assertion about the missing code. The test file also exists because the contract-check showed that R1 never implemented PUT on a published campaign (the code answers 409 to every such PUT), which my tests of T6 did not cover.
+
+By hand: I wrote the Prompt T23, committed it before sending, and read the failure messages one by one before committing.
