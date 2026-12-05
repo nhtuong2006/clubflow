@@ -861,3 +861,15 @@ Rules for the code:
 - Put the new routes where the other application routes are; if a file gets longer than 250 lines, move them to a file in `src/routes/` the way Long's routes are organised.
 
 Done means: `npm test` in `server/` passes the new tests and the test `AUTH ignores claimed roles...`; no test of an earlier prompt turns red; `git status` shows only files in `server/src/`. Say in your answer which test needed which part of the code, and anything in the contract you had to interpret.
+
+### Prompt T17 — lock the decision route after the schedule is confirmed (R7)
+
+Read `brief.md`, `CLAUDE.md` (section "Server (PA#4)"), `docs/api/README.md`, `docs/api/04-applications.md` (`POST /api/applications/:id/decision`, above all its 409 row and the sentence about a confirmed schedule), `docs/api/05-schedule.md` (`POST /api/campaigns/:id/schedule/confirm`, and how a confirmed schedule is stored: look in `server/schema/02-setup.sql` and in the code of Long's confirm route in `server/src/`), and the test `server/test/r7-confirm.test.js` (the test "R7 after confirmation a PUT of the campaign and a decision on an application answer 409"). Work only in `server/src/`.
+
+Today that test fails at its last request: `POST /api/applications/A01/decision` after the confirmation answers 200, and the contract says 409 `CONFLICT` with the message "The schedule has been confirmed; decisions are locked." for an application of the same campaign.
+
+Change only the decision route so that it answers that 409 when the schedule of the campaign of the application is confirmed. Use the stored state that Long's confirm route already writes; do not add a column, a table or a setting, and do not change Long's files except to import a helper from them, if that is the only way. If the contract or the schema does not make clear what "confirmed" is, or where the check must come in the order of the other checks of the route (401, 403, 404, 400, 409), stop and ask me.
+
+Do not change any test or `docs/api/`. Do not touch the routes of the notes, the list or the export. The tests of R4 (the decision before the confirmation) must stay green.
+
+Done means: `npm test` in `server/` passes "R7 after confirmation..."; no test that passed before turns red; the S4 tests of `assessments.test.js` may stay red (they wait for the interviewer view of an application); `git status` shows only files in `server/src/`. Say in your answer which stored value you read for "confirmed", and where in the order of the checks you put it.
