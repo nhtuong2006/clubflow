@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { lockDb, resetDb, runSeed, startApi } from './helpers.js';
 import { signIn } from './sign-in.js';
-
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 const secret = 'test-jwt-secret';
 
 // The seeded campaign c-2026 closes 2026-11-15. APP_TODAY=2026-11-10 means
@@ -24,11 +26,14 @@ const closedEnv = {
 // ---------------------------------------------------------------------------
 
 async function seededApi(t, env = closedEnv) {
-  t.after(await lockDb({ env }));
-  await resetDb({ env });
-  const seeded = await runSeed({ env });
+  const uploadDir = await mkdtemp(join(tmpdir(), 'clubflow-cv-'));
+  t.after(() => rm(uploadDir, { recursive: true, force: true }));
+  const withUploads = { ...env, UPLOAD_DIR: uploadDir };
+  t.after(await lockDb({ env: withUploads }));
+  await resetDb({ env: withUploads });
+  const seeded = await runSeed({ env: withUploads });
   assert.equal(seeded.code, 0, seeded.output);
-  const api = await startApi({ env });
+  const api = await startApi({ env: withUploads });
   t.after(() => api.stop());
   return api;
 }
