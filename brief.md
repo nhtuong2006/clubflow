@@ -950,3 +950,15 @@ Rules:
 7. `src/config.js` stays the only reader of `process.env`; no new dependency.
 
 Done means: `npm test` in `server/` passes the new tests, and no test that passed before turns red; `git status` shows only files in `server/src/` and, if needed, `server/schema/03-results.sql`; `git --no-pager diff --stat -- server/test docs/api server/src/seed` is empty. Say in your answer which test needed which part of the code, what you added to the schema, and anything in the contract you had to interpret.
+
+### Prompt T22 — fix the setup defects of the T20 tests (tests only)
+
+Read `brief.md` (Prompts T20 and T21), `docs/api/README.md` (the order of checks: 401, then 403, 404, 400, 409 as the README and the contract say), `docs/api/06-assessments.md`, `server/test/helpers.js`, `server/test/r8-results.test.js` and `server/test/s4-results.test.js`. Work only in those two test files.
+
+While writing the code of T21 the assistant found a defect in the T20 tests: `r8-results.test.js` calls `const { api, executive } = await freshApi(t);` but `freshApi()` returns only `{ api, env, uploadDirectory }`, so `executive` is `undefined`, the request goes out without a token, the server answers 401, and the test expects 400. The tests are red for a wrong reason.
+
+1. Fix that defect: the tests that need the Executive's token get a real token (sign in with the helper the other tests use). Do not change any expected status, field or message, do not weaken an assertion, do not delete a test, and do not make a refusal test depend on the order of checks that the contract does not give.
+2. Audit every test of the two files for the same kind of defect: an undefined token or id, a helper that returns something other than what the test reads, a state that the test does not really build, an expectation that cannot hold even for a correct implementation of the contract. For each test, check the first failing assertion against the contract.
+3. Do not change `server/src/`, `docs/api/`, `helpers.js` or the seed.
+
+Done means: `npm test` in `server/` runs both files; every test in them fails at an assertion about the behaviour that is still missing (for example `404 !== 200` on a route that does not exist yet), none because of a missing token, an undefined value, a crash or a wrong helper; none is skipped. In your answer give a table: each test, its first failing assertion message, and why that failure comes from the missing code and not from the test. List every defect you fixed. `git status` shows only the two test files changed, and `git --no-pager diff --stat -- server/src docs/api server/test/helpers.js` is empty.
