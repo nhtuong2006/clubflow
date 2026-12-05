@@ -14,5 +14,5 @@ export function isAcceptingApplications(campaign) {
   }
 
   const today = serverToday();
-  return today >= campaign.opensAt.slice(0, 10) && today <= campaign.closesAt.slice(0, 10);
+  return today >= campaign.opensAt.slice(0, 10) && today < campaign.closesAt.slice(0, 10);
 }

@@ -3,7 +3,7 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { CORS_ORIGIN, JWT_SECRET } from './config.js';
 import { isAcceptingApplications } from './campaign-state.js';
-import { query } from './db.js';
+import { pool, query } from './db.js';
 import { authenticate, requireRole } from './middleware.js';
 import { router as setupRouter } from './routes/setup.js';
 import { router as scheduleRouter } from './routes/schedule.js';
@@ -37,13 +37,13 @@ function cors(request, response, next) {
   next();
 }
 
-async function campaignById(id) {
-  const campaignResult = await query(
+async function campaignById(id, database = query) {
+  const campaignResult = await database(
     'SELECT id, name, club, description, instructions, opens_at, closes_at, status FROM campaigns WHERE id = $1', [id],
   );
   const campaign = campaignResult.rows[0];
   if (!campaign) return undefined;
-  const positionResult = await query(
+  const positionResult = await database(
     `SELECT p.id, d.name AS department, p.title, p.quota, p.description, p.requirements
      FROM positions p JOIN departments d ON d.id = p.department_id
      WHERE p.campaign_id = $1
@@ -92,22 +92,114 @@ function publishFields(campaign) {
 }
 
 async function replaceCampaign(id, body) {
-  const fields = createFields(body);
-  if (Object.keys(fields).length) throw apiError(400, 'VALIDATION', 'Please fix the invalid fields.', fields);
-  const existing = await campaignById(id);
-  if (!existing) throw apiError(404, 'NOT_FOUND', `Campaign ${id} was not found.`);
-  if (existing.status !== 'draft') throw apiError(409, 'CONFLICT', `Campaign ${id} cannot be changed.`);
-  await query('UPDATE campaigns SET name = $1, club = $2, description = $3, instructions = $4, opens_at = $5, closes_at = $6 WHERE id = $7',
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const locked = await client.query('SELECT id FROM campaigns WHERE id = $1 FOR UPDATE', [id]);
+    if (!locked.rows[0]) throw apiError(404, 'NOT_FOUND', `Campaign ${id} was not found.`);
+
+    const inTransaction = client.query.bind(client);
+    const existing = await campaignById(id, inTransaction);
+    if (existing.status === 'draft') {
+      const fields = createFields(body);
+      if (Object.keys(fields).length) throw apiError(400, 'VALIDATION', 'Please fix the invalid fields.', fields);
+      await replaceDraftCampaign(client, id, body);
+    } else if (existing.status === 'published') {
+      const fields = publishedCampaignFields(existing, body);
+      if (Object.keys(fields).length) throw apiError(400, 'VALIDATION', 'Please fix the invalid fields.', fields);
+
+      const confirmed = await client.query(
+        "SELECT 1 FROM schedules WHERE campaign_id = $1 AND state = 'confirmed'",
+        [id],
+      );
+      if (confirmed.rows[0]) throw apiError(409, 'CONFLICT', `Campaign ${id} cannot be changed.`);
+
+      const requestedIds = new Set(body.positions.map((position) => position.id));
+      const removed = existing.positions.filter((position) => !requestedIds.has(position.id));
+      if (removed.length > 0) {
+        const applications = await client.query(
+          'SELECT position_id FROM applications WHERE campaign_id = $1 AND position_id = ANY($2::text[])',
+          [id, removed.map((position) => position.id)],
+        );
+        if (applications.rows[0]) {
+          throw apiError(409, 'CONFLICT', `Position ${applications.rows[0].position_id} cannot be removed because it has applications.`);
+        }
+        throw apiError(400, 'VALIDATION', 'Please fix the invalid fields.', {
+          positions: 'Existing positions cannot be removed from a published campaign.',
+        });
+      }
+
+      await replacePublishedCampaign(client, id, existing, body);
+    } else {
+      throw apiError(409, 'CONFLICT', `Campaign ${id} cannot be changed.`);
+    }
+
+    await client.query('COMMIT');
+    return campaignById(id);
+  } catch (error) {
+    await client.query('ROLLBACK').catch(() => {});
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+function publishedCampaignFields(existing, body) {
+  const fields = publishFields(body);
+  if (Object.keys(fields).length) return fields;
+
+  for (const field of ['name', 'club', 'description', 'instructions']) {
+    if (body[field] !== existing[field]) fields[field] = 'This field cannot be changed after publication.';
+  }
+  if (Date.parse(body.opensAt) !== Date.parse(existing.opensAt)) {
+    fields.opensAt = 'This field cannot be changed after publication.';
+  }
+
+  const existingById = new Map(existing.positions.map((position) => [position.id, position]));
+  body.positions.forEach((position, index) => {
+    const stored = existingById.get(position.id);
+    if (!stored) return;
+    for (const field of ['department', 'title', 'description', 'requirements']) {
+      if (position[field] !== stored[field]) {
+        fields[`positions[${index}].${field}`] = 'This field cannot be changed after publication.';
+      }
+    }
+    if (position.quota < stored.quota) {
+      fields[`positions[${index}].quota`] = 'Quota cannot be decreased after publication.';
+    }
+  });
+  return fields;
+}
+
+async function replaceDraftCampaign(client, id, body) {
+  await client.query('UPDATE campaigns SET name = $1, club = $2, description = $3, instructions = $4, opens_at = $5, closes_at = $6 WHERE id = $7',
     [body.name, body.club ?? null, body.description ?? null, body.instructions ?? null, body.opensAt ?? null, body.closesAt ?? null, id]);
-  await query('DELETE FROM positions WHERE campaign_id = $1', [id]);
-  await query('DELETE FROM departments WHERE campaign_id = $1', [id]);
+  await client.query('DELETE FROM positions WHERE campaign_id = $1', [id]);
+  await client.query('DELETE FROM departments WHERE campaign_id = $1', [id]);
   for (const position of body.positions ?? []) {
     const departmentId = `${id}:${position.department}`;
-    await query('INSERT INTO departments (id, campaign_id, name) VALUES ($1, $2, $3) ON CONFLICT (id) DO NOTHING', [departmentId, id, position.department ?? null]);
-    await query('INSERT INTO positions (id, campaign_id, department_id, title, quota, description, requirements) VALUES ($1, $2, $3, $4, $5, $6, $7)',
+    await client.query('INSERT INTO departments (id, campaign_id, name) VALUES ($1, $2, $3) ON CONFLICT (id) DO NOTHING', [departmentId, id, position.department ?? null]);
+    await client.query('INSERT INTO positions (id, campaign_id, department_id, title, quota, description, requirements) VALUES ($1, $2, $3, $4, $5, $6, $7)',
       [position.id, id, departmentId, position.title ?? null, position.quota ?? null, position.description ?? null, position.requirements ?? null]);
   }
-  return campaignById(id);
+}
+
+async function replacePublishedCampaign(client, id, existing, body) {
+  await client.query('UPDATE campaigns SET closes_at = $1 WHERE id = $2', [body.closesAt, id]);
+  const existingById = new Map(existing.positions.map((position) => [position.id, position]));
+  for (const position of body.positions) {
+    const stored = existingById.get(position.id);
+    if (stored) {
+      if (position.quota !== stored.quota) {
+        await client.query('UPDATE positions SET quota = $1 WHERE campaign_id = $2 AND id = $3', [position.quota, id, position.id]);
+      }
+      continue;
+    }
+    const departmentId = `${id}:${position.department}`;
+    await client.query('INSERT INTO departments (id, campaign_id, name) VALUES ($1, $2, $3) ON CONFLICT (id) DO NOTHING', [departmentId, id, position.department]);
+    await client.query('INSERT INTO positions (id, campaign_id, department_id, title, quota, description, requirements) VALUES ($1, $2, $3, $4, $5, $6, $7)',
+      [position.id, id, departmentId, position.title, position.quota, position.description, position.requirements]);
+  }
 }
 
 export function createApp() {
