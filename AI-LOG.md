@@ -1152,11 +1152,38 @@ both against the same database. When the campaign PUT is implemented the tests s
 Rejected: nothing. The pre-existing failures in auth.test.js (claimed-roles) and
 s5-upload.test.js (5 MB boundary) are unchanged and fail identically without this file.
 
-By hand: I ran `npm test`: [X] total tests, [Y] pass, [Z] fail, 0 skipped. All 7 R7 tests
-fail on a status assertion against POST /api/campaigns/c-2026/schedule/confirm —
+By hand: All 7 R7 tests fail on a status assertion against POST /api/campaigns/c-2026/schedule/confirm —
 404 !== 409 (or 200/401), "The API endpoint was not found" — none on a sign-in error,
 TypeError, syntax error or a setup step. git status shows r7-confirm.test.js as the only
 new file.
+
+### 2026-12-05 — Red test for the schedule export - L7b
+Tool: Kiro (agentic session in the repository).
+
+Asked for: one red test for GET /api/campaigns/:id/schedule/export in a new file
+server/test/r7-export.test.js: 200 text/csv, the exact header row, one row per
+confirmed entry, null fields as empty strings, CRLF endings, plus refusals (no
+token 401, studentA 403) and the Executive's export in the same test. (Full
+prompt: brief.md, Prompt L7b, committed before execution.)
+
+Kept: the test as written. State is built through the API (setup, shortlist A01/A02,
+generate — both entries Conflict as R6 specifies for one student's two applications —
+PATCH resolving e-02 to s-3/Room B-202, restart with APP_TODAY=2026-11-18 so
+applications are closed, confirm). CSV assertions run first (they require every
+entry confirmed and would catch a broken confirm); the confirm's own status and
+state assertions sit at the tail, so in the red phase the test dies at the export
+request, not at a setup step.
+
+Changed: nothing by hand. The assistant created r7-export.test.js only.
+
+Rejected: nothing. Pre-existing failures (auth.test.js claimed-roles,
+s5-upload.test.js 5 MB boundary) unchanged, outside my files.
+
+By hand: I ran `npm test`: 87 total, 65 pass, 22 fail, 0 skipped. The new test
+fails on a status assertion — no token: 404 !== 401 on GET
+/api/campaigns/c-2026/schedule/export ("The API endpoint was not found"), none of
+the setup steps fail. git status shows r7-export.test.js as the only new file.
+
 
 ### Member B — Nguyễn Hữu Tường (24127584)
 
