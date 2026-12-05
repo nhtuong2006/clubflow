@@ -628,6 +628,35 @@ assertion about the extra keys (not because of a missing token, an undefined val
 or a crash), none is skipped; git status shows only the new file in server/test/;
 git --no-pager diff --stat -- server/src docs/api server/test/helpers.js is empty.
 
+### Prompt L13: code for the shape of GET /api/applications/mine
+
+Read brief.md, CLAUDE.md (section "Server (PA#4)"), docs/api/README.md,
+docs/api/04-applications.md (the section GET /api/applications/mine and its
+examples), docs/api/05-schedule.md (the section "What the applicant sees once
+confirmed"), docs/api/06-assessments.md, server/src/ (the route of mine and how
+the views by role of GET /api/applications/:id are built), and the test
+server/test/api-applications-mine.test.js.
+Work only in server/src/.
+
+Write the code that makes that test pass. Do not change server/test/, docs/api/
+or the seed. If a test and the contract disagree, or the contract does not say
+what the code must do, stop and ask me; never change a test to make it pass.
+
+Rules: each item of GET /api/applications/mine is built from a list of the fields
+of the contract written in the code (a list of the fields to include, not the
+whole application object with fields removed), exactly those fields, each present
+with null when it has no value; interview is { start, end, room } once the
+schedule is confirmed and null before; result is the recorded result only after
+publication and null before. Only an Applicant may call it, and only the caller's
+applications are listed, as today. Do not change the views of
+GET /api/applications/:id, the list, the export or any other route. Every value
+goes into SQL as a parameter; src/config.js stays the only reader of process.env;
+no new dependency.
+
+Done means: npm test in server/ passes the new test and no test that passed
+before turns red; git status shows only files in server/src/; git --no-pager
+diff --stat -- server/test docs/api server/src/seed is empty.
+
 ## Member B — Nguyễn Hữu Tường (24127584)
 
 ### Prompt T1 — server skeleton and test helper
