@@ -1701,12 +1701,12 @@ Tool: Claude Sonnet 5.5, "Follow Prompt T20 in brief.md."
 
 Asked for: Tests only, in server/test/, for PUT /api/applications/:id/result, POST /api/campaigns/:id/results/publish and GET /api/notifications: recording Pass or Fail before publication, the refusals (400, 409, 404), the 409 of the publication that names the shortlisted applications without a result, the Applicant's view of the result only after publication, no result for the Interviewer, notifications per applicant, S4 for the roles and for Student B, and S1 for SQL text in the application id, the campaign id and the value of result. The state of each test is built through the API, with APP_TODAY 2026-11-10 only for the steps that need an open campaign. No change in server/src, docs/api or helpers.js.
 
-Kept: [The two test files as written, test/r8-results.test.js and test/s4-results.test.js. Confirm or list what you changed.] npm test ran as expected: all the R8 tests fail on assertions, and so do the three tests of the second file (S4 only the Executive may record or publish results, S4 Student B notifications never disclose Student A results, S1 SQL text in result routes is data only and leaves the 25-application state intact). None crashed, none is skipped, and none of the new tests passed at once, because each one also sends the request that must succeed.
+Kept: The two test files as written, test/r8-results.test.js and test/s4-results.test.js.npm test ran as expected: all the R8 tests fail on assertions, and so do the three tests of the second file (S4 only the Executive may record or publish results, S4 Student B notifications never disclose Student A results, S1 SQL text in result routes is data only and leaves the 25-application state intact). None crashed, none is skipped, and none of the new tests passed at once, because each one also sends the request that must succeed.
 
-Changed: Nothing by hand [confirm].
+Changed: Nothing by hand.
 
-Rejected: Nothing [confirm].
+Rejected: Nothing.
 
-What went wrong: [Fill in from the answer of the assistant. If it stopped to ask about the contract, write what it asked and how I answered. If it did not, write: nothing that I saw.] The S1 tests of this prompt cannot show that the code is safe until the routes exist; they will be checked again with the code, with a mutation check [only if you do it].
+What went wrong: nothing that I saw. The S1 tests of this prompt cannot show that the code is safe until the routes exist; they will be checked again with the code, with a mutation check.
 
-By hand: Nothing [confirm].
+By hand: Nothing.
