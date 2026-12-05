@@ -1365,3 +1365,18 @@ Rejected: nothing.
 What went wrong: nothing that I found in the assistant's work. The tests assume the seeded note on A01 and the routes to read one application, to write a note and to decide, which the server does not have yet, so they fail on an assertion (`404 !== 200` and similar) until the code of the next request.
 
 By hand: ran `npm test` in `server/`: every new R4 test fails on an assertion, none crashes, `skipped 0`, `todo 0`; the earlier tests of mine still pass, except `AUTH ignores claimed roles and authorizes the Executive token for an Executive-only route`, which waits for the list route; `git status` showed only the new test file; `git diff --stat -- server/src docs/api server/test/helpers.js` printed nothing; compared the routes used in the tests with `docs/api/04-applications.md`.
+
+### 2026-12-05 — Prompt T14: code for the R4 tests
+Tool: Claude Sonnet 5.5.
+
+Asked for: the code that makes the tests of `r4-decision.test.js` pass: the seeded internal note of the contract on A01, `GET /api/applications/:id` with a view for each role (the Executive sees everything, the owner sees the applicant view without `note`, anyone else gets 403), `POST /api/applications/:id/note` and `POST /api/applications/:id/decision` for the Executive only, each changing only the application in the path; not the 409 for a confirmed schedule, which waits for Long's confirmation. (Full prompt: brief.md, Prompt T14, committed before I sent it.)
+
+Kept: the code of `src/` and the seed, as the assistant wrote them.
+
+Changed: nothing by hand.
+
+Rejected: nothing.
+
+What went wrong: nothing that I found in the assistant's code. Because the code of `GET /api/applications/:id` already decides who may read an application (the Executive and the owner only), the S4 tests that I write later for reading A01 may pass at once, as the S1 sign-in tests did. The lock of decisions after the schedule is confirmed is not written yet, on purpose.
+
+By hand: ran `npm test` in `server/`: every test of `r4-decision.test.js` passes, and so do the other tests of mine, `skipped 0`, `todo 0`; the only test of mine that still fails is `AUTH ignores claimed roles and authorizes the Executive token for an Executive-only route`, which waits for the list route (`404 !== 403`); the `R6` tests of Long's part also fail, as they are red until his code; ran `npm run seed` twice, both without error; read the answers for A01: the Executive sees the seeded note, Student A sees A01 without a `note` key; `git diff --stat -- server/test docs/api server/package.json` printed nothing.
