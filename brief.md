@@ -325,6 +325,35 @@ Done means: npm test runs r6-edit.test.js and every test in it fails on a status
 none on a sign-in error, TypeError or syntax error. Report each test's failure reason. git status shows
 only new files in server/test/.
 
+### Prompt L6: Implement R6 (Schedule Editing)
+
+Read brief.md, CLAUDE.md, docs/api/README.md, docs/api/05-schedule.md (PATCH section),
+and server/test/r6-edit.test.js (the tests are the specification).
+
+Work only in server/src/routes/schedule.js and, if a column the tests need is missing,
+server/schema/03-schedule.sql. The router is already mounted; do not touch app.js,
+server/test/, docs/api/, client/, mock/, schema/01-core.sql, schema/02-setup.sql,
+seed files, or any route file that is not mine; if one of them must change, stop and
+tell me.
+
+Add PATCH /api/schedule/entries/:id as 05-schedule.md describes: Executive-only
+(authenticate + requireRole, role from the token), 404 for an unknown entry id, 400
+with a message per field (interviewer not on the entry's position, slot outside the
+interviewer's or the applicant's availability, room outside the fixed list), then
+persist the edit and recompute the statuses of every entry of that schedule. The
+conflict/overlap detection written for generate must be one shared function, not a
+second copy. The answer is the whole recomputed schedule (campaignId, state, entries,
+summary). After confirmation this endpoint answers 409 (R7 tests will cover it, but
+the guard belongs here).
+
+Every query takes request data as parameters. No stack trace. Use the existing
+error handler.
+
+Done means: with Tường's T3 in place, r6-edit.test.js green at its own PATCH
+assertions and no earlier test regresses; until then the R6 tests fail only at their
+setup step (decision endpoint 404). npm run seed twice in a row succeeds; git
+diff --stat -- server/test docs/api shows nothing.
+
 ## Member B — Nguyễn Hữu Tường (24127584)
 
 ### Prompt T1 — server skeleton and test helper
