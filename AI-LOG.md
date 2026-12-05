@@ -1851,3 +1851,11 @@ Rejected: nothing.
 What went wrong: nothing. The rule about not changing contract to make a check green was checked first: the server answers the full object, the examples picked a few fields, the README allows `…` for exactly that.
 By hand: I edited the nine answer blocks by hand, then recreated the check database (clubflow_check), reseeded, started the server with APP_TODAY=2026-11-14 and ran `node tools/contract-check.mjs --only 06-assessments.md`: 30/30 examples answered as written, 0 FAIL. `git --no-pager diff --stat` showed only docs/api/06-assessments.md before the commit.
 
+### 2026-12-06 — README: APP_TODAY 2026-11-14 for the examples of 05 and 06 (by hand)
+Tool: none
+Asked for: nothing; I changed docs/api/README.md by hand.
+Kept: the existing `## Changes` lines; the new line was appended at the end of the section.
+Changed: one line in `## Changes` (2026-12-06): the examples of 05-schedule and 06-assessments assume APP_TODAY 2026-11-14 — the campaign is open before the example that moves closesAt to 2026-11-14 and closed after it, because the server decides acceptingApplications from the date and the examples did not say which date they assume.
+Rejected: nothing.
+What went wrong: nothing. The README is a shared file, so I told Tường about the change before committing it.
+By hand: I added the line by hand and committed it on its own.
