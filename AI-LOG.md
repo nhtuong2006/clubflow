@@ -1630,3 +1630,19 @@ Rejected: Nothing.
 What went wrong: An S2 test failed in the same run because I had edited server/.env.example by mistake; I undid my edit, the file is as committed and the test passes again. Before that, every test failed with the error schema "public" does not exist, because the test database was left broken by an earlier interrupted run. These two were my own mistakes, not the assistant's.
 
 By hand: I recreated the schema public on clubflow_test with psql (CREATE SCHEMA IF NOT EXISTS public) and ran npm test again once.
+
+### 2026-12-05 — Decision route locked after the schedule is confirmed (T17)
+
+Tool: Claude Sonnet 5.5, "Follow Prompt T17 in brief.md."
+
+Asked for: A change only in the decision route (POST /api/applications/:id/decision) in server/src/, so that it answers 409 CONFLICT after the schedule of the campaign is confirmed, as 04-applications.md says, and so that Long's test "R7 after confirmation a PUT of the campaign and a decision on an application answer 409" passes. No change in tests or docs/api, no new column, table or setting.
+
+Kept: The code of the assistant as it was [confirm]. [Add the stored value the assistant read for "confirmed" and where it put the check in the order of the other checks, from its answer.] npm test after it: the R7 test passes, and the only tests still red are the two S4 tests in assessments.test.js, which wait for the interviewer view of an application. No test that passed before turned red, the R4 tests included.
+
+Changed: Nothing by hand.
+
+Rejected: Nothing.
+
+What went wrong: Nothing that I saw. For the record, the lock was missing because the decision route of T14 was written before Long's R7 existed; the R7 test is what showed the gap, not a test of mine.
+
+By hand: Nothing.
