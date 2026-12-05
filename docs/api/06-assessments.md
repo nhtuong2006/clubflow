@@ -137,7 +137,8 @@ Content-Type: application/json
 
 {
   "id": "A01",
-  "status": "shortlisted"
+  "status": "shortlisted",
+  …
 }
 ```
 
@@ -159,7 +160,8 @@ Content-Type: application/json
 
 {
   "id": "A02",
-  "status": "shortlisted"
+  "status": "shortlisted",
+  …
 }
 ```
 
@@ -184,7 +186,8 @@ Content-Type: application/json
 
 {
   "id": "A25",
-  "status": "submitted"
+  "status": "submitted",
+  …
 }
 ```
 
@@ -222,7 +225,8 @@ Content-Type: application/json
   "interview": null,
   "result": null,
   "assessment": null,
-  "resultPublished": false
+  "resultPublished": false,
+  …
 }
 ```
 
@@ -252,19 +256,23 @@ Content-Type: application/json
     {
       "id": "e-01",
       "applicationId": "A01",
-      "status": "proposed"
+      "status": "proposed",
+      …
     },
     {
       "id": "e-02",
       "applicationId": "A02",
-      "status": "conflict"
+      "status": "conflict",
+      …
     },
     {
       "id": "e-03",
       "applicationId": "A25",
-      "status": "unassigned"
+      "status": "unassigned",
+      …
     }
-  ]
+  ],
+  …
 }
 ```
 
@@ -288,17 +296,21 @@ Content-Type: application/json
   "entries": [
     {
       "id": "e-01",
-      "status": "proposed"
+      "status": "proposed",
+      …
     },
     {
       "id": "e-02",
-      "status": "proposed"
+      "status": "proposed",
+      …
     },
     {
       "id": "e-03",
-      "status": "unassigned"
+      "status": "unassigned",
+      …
     }
-  ]
+  ],
+  …
 }
 ```
 
@@ -323,17 +335,21 @@ Content-Type: application/json
   "entries": [
     {
       "id": "e-01",
-      "status": "proposed"
+      "status": "proposed",
+      …
     },
     {
       "id": "e-02",
-      "status": "proposed"
+      "status": "proposed",
+      …
     },
     {
       "id": "e-03",
-      "status": "unassigned"
+      "status": "unassigned",
+      …
     }
-  ]
+  ],
+  …
 }
 ```
 
@@ -359,19 +375,23 @@ Content-Type: application/json
     {
       "id": "e-01",
       "applicationId": "A01",
-      "status": "proposed"
+      "status": "proposed",
+      …
     },
     {
       "id": "e-02",
       "applicationId": "A02",
-      "status": "proposed"
+      "status": "proposed",
+      …
     },
     {
       "id": "e-03",
       "applicationId": "A25",
-      "status": "proposed"
+      "status": "proposed",
+      …
     }
-  ]
+  ],
+  …
 }
 ```
 
@@ -432,7 +452,8 @@ Content-Type: application/json
 
 {
   "id": "c-2026",
-  "acceptingApplications": false
+  "acceptingApplications": false,
+  …
 }
 ```
 
@@ -454,19 +475,23 @@ Content-Type: application/json
     {
       "id": "e-01",
       "applicationId": "A01",
-      "status": "confirmed"
+      "status": "confirmed",
+      …
     },
     {
       "id": "e-02",
       "applicationId": "A02",
-      "status": "confirmed"
+      "status": "confirmed",
+      …
     },
     {
       "id": "e-03",
       "applicationId": "A25",
-      "status": "confirmed"
+      "status": "confirmed",
+      …
     }
-  ]
+  ],
+  …
 }
 ```
 
@@ -517,7 +542,8 @@ Content-Type: application/json
       "room": "Room B-202",
       "start": "2026-11-20T09:40:00+07:00",
       "end": "2026-11-20T10:00:00+07:00",
-      "assessment": null
+      "assessment": null,
+      …
     }
   ]
 }
@@ -1138,3 +1164,5 @@ Content-Type: application/json
 - 2026-11-29: The mock sends `assessment` and `resultPublished` in every Executive view of an application, which this file defines and the first mock left out (commit 1d1f7f0). (recorded 2026-11-29)
 
 - 2026-12-04: Added setup requests at the top so the file runs on a fresh seed.
+
+- 2026-12-06: The answers of the setup examples show only the fields the example is about and end with `…`, as the README allows; the server answers with the full object. Why: contract-check reported the extra fields of the full object as differences.
