@@ -1320,3 +1320,18 @@ Rejected: nothing.
 What went wrong: the gap was in my prompt, not in the assistant. I asked the tests to check that the stored file lies inside the server's `UPLOAD_DIR` and that the downloaded bytes are the uploaded ones, but `helpers.js` showed only the names of the stored files and read every non-JSON answer as text; I also did not say which second position Student A may apply for (the first is `p-events`, and a second application for it must conflict). The assistant stopped and told me instead of guessing. I answered in a clarification committed in brief.md before I sent it: the helper may be extended by adding only, and the second application is for `p-design`, the other free position of Student A in the contract. I committed Prompt T11 and its clarification (0c53e96, 967f32d) after I had sent them to the assistant, not before as the brief says; I noticed it from the commit times when I filled in this entry. The text in brief.md is the text I sent.
 
 By hand: ran `npm test` in `server/`: every new S5 test fails on an assertion, none crashes, `skipped 0`, `todo 0`, and the tests that passed before (S1, S2, S3, R1, `r2-open`, SEED, the setup tests of Long) still pass; read `git diff server/test/helpers.js`: only added lines; `git status` showed only `helpers.js` and the new test file; `git diff --stat -- server/src docs/api` printed nothing.
+
+### 2026-12-05 — S1 test: the users table is compared with itself, not with five rows
+Tool: none.
+
+Asked for: nothing; I changed one test by hand after the code of Prompt T12 made it fail.
+
+Kept: the six sign-in attempts of the test and the check that the five demo accounts still sign in.
+
+Changed: in `server/test/s1-login.test.js` the test "S1 SQL sign-in attempts leave all demo accounts and the users table intact" no longer expects exactly 5 rows of `users`. It reads the id and e-mail of every user before the attempts, checks that the five demo e-mails are among them, and expects exactly the same rows after the attempts.
+
+Rejected: nothing.
+
+What went wrong: the test of Prompt T4 was too strict: it expected the table to have 5 rows, although the assignment says the seed creates at least the demo accounts. I saw `26 !== 5` when I ran `npm test` after the code of Prompt T12, whose seed adds the other applicants of the contract (users who cannot sign in). The sign-in code was not wrong. The first version of this test, run against the final code, would fail on that assertion.
+
+By hand: ran `npm test` before the change (this test failed with `26 !== 5`, the other tests of mine passed) and the test file after it (both tests of `s1-login.test.js` pass); `git diff --stat` showed only `server/test/s1-login.test.js`.
