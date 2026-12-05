@@ -1184,6 +1184,51 @@ fails on a status assertion — no token: 404 !== 401 on GET
 /api/campaigns/c-2026/schedule/export ("The API endpoint was not found"), none of
 the setup steps fail. git status shows r7-export.test.js as the only new file.
 
+### 2026-12-05 — Implement R7 (Confirmation, Save, Export) - L8
+Tool: Kiro (agentic session in the repository).
+
+Asked for: implement POST confirm, POST save, GET export in schedule.js; lock
+guard in setup.js; new module schedule-state.js exporting isScheduleConfirmed.
+(Full prompt: brief.md, Prompt L8, committed before execution.)
+
+Kept: all implementation as written.
+- server/src/schedule-state.js (new): exports isScheduleConfirmed(campaignId),
+  one query on schedules.state = 'confirmed'.
+- server/src/routes/schedule.js: POST save (Executive-only, 404 no draft, 409
+  confirmed), POST confirm (Executive-only, 404 no draft, all failing preconditions
+  collected in one pass and joined into one 409 message in the contract's format,
+  on success every entry confirmed with reason null and state confirmed),
+  GET export (Executive-only, text/csv, CRLF, exact header row, empty strings for
+  null fields).
+- server/src/routes/setup.js: imported isScheduleConfirmed, added 409 guard at
+  the top of PUT /api/campaigns/:id/interview-setup.
+
+Changed: nothing by hand.
+
+Rejected: nothing.
+
+What went wrong: the test "R7 after confirmation a PUT of the campaign and a
+decision on an application answer 409" stays red (1 of 7 in r7-confirm.test.js)
+because the guard belongs in Tường's applications.js decision handler. Per the
+prompt, I stopped and reported instead of editing that file.
+
+Tường must add to POST /api/applications/:id/decision in applications.js, after
+the 404 guard (application exists, campaign_id known) and before the UPDATE:
+
+  import { isScheduleConfirmed } from '../schedule-state.js';
+
+  if (await isScheduleConfirmed(application.campaign_id)) {
+    throw apiError(409, 'CONFLICT', 'The schedule has been confirmed and is read-only.');
+  }
+
+By hand: I ran `npm test`:
+- r7-export.test.js: 1/1 ✓
+- r7-confirm.test.js: 6/7 ✓ (1 fail: campaign PUT and decision 409 — Tường's work)
+- setup.test.js, r5-schedule.test.js, r6-edit.test.js: all green
+- 2 pre-existing failures (auth.test.js claimed-roles, s5-upload.test.js 5 MB
+  boundary) unchanged, outside my files.
+git diff --stat -- server/test docs/api shows nothing.
+The only modified/new files: schedule-state.js (new), schedule.js, setup.js.
 
 ### Member B — Nguyễn Hữu Tường (24127584)
 
