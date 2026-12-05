@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { confirmedResultsState, confirmTwoApplicationSchedule, freshApi, recordAll } from './results-state.js';
+import { confirmedResultsState, confirmTwoApplicationSchedule, freshApi, recordAll, token } from './results-state.js';
 
 test('R8 Executive records and changes an unpublished result while applicants still see null', async (t) => {
   const { api, executive, studentA } = await confirmedResultsState(t);
@@ -15,7 +15,8 @@ test('R8 Executive records and changes an unpublished result while applicants st
 });
 
 test('R8 result recording validates inputs and requires a shortlisted application with a confirmed schedule', async (t) => {
-  const { api, executive } = await freshApi(t);
+  const { api } = await freshApi(t);
+  const executive = await token(api, 'exec@clubflow.test', 'exec-demo');
   for (const body of [{}, { result: 'maybe' }]) {
     const refused = await api.put('/api/applications/A01/result', { token: executive, body });
     assert.equal(refused.status, 400); assert.equal(refused.body.error.code, 'VALIDATION'); assert.equal(typeof refused.body.error.fields.result, 'string');
