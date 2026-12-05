@@ -1598,3 +1598,19 @@ Rejected: nothing.
 What went wrong: nothing that I found in the assistant's code. Because the code of `GET /api/applications/:id` already decides who may read an application (the Executive and the owner only), the S4 tests that I write later for reading A01 may pass at once, as the S1 sign-in tests did. The lock of decisions after the schedule is confirmed is not written yet, on purpose.
 
 By hand: ran `npm test` in `server/`: every test of `r4-decision.test.js` passes, and so do the other tests of mine, `skipped 0`, `todo 0`; the only test of mine that still fails is `AUTH ignores claimed roles and authorizes the Executive token for an Executive-only route`, which waits for the list route (`404 !== 403`); the `R6` tests of Long's part also fail, as they are red until his code; ran `npm run seed` twice, both without error; read the answers for A01: the Executive sees the seeded note, Student A sees A01 without a `note` key; `git diff --stat -- server/test docs/api server/package.json` printed nothing.
+
+### 2026-12-05 — Red tests for the applications list, the export and S1 parameters (T15)
+
+Tool: Claude Sonnet 5.5, "Follow Prompt T15 in brief.md."
+
+Asked for: Tests only, in server/test/, for GET /api/applications and GET /api/applications/export (contract conformance, filters, sort, 400 VALIDATION for wrong query values, role checks, CSV quoting) and S1 injection tests for q, positionId, status, sortBy, sortDir, page, limit, the application id in the path, and the fields of an application form and a note. No change in server/src, docs/api or helpers.js.
+
+Kept: The three test files as written: test/api-applications-list.test.js, test/api-applications-export.test.js, test/s1-parameters.test.js. npm test ran as expected: the API tests of the list and the export fail on assertions, no test crashed, none is skipped. In the S1 group only 2 tests pass at once, because the existing code already uses parameterized queries or 404 for those cases; the other S1 tests fail on assertions.
+
+Changed: Nothing by hand in the test files. After the assistant stopped to ask, I added a clarification for T15 to brief.md (committed before my answer): the two tests that submit a new application use APP_TODAY=2026-11-10 instead of 2026-11-18, and the applicant and position must be a pair without an application in the seed.
+
+Rejected: Nothing.
+
+What went wrong: My prompt told the assistant to set APP_TODAY to 2026-11-18 in every test. The seeded campaign closes on 2026-11-15, so POST /api/applications answers 409 on that date and the CSV-escaping test (and the S1 application-form test) could not create an application. The assistant noticed the conflict, stopped and asked instead of changing the date itself. I should have checked which requests need an open campaign before writing the prompt. Some S1 tests pass at once on the existing code, so for those tests the red step did not show that the test can fail; the mutation check for them is still to do.
+
+By hand: I added the clarification to brief.md and committed it, then answered the assistant with the date for those two tests.
