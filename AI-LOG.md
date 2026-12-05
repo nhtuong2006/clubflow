@@ -1614,3 +1614,19 @@ Rejected: Nothing.
 What went wrong: My prompt told the assistant to set APP_TODAY to 2026-11-18 in every test. The seeded campaign closes on 2026-11-15, so POST /api/applications answers 409 on that date and the CSV-escaping test (and the S1 application-form test) could not create an application. The assistant noticed the conflict, stopped and asked instead of changing the date itself. I should have checked which requests need an open campaign before writing the prompt. Some S1 tests pass at once on the existing code, so for those tests the red step did not show that the test can fail; the mutation check for them is still to do.
 
 By hand: I added the clarification to brief.md and committed it, then answered the assistant with the date for those two tests.
+
+### 2026-12-05 — Code for the applications list and export (T16)
+
+Tool: Claude Sonnet 5.5, "Follow Prompt T16 in brief.md."
+
+Asked for: Code in server/src/ for GET /api/applications and GET /api/applications/export, so that the tests of T15 and the test "AUTH ignores claimed roles..." pass: Executive only, every query value checked (400 VALIDATION with one message per parameter), parameterized SQL with a whitelist for the sort column, the summary counts and the CSV as the contract says. No change in server/test or docs/api.
+
+Kept: The code of the assistant as it was. npm test after it: the API tests of the list and the export, the four S1 parameter tests and the AUTH test pass. Still red, and not caused by this code: two S4 tests and one R7 test in Long's files (assessments.test.js, r7-confirm.test.js), which wait for the interviewer view of an application and for the lock of the decision after confirmation.
+
+Changed: Nothing in the code by hand. 
+
+Rejected: Nothing.
+
+What went wrong: An S2 test failed in the same run because I had edited server/.env.example by mistake; I undid my edit, the file is as committed and the test passes again. Before that, every test failed with the error schema "public" does not exist, because the test database was left broken by an earlier interrupted run. These two were my own mistakes, not the assistant's.
+
+By hand: I recreated the schema public on clubflow_test with psql (CREATE SCHEMA IF NOT EXISTS public) and ran npm test again once.
