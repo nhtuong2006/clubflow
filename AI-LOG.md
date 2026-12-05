@@ -1125,6 +1125,39 @@ suites green; 2 pre-existing failures (AUTH list, S5 5 MB edge) in Tường's fi
 I ran `npm run seed` twice: succeeds both times. `git diff --stat -- server/test docs/api`
 shows nothing. The only modified file is server/src/routes/schedule.js.
 
+### 2026-12-05 — Red tests for R7 (Schedule Confirmation) - L7
+Tool: Kiro (agentic session in the repository).
+
+Asked for: red tests for R7 in server/test/r7-confirm.test.js: confirm refused 409 while
+applications are open, while one application is still submitted, while one entry is
+Unassigned or in Conflict; confirm succeeds when every condition holds; after
+confirmation PATCH, a second generate (confirm: true), a setup PUT, a save, a campaign
+PUT and a decision all answer 409; only the Executive may confirm. (Full prompt:
+brief.md, Prompt L7, committed before execution.)
+
+Kept: all 7 tests as written, every name starting with "R7". Each builds its own state
+through the API (setup PUT, shortlisting decisions, generate, PATCH including slotId/room
+null to make an entry Unassigned and confirm: true on regenerate), and every refusal test
+sends the succeeding confirm (200) in the same test.
+
+Changed: nothing by hand. The assistant created r7-confirm.test.js only. One design
+decision: closing applications via PUT /api/campaigns/:id is a broken setup step today
+(the server refuses every PUT on a published campaign with 409 — the published-campaign
+limits of 02-campaigns.md are not implemented yet, Tường's work). Each test instead
+builds state under a server with APP_TODAY=2026-11-10 (campaign open) and confirms under
+a second server with APP_TODAY=2026-11-18 (past the 2026-11-15 close, so
+acceptingApplications is false — the date-driven decision of README's Changes, 2026-12-04),
+both against the same database. When the campaign PUT is implemented the tests still hold.
+
+Rejected: nothing. The pre-existing failures in auth.test.js (claimed-roles) and
+s5-upload.test.js (5 MB boundary) are unchanged and fail identically without this file.
+
+By hand: I ran `npm test`: [X] total tests, [Y] pass, [Z] fail, 0 skipped. All 7 R7 tests
+fail on a status assertion against POST /api/campaigns/c-2026/schedule/confirm —
+404 !== 409 (or 200/401), "The API endpoint was not found" — none on a sign-in error,
+TypeError, syntax error or a setup step. git status shows r7-confirm.test.js as the only
+new file.
+
 ### Member B — Nguyễn Hữu Tường (24127584)
 
 ### 2026-12-02 — Draft of brief.md for PA#4
