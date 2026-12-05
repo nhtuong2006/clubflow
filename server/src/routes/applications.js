@@ -23,14 +23,20 @@ function apiError(status, code, message, fields, existingId) {
   return error;
 }
 
-function applicationView(row) {
-  return {
+function applicationView(row, role = 'applicant') {
+  const application = {
     id: row.id, campaignId: row.campaign_id, positionId: row.position_id,
     positionTitle: row.position_title, applicantId: row.applicant_id, applicantName: row.applicant_name,
     studentId: row.student_id, studentEmail: row.student_email, phone: row.phone,
     statement: row.statement, availability: JSON.parse(row.availability), submittedAt: row.submitted_at,
     status: row.status, interview: null, result: null,
   };
+  if (role === 'executive') {
+    application.note = row.note;
+    application.assessment = null;
+    application.resultPublished = false;
+  }
+  return application;
 }
 
 async function rowForId(id) {
@@ -136,5 +142,44 @@ router.get('/api/applications/:id/cv', authenticate, async (request, response, n
     let file;
     try { file = await readFile(join(uploadDirectory, filename)); } catch { throw apiError(404, 'NOT_FOUND', 'Application CV was not found.'); }
     response.type('application/pdf').set('Content-Disposition', `attachment; filename="cv-${application.id}.pdf"`).send(file);
+  } catch (error) { next(error); }
+});
+
+router.get('/api/applications/:id', authenticate, async (request, response, next) => {
+  try {
+    const application = await rowForId(request.params.id);
+    if (!application) throw apiError(404, 'NOT_FOUND', 'Application was not found.');
+    if (request.user.role !== 'executive' && request.user.id !== application.applicant_id) {
+      throw apiError(403, 'FORBIDDEN', 'You are not allowed to do that.');
+    }
+    response.json(applicationView(application, request.user.role));
+  } catch (error) { next(error); }
+});
+
+router.post('/api/applications/:id/note', authenticate, requireRole('executive'), async (request, response, next) => {
+  try {
+    const body = request.body ?? {};
+    const fields = {};
+    if (!Object.hasOwn(body, 'note') || (body.note !== null && typeof body.note !== 'string')) {
+      fields.note = 'Note must be a string or null.';
+    }
+    if (Object.keys(fields).length) throw apiError(400, 'VALIDATION', 'Please fix the invalid fields.', fields);
+    const updated = await query('UPDATE applications SET note = $1 WHERE id = $2 RETURNING id', [body.note, request.params.id]);
+    if (!updated.rows[0]) throw apiError(404, 'NOT_FOUND', 'Application was not found.');
+    response.json(applicationView(await rowForId(request.params.id), 'executive'));
+  } catch (error) { next(error); }
+});
+
+router.post('/api/applications/:id/decision', authenticate, requireRole('executive'), async (request, response, next) => {
+  try {
+    const body = request.body ?? {};
+    const fields = {};
+    if (body.status !== 'shortlisted' && body.status !== 'rejected') {
+      fields.status = 'Status must be shortlisted or rejected.';
+    }
+    if (Object.keys(fields).length) throw apiError(400, 'VALIDATION', 'Please fix the invalid fields.', fields);
+    const updated = await query('UPDATE applications SET status = $1 WHERE id = $2 RETURNING id', [body.status, request.params.id]);
+    if (!updated.rows[0]) throw apiError(404, 'NOT_FOUND', 'Application was not found.');
+    response.json(applicationView(await rowForId(request.params.id), 'executive'));
   } catch (error) { next(error); }
 });

@@ -78,7 +78,8 @@ export default async function seedCore(client) {
       [
         application.id, application.campaignId, application.positionId, application.applicantId,
         application.studentId, application.studentEmail, application.phone, application.statement,
-        JSON.stringify(application.availability), application.submittedAt, application.status, null, null,
+        JSON.stringify(application.availability), application.submittedAt, application.status,
+        application.id === 'A01' ? 'Strong copywriting portfolio; references confirmed.' : null, null,
       ],
     );
   }
