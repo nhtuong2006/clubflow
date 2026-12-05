@@ -22,3 +22,13 @@ CREATE TABLE IF NOT EXISTS schedule_entries (
   reason TEXT,
   FOREIGN KEY (campaign_id) REFERENCES schedules(campaign_id) ON DELETE CASCADE
 );
+
+CREATE TABLE IF NOT EXISTS assessments (
+  id TEXT PRIMARY KEY,
+  entry_id TEXT NOT NULL UNIQUE REFERENCES schedule_entries(id) ON DELETE CASCADE,
+  application_id TEXT NOT NULL,
+  comment TEXT NOT NULL,
+  score INTEGER,
+  suggestion TEXT CHECK (suggestion IN ('pass', 'fail')),
+  submitted_at TIMESTAMPTZ NOT NULL
+);
