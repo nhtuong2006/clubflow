@@ -111,6 +111,10 @@ Never:
 - edit, skip or loosen a test to make it pass, or change the seed or the contract to make something pass;
 - put a real student's CV or personal data in a prompt or in the seed;
 - add a package that has an install script.
+- change a dependency without committing `server/package.json` and `server/package-lock.json` together; run `rm -rf node_modules && npm ci --ignore-scripts` in `server/` before the commit (CI run #1 failed: multer 2.0.2 in package.json, 2.5.0 in the lock file);
+- leave a placeholder (`<...>`) in `server/.env.example` for a variable that is not a secret: only JWT_SECRET and DATABASE_URL are placeholders, every other variable has a real value, because the server must start from `.env.example` with only PORT, DATABASE_URL and JWT_SECRET set (test `s2-env-example-start.test.js`);
+- commit a red test before you have read its first failing assertion: it must fail on the rule, not on a missing token, a missing database or a wrong environment;
+- let `npm test` grow past 150 seconds on a laptop (the grader stops at 5 minutes): tests hash passwords with a low cost through the helpers, production keeps the default of 12.
 
 ## Gates (PA#5)
 
