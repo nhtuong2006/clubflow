@@ -2181,3 +2181,19 @@ Rejected: nothing.
 What went wrong: nothing in the workflow itself; it ran as designed. The first run (CI #1, commit cc39e39) was red in all three jobs: format and lint because the existing code is not yet formatted and has 11 lint errors, as expected, and test because npm ci --ignore-scripts failed: the lock file has multer 2.5.0 while server/package.json says 2.0.2. That mismatch is a real defect that CI found; it is fixed in a separate commit (next entry).
 
 By hand: ran the checks of the request before pushing: git status showed only .github/workflows/ci.yml and package.json, git diff --stat of server, client and docs was empty, npm test at the root ran 129 tests with 0 failures in 137.5 seconds, and npm run format:check and npm run lint exit with a non-zero code.
+
+### 2026-12-06 — multer version in server/package.json aligned with the lock file
+
+Tool: none
+
+Asked for: nothing; I made this change by hand after CI run #1 failed in the test job at npm ci --ignore-scripts.
+
+Kept: the lock file and the installed multer 2.5.0, which the 129 tests had run on.
+
+Changed: server/package.json, one line: multer from 2.0.2 to 2.5.0 (commit 0179013).
+
+Rejected: I chose not to lower the lock file to 2.0.2, because the tests had run on 2.5.0.
+
+What went wrong: server/package.json and server/package-lock.json disagreed since the server skeleton commit 4d2c4a5 (3 December): package.json had 2.0.2 and the lock file 2.5.0. Nobody noticed because node_modules already existed on our machines, and only a clean npm ci compares the two files. npm ci --ignore-scripts is also the first step of the PA#4 marking, so the server would not have installed there.
+
+By hand: deleted server/node_modules and ran npm ci --ignore-scripts, which succeeded, with package-lock.json unchanged; npm test: 129 tests pass, 0 fail; CI run #2 (commit 0179013): job test green in 1 minute 48 seconds, format and lint still red as expected.
