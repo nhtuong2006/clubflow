@@ -1,13 +1,19 @@
 {
   "private": true,
+  "type": "module",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
     "format:check": "prettier --check \"server/src/**/*.{js,jsx,mjs}\" \"server/test/**/*.{js,jsx,mjs}\" \"client/src/**/*.{js,jsx,mjs}\" \"tools/**/*.{js,jsx,mjs}\"",
-    "format": "prettier --write \"server/src/**/*.{js,jsx,mjs}\" \"server/test/**/*.{js,jsx,mjs}\" \"client/src/**/*.{js,jsx,mjs}\" \"tools/**/*.{js,jsx,mjs}\""
+    "format": "prettier --write \"server/src/**/*.{js,jsx,mjs}\" \"server/test/**/*.{js,jsx,mjs}\" \"client/src/**/*.{js,jsx,mjs}\" \"tools/**/*.{js,jsx,mjs}\"",
+    "lint": "eslint server/src server/test client/src tools"
   },
   "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "eslint": "9.39.5",
+    "eslint-plugin-react": "7.37.5",
+    "globals": "17.14.0",
     "prettier": "3.6.2"
   }
 }
