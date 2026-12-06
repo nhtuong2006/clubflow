@@ -2133,3 +2133,19 @@ Rejected: nothing.
 What went wrong: The cause of this fix was my own earlier choice together with the example file: BCRYPT_ROUNDS was validated strictly (an integer from 4 to 14) while .env.example gave it the placeholder "<integer-4-14>", and the grader keeps the example's value of every variable except PORT, DATABASE_URL and JWT_SECRET, so the server stopped at start with an error on BCRYPT_ROUNDS. No test started the server from .env.example before T27, so the suite did not catch it; I found it by running the server with an environment built from .env.example the way the grader does. After the code change the S2 tests that start the server from the example values pass.
 
 By hand: git diff --stat of server/test, docs/api and server/src/seed is empty; repeated the grader simulation with a temporary env file outside the repository: the server started and GET /api/campaigns/current answered 200 with acceptingApplications true; git status shows no uploads/ and no .env".
+
+### 2026-12-06 — T29 formatter gate (Prettier), configuration only
+
+Tool: Codex
+
+Asked for: Prompt T29 in brief.md (committed 45b8415): the configuration of a formatter check and nothing else: a root package.json with Prettier at the exact version 3.6.2, the scripts format:check and format on server/src, server/test, client/src and tools, a .prettierrc.json (singleQuote, semi, trailingComma none, printWidth 180) and a .prettierignore; no source file formatted or changed.
+
+Kept: all of it, as the assistant wrote it: package.json (13 lines), .prettierrc.json (6 lines), .prettierignore (4 lines), one line added to .gitignore, and the package-lock.json that npm created.
+
+Changed: nothing; I committed the files as produced.
+
+Rejected: nothing.
+
+What went wrong: nothing observed.
+
+By hand: ran npm ci --ignore-scripts at the root and npm run format:check: it exits with a non-zero code and lists 63 files that need formatting, as intended, because no file has been formatted yet; git status showed only these five files and git diff --stat of server, client, docs and tools was empty.
