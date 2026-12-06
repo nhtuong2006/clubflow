@@ -2213,3 +2213,19 @@ Rejected: I did not change .prettierrc.json or .prettierignore to make the diff 
 What went wrong: nothing observed.
 
 By hand: ran npm run format at the root, then npm run format:check exits with code 0; npm test at the root: 129 tests pass, 0 fail, 137.8 seconds; npm run lint reports 11 problems (11 errors, 0 warnings).
+
+### 2026-12-06 — T32 fix the 11 ESLint errors without weakening the gate
+
+Tool: Codex
+
+Asked for: Prompt T32 in brief.md (committed 820973b): make npm run lint pass without turning a rule off, lowering a severity, adding an eslint-disable comment or changing what a test checks; the only allowed change of the configuration was two options of no-unused-vars (argsIgnorePattern '^_' and ignoreRestSiblings true); fix everything else in the code with no change of behavior.
+
+Kept: the assistant's changes: it deleted the ineffective eslint-disable comment for react-hooks/exhaustive-deps in client/src/pages/ApplicationsPage.jsx; it added the two options to eslint.config.js (commit abee7a9); it replaced the assignment to the catch parameter in server/src/routes/applications.js with a new variable handledError, removed the unused import and the unused variable in server/src/routes/schedule.js and skipped the unused tuple entries in server/src/seed/core.js with the seed data unchanged (commit dc65140). No test file was changed.
+
+Changed: I ran Prettier by hand on server/src/routes/applications.js, because the assistant's change left it unformatted and npm run format:check exited with 1; nothing else.
+
+Rejected: nothing.
+
+What went wrong: the assistant reported that lint passes but left format:check failing, although the request said it must exit with 0; my own check of the gates found the unformatted file before the commit.
+
+By hand: npm run lint and npm run format:check both exit with 0; npm test at the root: 129 tests pass, 0 fail, 176 seconds; a search for eslint-disable in server, client/src and tools finds nothing; git diff of server/test between the two commits is empty. In CI all three jobs, format, lint and test, are green on commit dc65140.
