@@ -1417,6 +1417,54 @@ checked neither failure comes from a missing token or a database error;
 git diff --stat -- server/src docs/api server/test/helpers.js is empty.
 Baseline for the speed fix: tests 123, pass 123, duration_ms 556644.
 
+### 2026-12-06 — Code for S6: BCRYPT_ROUNDS (L15)
+
+Tool: Kiro (agentic session in the repository).
+
+Asked for: the code that makes the three S6 tests of L14 pass: BCRYPT_ROUNDS read
+in server/src/config.js (unset = 12, only an integer 4..14, anything else makes
+the server and the seed exit non-zero with an error naming BCRYPT_ROUNDS),
+seed/core.js line 56 and app.js line 13 use that value instead of the literal 12
+(line 63, the random applicant hashes, keeps cost 4), and server/test/helpers.js
+defaults BCRYPT_ROUNDS to "4" for startApi and runSeed when neither the caller
+nor process.env gives it (additive only; a caller passing undefined deletes the
+key and gets no default). (Full prompt: brief.md, Prompt L15, committed before
+the code was sent.)
+
+Kept: the implementation as written. config.js validates ^\d+$ and the range
+4..14 at import, so both server.js and the seed exit non-zero for "", "abc",
+3, 15 and 4.5. helpers.js adds six lines only: before the env merge, if the
+caller's env does not define (or delete) the key and process.env gives none,
+the child gets BCRYPT_ROUNDS: '4'; an explicit value spreads after process.env
+so it wins. .env.example gained BCRYPT_ROUNDS=<integer-4-14> with a one-line
+comment: the S2 test only asserts placeholders for the six original keys and
+still passes, so the line stays.
+
+Changed: nothing by hand in the code. By hand afterwards: I removed
+BCRYPT_ROUNDS from server/.env (the session had added it; with it at 4, a plain
+`npm run seed` would hash at cost 4; without the line, unset = 12 for seed and
+the grader, and the test helpers still inject 4 for the suite).
+
+Rejected: nothing.
+
+What went wrong: the 120000 ms goal of the prompt was not reached — 190257 ms
+(126/126 pass, 0 fail, 0 skipped; baseline 556644 ms, a 66% cut). With
+BCRYPT_ROUNDS=4 the per-test floor is the environment, not bcrypt: runSeed
+≈ 400 ms, startApi ≈ 900 ms (≈ 450 ms of that is importing the module graph),
+resetDb ≈ 150 ms, lock ≈ 50 ms, ≈ 1.5 s × 126 tests. Going under 120 s would
+need one seeded database/server per file, which means changing other tests —
+outside this prompt, left as a possible later fix. bcrypt.compare reads the
+cost from the hash itself, so sign-in works with cost-12 and cost-4 hashes
+alike and no existing test changed its result.
+
+By hand: clean window (no leftover DATABASE_URL / APP_TODAY / PORT), empty
+clubflow_test, npm test: tests 126, pass 126, fail 0, duration_ms 190257. npm
+run seed twice without BCRYPT_ROUNDS: exit 0 both times, demo hashes $2b$12$,
+extra applicants $2b$04$ (checked in the database; S6 test 2 locks the 12
+default). git diff --stat -- server/test docs/api server/src/seed: only
+core.js (the import + the hash-cost line) and helpers.js (6 added lines), plus
+the .env.example line.
+
 ### Member B — Nguyễn Hữu Tường (24127584)
 
 ### 2026-12-02 — Draft of brief.md for PA#4
