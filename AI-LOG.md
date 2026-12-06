@@ -1875,3 +1875,19 @@ Rejected: Nothing.
 What went wrong: Nothing that I saw. The change makes the old example of three notifications and the old assertions of the tests of notifications out of date; I will update them in the red tests of the next request (Prompt T25) and not by hand.
 
 By hand: All of it. I told Long before I edited the two files.
+
+### 2026-12-06 — Red tests for B5, an Applicant marks a notification as read (T25)
+
+Tool: Claude Sonnet 5.5, "Follow Prompt T25 in brief.md."
+
+Asked for: Tests only, in server/test/, for B5: the new field read in GET /api/notifications, PATCH /api/notifications/:id/read for an Applicant and their own notification (200, the same answer on a second call), S4 for another Applicant, the Executive, an Interviewer, no token and an unknown id, and S1 for SQL text in the notification id. The assertions of r8-results.test.js that list the keys of a notification were to be updated to the new contract. No change in server/src, docs/api or helpers.js.
+
+Kept: [The new file test/b5-notification-read.test.js and the changed assertion in test/r8-results.test.js as written. Confirm or list what you changed.] npm test: the three new tests (B5, S4, S1) fail on assertions about the missing code: read is undefined instead of false, the PATCH answers 404 instead of 403 for another Applicant, and the request that must succeed in the S1 test answers 404 instead of 200. The updated R8 test about notifications fails because the keys do not have read yet, and the other four R8 tests still pass. None crashed, none is skipped.
+
+Changed: Nothing by hand. The assistant changed, as asked, only the assertion of r8-results.test.js that compares the keys of a notification, to the new list that has read.
+
+Rejected: Nothing.
+
+What went wrong: Nothing that I saw. This time I read the first failing assertion of every test before committing, after the wrong-reason failures of T20 and T23.
+
+By hand: I wrote the contract change before this prompt (see the entry of the hand edit), committed Prompt T25 before sending it, and checked git status and the diff of server/src, docs/api and helpers.js (empty).
