@@ -416,7 +416,6 @@ export default function ApplicationsPage() {
       const qs = buildListParams(searchParams);
       return request(`/api/applications?${qs}`, { signal });
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [searchParams.toString()]
   );
   const listLoad = useLoad(listFetcher);

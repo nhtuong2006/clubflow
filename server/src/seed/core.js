@@ -117,10 +117,10 @@ export default async function seedCore(client) {
     campaign.closesAt,
     'published'
   ]);
-  for (const [id, departmentId, departmentName] of positions) {
+  for (const [, departmentId, departmentName] of positions) {
     await client.query('INSERT INTO departments (id, campaign_id, name) VALUES ($1, $2, $3) ON CONFLICT (id) DO NOTHING', [departmentId, campaign.id, departmentName]);
   }
-  for (const [id, departmentId, _departmentName, title, quota, description, requirements] of positions) {
+  for (const [id, departmentId, , title, quota, description, requirements] of positions) {
     await client.query('INSERT INTO positions (id, campaign_id, department_id, title, quota, description, requirements) VALUES ($1, $2, $3, $4, $5, $6, $7)', [
       id,
       campaign.id,

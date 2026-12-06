@@ -309,12 +309,12 @@ router.post('/api/applications', authenticate, requireRole('applicant'), upload.
     storedFilename = undefined;
     response.status(201).json(applicationView(await rowForId(inserted.rows[0].id)));
   } catch (error) {
-    if (error.code === '23505') error = apiError(409, 'CONFLICT', 'You already have an application for this position.');
+    const handledError = error.code === '23505' ? apiError(409, 'CONFLICT', 'You already have an application for this position.') : error;
     if (storedFilename) {
       await rm(join(uploadDirectory, storedFilename), { force: true }).catch(() => {});
       storedFilename = undefined;
     }
-    next(error);
+    next(handledError);
   } finally {
     if (storedFilename) await rm(join(uploadDirectory, storedFilename), { force: true }).catch(() => {});
   }

@@ -1,7 +1,6 @@
 import express from 'express';
 import { query } from '../db.js';
 import { authenticate, requireRole } from '../middleware.js';
-import { isScheduleConfirmed } from '../schedule-state.js';
 
 export const router = express.Router();
 
@@ -482,7 +481,6 @@ router.post('/api/campaigns/:id/schedule/confirm', authenticate, requireRole('ex
 
     // Precondition 1: campaign not accepting applications
     const { isAcceptingApplications } = await import('../campaign-state.js');
-    const campaign = campaignResult.rows[0];
     const { rows: campRows } = await query('SELECT opens_at, closes_at, status FROM campaigns WHERE id = $1', [campaignId]);
     const campRow = campRows[0];
     const accepting = isAcceptingApplications({
