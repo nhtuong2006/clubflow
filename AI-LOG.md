@@ -2229,3 +2229,19 @@ Rejected: nothing.
 What went wrong: the assistant reported that lint passes but left format:check failing, although the request said it must exit with 0; my own check of the gates found the unformatted file before the commit.
 
 By hand: npm run lint and npm run format:check both exit with 0; npm test at the root: 129 tests pass, 0 fail, 176 seconds; a search for eslint-disable in server, client/src and tools finds nothing; git diff of server/test between the two commits is empty. In CI all three jobs, format, lint and test, are green on commit dc65140.
+
+### 2026-12-06 — T33 rules file: the three gates and the rule against weakening them
+
+Tool: Codex
+
+Asked for: Prompt T33 in brief.md (committed 4e29b56): add to CLAUDE.md a new section Gates (PA#5) with the three gate commands from the repository root (npm run format:check, npm run lint, npm test), the fresh-copy setup, what done means for the server, the duty to run the three gates and report each exit code before saying a task is done, and the rule never to make a gate pass by weakening it (no eslint-disable comment, no rule turned off or lowered, no skip, no loosened assertion, no CI step that cannot fail); and the new title of line 1.
+
+Kept: all of it, as the assistant wrote it (commit 2c7e1b3, 13 lines added, 2 removed).
+
+Changed: nothing; I committed the file as produced.
+
+Rejected: nothing.
+
+What went wrong: nothing observed. The rule comes from the lint incident of T32: the assistant left npm run format:check failing and an eslint-disable comment for an unconfigured rule was already in the front-end code.
+
+By hand: checked that git status showed only CLAUDE.md, that the diff showed only the title and the new section, and that every script named in the section exists in the root package.json.
