@@ -1277,3 +1277,13 @@ Make the tests pass. Do not change `server/test/`, `docs/api/`, the seed or the 
 Rules: `.env.example` keeps its comments and gives these values: `PORT=3001`, `DATABASE_URL=<database-url>`, `JWT_SECRET=<jwt-secret>`, `UPLOAD_DIR=./uploads`, `APP_TODAY=2026-11-14`, `CORS_ORIGIN=http://localhost:5173`, `BCRYPT_ROUNDS=12`; only the two secrets stay placeholders. `uploads/` inside `server/` is ignored by Git. The server creates the `UPLOAD_DIR` folder (and its parents) when it starts if it does not exist, in `src/` only if the code does not already do it; `src/config.js` stays the only reader of `process.env`; no new dependency; nothing else changes.
 
 Done means: `npm test` in `server/` passes the new tests and the S2 test and no test that passed before turns red; I send `tests`, `pass`, `fail` and `duration_ms` before and after; `git status` shows only the files above; `git --no-pager diff --stat -- server/test docs/api server/src/seed` is empty. Say in your answer which test needed which change and anything you interpreted.
+
+### Prompt T29 — formatter gate (Prettier), configuration only
+
+Read `brief.md`, `CLAUDE.md`, `server/package.json`, `client/package.json` and `.gitignore`. Work only in these new files at the repository root: `package.json`, `package-lock.json`, `.prettierrc.json`, `.prettierignore`; edit `.gitignore` only if `node_modules/` is not ignored.
+
+Write the configuration of a formatter check; do not format any file and do not change `server/`, `client/`, `docs/` or any source or test file. If something here is not clear, stop and ask me.
+
+Rules: the root `package.json` is private, has `"engines": {"node": ">=22"}`, and devDependency `prettier` with an exact version (no `^`) that was released at least two weeks ago; check with `npm view prettier time` and `npm view prettier scripts` that it has no install script. Scripts: `format:check` runs `prettier --check` and `format` runs `prettier --write`, both on exactly `server/src`, `server/test`, `client/src` and `tools` (js, jsx, mjs). The config is `singleQuote: true`, `semi: true`, `trailingComma: "none"`, `printWidth: 180`, which fits the existing style. `.prettierignore` lists `client/dist`, `node_modules`, `server/uploads` and `mock`. `npm ci --ignore-scripts` at the root must work from the lock file. No other tool and no other dependency.
+
+Done means: `npm ci --ignore-scripts` succeeds at the root; `npm run format:check` exits with a non-zero code now and lists the files that need formatting (this is expected; tell me how many); `git status` shows only the files above; `git --no-pager diff --stat -- server client docs tools` is empty. Say in your answer the exact Prettier version and anything you interpreted.
