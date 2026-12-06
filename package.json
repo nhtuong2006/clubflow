@@ -1,0 +1,13 @@
+{
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "format:check": "prettier --check \"server/src/**/*.{js,jsx,mjs}\" \"server/test/**/*.{js,jsx,mjs}\" \"client/src/**/*.{js,jsx,mjs}\" \"tools/**/*.{js,jsx,mjs}\"",
+    "format": "prettier --write \"server/src/**/*.{js,jsx,mjs}\" \"server/test/**/*.{js,jsx,mjs}\" \"client/src/**/*.{js,jsx,mjs}\" \"tools/**/*.{js,jsx,mjs}\""
+  },
+  "devDependencies": {
+    "prettier": "3.6.2"
+  }
+}
