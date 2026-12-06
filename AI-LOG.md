@@ -2351,3 +2351,19 @@ Rejected: the total of 88, which needed three criteria at the top of their range
 What went wrong: the first draft had cells that I had not checked yet; they were filled only after I ran the checks.
 
 By hand: ran each gate and read each CI run before writing its result, and searched the file for the marker of an unfinished cell (nothing left).
+
+### 2026-12-07 — Rename the CI run screenshot
+
+Tool: none
+
+Asked for: nothing; I did this part myself.
+
+Kept: not applicable.
+
+Changed: not applicable.
+
+Rejected: not applicable.
+
+What went wrong: the screenshot of the CI runs was committed under a name that the brief does not use, so I renamed it to checks/ci-runs.png (commit c0ea013).
+
+By hand: renamed the file and committed the rename.
