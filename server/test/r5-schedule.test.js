@@ -8,7 +8,7 @@ const environment = {
   DATABASE_URL: process.env.DATABASE_URL,
   JWT_SECRET: secret,
   APP_TODAY: '2026-11-10',
-  CORS_ORIGIN: 'http://localhost:5173',
+  CORS_ORIGIN: 'http://localhost:5173'
 };
 
 async function seededApi(t) {
@@ -27,26 +27,26 @@ async function setupInterview(api, token) {
     slots: [
       { start: '2026-11-20T09:00:00+07:00', end: '2026-11-20T09:20:00+07:00' },
       { start: '2026-11-20T09:20:00+07:00', end: '2026-11-20T09:40:00+07:00' },
-      { start: '2026-11-20T09:40:00+07:00', end: '2026-11-20T10:00:00+07:00' },
+      { start: '2026-11-20T09:40:00+07:00', end: '2026-11-20T10:00:00+07:00' }
     ],
     rooms: ['Room A-101', 'Room B-202'],
     interviewers: [
       {
         userId: 'u-int-content',
         positions: ['p-content', 'p-design', 'p-events'],
-        availableSlots: ['s-1', 's-2'],
+        availableSlots: ['s-1', 's-2']
       },
       {
         userId: 'u-int-comms',
         positions: ['p-communications'],
-        availableSlots: ['s-1', 's-2', 's-3'],
-      },
-    ],
+        availableSlots: ['s-1', 's-2', 's-3']
+      }
+    ]
   };
 
   const response = await api.put('/api/campaigns/c-2026/interview-setup', {
     token,
-    body: setupData,
+    body: setupData
   });
   assert.equal(response.status, 200);
   return response.body;
@@ -55,7 +55,7 @@ async function setupInterview(api, token) {
 async function shortlistApplication(api, token, applicationId) {
   const response = await api.post(`/api/applications/${applicationId}/decision`, {
     token,
-    body: { status: 'shortlisted' },
+    body: { status: 'shortlisted' }
   });
   assert.equal(response.status, 200);
   return response.body;
@@ -64,7 +64,7 @@ async function shortlistApplication(api, token, applicationId) {
 async function rejectApplication(api, token, applicationId) {
   const response = await api.post(`/api/applications/${applicationId}/decision`, {
     token,
-    body: { status: 'rejected' },
+    body: { status: 'rejected' }
   });
   assert.equal(response.status, 200);
   return response.body;
@@ -89,8 +89,8 @@ test('R5 only Shortlisted applications are scheduled', async (t) => {
       date: '2026-11-20',
       windowStart: '09:00',
       windowEnd: '12:00',
-      slotDuration: 20,
-    },
+      slotDuration: 20
+    }
   });
   assert.equal(generateResponse.status, 200);
 
@@ -123,8 +123,8 @@ test('R5 each assignment has an interviewer assigned to that position', async (t
       date: '2026-11-20',
       windowStart: '09:00',
       windowEnd: '12:00',
-      slotDuration: 20,
-    },
+      slotDuration: 20
+    }
   });
   assert.equal(generateResponse.status, 200);
 
@@ -161,8 +161,8 @@ test('R5 an assignment uses a slot that the interviewer and the applicant both h
       date: '2026-11-20',
       windowStart: '09:00',
       windowEnd: '12:00',
-      slotDuration: 20,
-    },
+      slotDuration: 20
+    }
   });
   assert.equal(generateResponse.status, 200);
 
@@ -176,10 +176,7 @@ test('R5 an assignment uses a slot that the interviewer and the applicant both h
     // So the assignment must be s-1 or s-2
     assert.ok(entryA01.start);
     const slotStart = entryA01.start;
-    assert.ok(
-      slotStart === '2026-11-20T09:00:00+07:00' || slotStart === '2026-11-20T09:20:00+07:00',
-      `Expected slot s-1 or s-2, got ${slotStart}`
-    );
+    assert.ok(slotStart === '2026-11-20T09:00:00+07:00' || slotStart === '2026-11-20T09:20:00+07:00', `Expected slot s-1 or s-2, got ${slotStart}`);
   }
 });
 
@@ -201,8 +198,8 @@ test('R5 no room has two interviews at the same time', async (t) => {
       date: '2026-11-20',
       windowStart: '09:00',
       windowEnd: '12:00',
-      slotDuration: 20,
-    },
+      slotDuration: 20
+    }
   });
   assert.equal(generateResponse.status, 200);
 
@@ -213,11 +210,7 @@ test('R5 no room has two interviews at the same time', async (t) => {
   for (const entry of schedule.entries) {
     if (entry.status === 'proposed' && entry.room && entry.start) {
       const key = `${entry.room}|${entry.start}`;
-      assert.equal(
-        roomSlotMap.has(key),
-        false,
-        `Room ${entry.room} has two interviews at ${entry.start}`
-      );
+      assert.equal(roomSlotMap.has(key), false, `Room ${entry.room} has two interviews at ${entry.start}`);
       roomSlotMap.set(key, entry.id);
     }
   }
@@ -240,8 +233,8 @@ test('R5 all entries use the campaign one slot duration', async (t) => {
       date: '2026-11-20',
       windowStart: '09:00',
       windowEnd: '12:00',
-      slotDuration: 20,
-    },
+      slotDuration: 20
+    }
   });
   assert.equal(generateResponse.status, 200);
 
@@ -277,8 +270,8 @@ test('R5 the same student is never in two overlapping interviews', async (t) => 
       date: '2026-11-20',
       windowStart: '09:00',
       windowEnd: '12:00',
-      slotDuration: 20,
-    },
+      slotDuration: 20
+    }
   });
   assert.equal(generateResponse.status, 200);
 
@@ -320,17 +313,15 @@ test('R5 an application that cannot be placed is Unassigned with a reason and st
   // Set up interview with limited slots
   const setupData = {
     slotDuration: 20,
-    slots: [
-      { start: '2026-11-20T09:00:00+07:00', end: '2026-11-20T09:20:00+07:00' },
-    ],
+    slots: [{ start: '2026-11-20T09:00:00+07:00', end: '2026-11-20T09:20:00+07:00' }],
     rooms: ['Room A-101'],
     interviewers: [
       {
         userId: 'u-int-content',
         positions: ['p-content'],
-        availableSlots: ['s-1'],
-      },
-    ],
+        availableSlots: ['s-1']
+      }
+    ]
   };
   await api.put('/api/campaigns/c-2026/interview-setup', { token, body: setupData });
 
@@ -344,8 +335,8 @@ test('R5 an application that cannot be placed is Unassigned with a reason and st
       date: '2026-11-20',
       windowStart: '09:00',
       windowEnd: '12:00',
-      slotDuration: 20,
-    },
+      slotDuration: 20
+    }
   });
   assert.equal(generateResponse.status, 200);
 
@@ -390,7 +381,7 @@ test('R5 only the Executive may generate', async (t) => {
     date: '2026-11-20',
     windowStart: '09:00',
     windowEnd: '12:00',
-    slotDuration: 20,
+    slotDuration: 20
   };
 
   // No token
@@ -401,7 +392,7 @@ test('R5 only the Executive may generate', async (t) => {
   // Student A
   const studentA = await api.post('/api/campaigns/c-2026/schedule/generate', {
     token: studentAToken,
-    body: generateBody,
+    body: generateBody
   });
   assert.equal(studentA.status, 403);
   assert.equal(studentA.body.error.code, 'FORBIDDEN');
@@ -409,7 +400,7 @@ test('R5 only the Executive may generate', async (t) => {
   // Interviewer
   const interviewer = await api.post('/api/campaigns/c-2026/schedule/generate', {
     token: intContentToken,
-    body: generateBody,
+    body: generateBody
   });
   assert.equal(interviewer.status, 403);
   assert.equal(interviewer.body.error.code, 'FORBIDDEN');
@@ -417,7 +408,7 @@ test('R5 only the Executive may generate', async (t) => {
   // Executive (should succeed)
   const exec = await api.post('/api/campaigns/c-2026/schedule/generate', {
     token: execToken,
-    body: generateBody,
+    body: generateBody
   });
   assert.equal(exec.status, 200);
   assert.ok(exec.body.entries);
@@ -444,8 +435,8 @@ test('R5 GET /api/campaigns/:id/schedule answers 404 before any generate', async
       date: '2026-11-20',
       windowStart: '09:00',
       windowEnd: '12:00',
-      slotDuration: 20,
-    },
+      slotDuration: 20
+    }
   });
 
   const getAfterGenerate = await api.get('/api/campaigns/c-2026/schedule', { token });
@@ -468,8 +459,8 @@ test('R5 generate refuses a bad body with 400 and a message per field', async (t
     body: {
       windowStart: '09:00',
       windowEnd: '12:00',
-      slotDuration: 20,
-    },
+      slotDuration: 20
+    }
   });
   assert.equal(missingDate.status, 400);
   assert.equal(missingDate.body.error.code, 'VALIDATION');
@@ -481,8 +472,8 @@ test('R5 generate refuses a bad body with 400 and a message per field', async (t
     body: {
       date: '2026-11-20',
       windowEnd: '12:00',
-      slotDuration: 20,
-    },
+      slotDuration: 20
+    }
   });
   assert.equal(missingWindowStart.status, 400);
   assert.equal(missingWindowStart.body.error.code, 'VALIDATION');
@@ -495,8 +486,8 @@ test('R5 generate refuses a bad body with 400 and a message per field', async (t
       date: '2026-11-20',
       windowStart: '12:00',
       windowEnd: '09:00',
-      slotDuration: 20,
-    },
+      slotDuration: 20
+    }
   });
   assert.equal(windowEndBeforeStart.status, 400);
   assert.equal(windowEndBeforeStart.body.error.code, 'VALIDATION');
@@ -509,8 +500,8 @@ test('R5 generate refuses a bad body with 400 and a message per field', async (t
       date: '2026-11-20',
       windowStart: '09:00',
       windowEnd: '12:00',
-      slotDuration: 25,
-    },
+      slotDuration: 25
+    }
   });
   assert.equal(invalidSlotDuration.status, 400);
   assert.equal(invalidSlotDuration.body.error.code, 'VALIDATION');
@@ -523,8 +514,8 @@ test('R5 generate refuses a bad body with 400 and a message per field', async (t
       date: '2026-11-20',
       windowStart: '09:00',
       windowEnd: '12:00',
-      slotDuration: 30,
-    },
+      slotDuration: 30
+    }
   });
   assert.equal(mismatchedSlotDuration.status, 400);
   assert.equal(mismatchedSlotDuration.body.error.code, 'VALIDATION');
@@ -537,8 +528,8 @@ test('R5 generate refuses a bad body with 400 and a message per field', async (t
       date: '2026-11-20',
       windowStart: '09:00',
       windowEnd: '12:00',
-      slotDuration: 20,
-    },
+      slotDuration: 20
+    }
   });
   assert.equal(valid.status, 200);
   assert.ok(valid.body.entries);
@@ -560,8 +551,8 @@ test('R5 generate refuses an unknown campaign with 404', async (t) => {
       date: '2026-11-20',
       windowStart: '09:00',
       windowEnd: '12:00',
-      slotDuration: 20,
-    },
+      slotDuration: 20
+    }
   });
   assert.equal(knownCampaign.status, 200);
 
@@ -572,8 +563,8 @@ test('R5 generate refuses an unknown campaign with 404', async (t) => {
       date: '2026-11-20',
       windowStart: '09:00',
       windowEnd: '12:00',
-      slotDuration: 20,
-    },
+      slotDuration: 20
+    }
   });
   assert.equal(unknownCampaign.status, 404);
   assert.equal(unknownCampaign.body.error.code, 'NOT_FOUND');

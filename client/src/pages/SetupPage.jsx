@@ -18,19 +18,19 @@ function formatSlotLabel(slot) {
   const fmtDate = new Intl.DateTimeFormat('en-GB', {
     timeZone: TZ,
     month: 'short',
-    day: 'numeric',
+    day: 'numeric'
   }).format(new Date(slot.start));
   const fmtStart = new Intl.DateTimeFormat('en-GB', {
     timeZone: TZ,
     hour: '2-digit',
     minute: '2-digit',
-    hour12: false,
+    hour12: false
   }).format(new Date(slot.start));
   const fmtEnd = new Intl.DateTimeFormat('en-GB', {
     timeZone: TZ,
     hour: '2-digit',
     minute: '2-digit',
-    hour12: false,
+    hour12: false
   }).format(new Date(slot.end));
   return `${fmtDate} · ${fmtStart}–${fmtEnd}`;
 }
@@ -58,7 +58,7 @@ function SetupForm({ campaignId, setup, availableSlots }) {
       userId: iv.userId,
       name: iv.name,
       positions: iv.positions ?? [],
-      availableSlots: iv.availableSlots ?? [],
+      availableSlots: iv.availableSlots ?? []
     }))
   );
 
@@ -75,9 +75,7 @@ function SetupForm({ campaignId, setup, availableSlots }) {
   /* ── handlers ────────────────────────────────────────────────────────── */
 
   function toggleRoom(room) {
-    setSelectedRooms((prev) =>
-      prev.includes(room) ? prev.filter((r) => r !== room) : [...prev, room]
-    );
+    setSelectedRooms((prev) => (prev.includes(room) ? prev.filter((r) => r !== room) : [...prev, room]));
   }
 
   function toggleInterviewerSlot(userId, slotId) {
@@ -87,9 +85,7 @@ function SetupForm({ campaignId, setup, availableSlots }) {
           ? iv
           : {
               ...iv,
-              availableSlots: iv.availableSlots.includes(slotId)
-                ? iv.availableSlots.filter((s) => s !== slotId)
-                : [...iv.availableSlots, slotId],
+              availableSlots: iv.availableSlots.includes(slotId) ? iv.availableSlots.filter((s) => s !== slotId) : [...iv.availableSlots, slotId]
             }
       )
     );
@@ -123,22 +119,19 @@ function SetupForm({ campaignId, setup, availableSlots }) {
       interviewers: interviewers.map((iv) => ({
         userId: iv.userId,
         positions: iv.positions,
-        availableSlots: iv.availableSlots,
-      })),
+        availableSlots: iv.availableSlots
+      }))
     };
 
     try {
-      const saved = await request(
-        `/api/campaigns/${campaignId}/interview-setup`,
-        { method: 'PUT', body: payload }
-      );
+      const saved = await request(`/api/campaigns/${campaignId}/interview-setup`, { method: 'PUT', body: payload });
       /* Sync local interviewer state with server response (IDs may change) */
       setInterviewers(
         (saved.interviewers ?? []).map((iv) => ({
           userId: iv.userId,
           name: iv.name,
           positions: iv.positions ?? [],
-          availableSlots: iv.availableSlots ?? [],
+          availableSlots: iv.availableSlots ?? []
         }))
       );
       setSelectedRooms(saved.rooms ?? []);
@@ -150,9 +143,7 @@ function SetupForm({ campaignId, setup, availableSlots }) {
       if (err instanceof ApiError && err.status === 400 && err.code === 'VALIDATION') {
         setFieldErrors(err.fields ?? {});
       } else if (err instanceof ApiError && err.status === 409) {
-        setBannerMessage(
-          err.message || 'The setup is locked because the schedule has been confirmed.'
-        );
+        setBannerMessage(err.message || 'The setup is locked because the schedule has been confirmed.');
         setIsLocked(true);
       } else {
         setBannerMessage(err.message || 'Unable to save the interview setup. Please try again.');
@@ -165,7 +156,6 @@ function SetupForm({ campaignId, setup, availableSlots }) {
   /* ── render ──────────────────────────────────────────────────────────── */
   return (
     <form onSubmit={handleSave} noValidate aria-label="Interview setup form">
-
       {/* 409 locked banner */}
       {isLocked && (
         <div className="setup-banner setup-banner--locked" role="status" aria-live="polite">
@@ -181,26 +171,18 @@ function SetupForm({ campaignId, setup, availableSlots }) {
       )}
 
       {/* ── Section 1: Slot Duration ─────────────────────────────────── */}
-      <fieldset
-        className="form-section setup-section"
-        disabled={disabled}
-        aria-describedby={fieldErrors.slotDuration ? eid('dur-error') : undefined}
-      >
+      <fieldset className="form-section setup-section" disabled={disabled} aria-describedby={fieldErrors.slotDuration ? eid('dur-error') : undefined}>
         <legend className="setup-section-legend">
-          <span className="setup-section-num" aria-hidden="true">1</span>
+          <span className="setup-section-num" aria-hidden="true">
+            1
+          </span>
           Slot Duration
         </legend>
         <p className="lead">Choose how long each interview slot will be.</p>
         <div className="setup-radios">
           {DURATION_OPTIONS.map((min) => (
             <label key={min} className="setup-radio-label">
-              <input
-                type="radio"
-                name="slotDuration"
-                value={min}
-                checked={slotDuration === min}
-                onChange={() => setSlotDuration(min)}
-              />
+              <input type="radio" name="slotDuration" value={min} checked={slotDuration === min} onChange={() => setSlotDuration(min)} />
               {min} minutes
             </label>
           ))}
@@ -209,24 +191,18 @@ function SetupForm({ campaignId, setup, availableSlots }) {
       </fieldset>
 
       {/* ── Section 2: Rooms ─────────────────────────────────────────── */}
-      <fieldset
-        className="form-section setup-section"
-        disabled={disabled}
-        aria-describedby={fieldErrors.rooms ? eid('rooms-error') : undefined}
-      >
+      <fieldset className="form-section setup-section" disabled={disabled} aria-describedby={fieldErrors.rooms ? eid('rooms-error') : undefined}>
         <legend className="setup-section-legend">
-          <span className="setup-section-num" aria-hidden="true">2</span>
+          <span className="setup-section-num" aria-hidden="true">
+            2
+          </span>
           Rooms
         </legend>
         <p className="lead">Select the rooms available on the interview day.</p>
         <div className="setup-checks">
           {FIXED_ROOMS.map((room) => (
             <label key={room} className="check-option">
-              <input
-                type="checkbox"
-                checked={selectedRooms.includes(room)}
-                onChange={() => toggleRoom(room)}
-              />
+              <input type="checkbox" checked={selectedRooms.includes(room)} onChange={() => toggleRoom(room)} />
               {room}
             </label>
           ))}
@@ -237,7 +213,9 @@ function SetupForm({ campaignId, setup, availableSlots }) {
       {/* ── Section 3: Interviewers ───────────────────────────────────── */}
       <section className="form-section setup-section" aria-label="Interviewers">
         <h2 className="setup-section-legend-static">
-          <span className="setup-section-num" aria-hidden="true">3</span>
+          <span className="setup-section-num" aria-hidden="true">
+            3
+          </span>
           Interviewers
         </h2>
         <p className="lead">Each interviewer's positions and slot availability.</p>
@@ -274,11 +252,7 @@ function SetupForm({ campaignId, setup, availableSlots }) {
                   </div>
 
                   {/* Slot availability */}
-                  <fieldset
-                    className="setup-slots-fieldset"
-                    disabled={disabled}
-                    aria-describedby={slotDescId}
-                  >
+                  <fieldset className="setup-slots-fieldset" disabled={disabled} aria-describedby={slotDescId}>
                     <legend className="setup-interviewer-label">Available slots</legend>
                     {availableSlots.length === 0 ? (
                       <p className="meta">No time slots have been configured yet.</p>
@@ -286,13 +260,7 @@ function SetupForm({ campaignId, setup, availableSlots }) {
                       <div className="setup-slot-checks">
                         {availableSlots.map((slot) => (
                           <label key={slot.id} className="check-option">
-                            <input
-                              type="checkbox"
-                              checked={iv.availableSlots.includes(slot.id)}
-                              onChange={() =>
-                                toggleInterviewerSlot(iv.userId, slot.id)
-                              }
-                            />
+                            <input type="checkbox" checked={iv.availableSlots.includes(slot.id)} onChange={() => toggleInterviewerSlot(iv.userId, slot.id)} />
                             {formatSlotLabel(slot)}
                           </label>
                         ))}
@@ -309,11 +277,7 @@ function SetupForm({ campaignId, setup, availableSlots }) {
 
       {/* ── Bottom actions ───────────────────────────────────────────── */}
       <div className="setup-bottom-actions">
-        <button
-          className="button button-primary"
-          type="submit"
-          disabled={disabled}
-        >
+        <button className="button button-primary" type="submit" disabled={disabled}>
           {saving ? 'Saving…' : 'Save Setup'}
         </button>
 
@@ -322,11 +286,7 @@ function SetupForm({ campaignId, setup, availableSlots }) {
             Continue to Interview Scheduling
           </Link>
         ) : (
-          <button
-            type="button"
-            className="button button-secondary setup-link-disabled"
-            disabled
-          >
+          <button type="button" className="button button-secondary setup-link-disabled" disabled>
             Continue to Interview Scheduling
           </button>
         )}
@@ -343,7 +303,7 @@ export default function SetupPage() {
     const campaign = await request('/api/campaigns/current', { signal });
     const [setup, slotsAnswer] = await Promise.all([
       request(`/api/campaigns/${campaign.id}/interview-setup`, { signal }),
-      request(`/api/campaigns/${campaign.id}/slots`, { signal }),
+      request(`/api/campaigns/${campaign.id}/slots`, { signal })
     ]);
     return { campaignId: campaign.id, setup, availableSlots: slotsAnswer.slots ?? [] };
   }, []);
@@ -363,16 +323,10 @@ export default function SetupPage() {
       <div className="page-title">
         <div>
           <h1>Interview Setup</h1>
-          <p className="lead">
-            Configure interviewers, rooms, and slot duration for the interview day.
-          </p>
+          <p className="lead">Configure interviewers, rooms, and slot duration for the interview day.</p>
         </div>
       </div>
-      <SetupForm
-        campaignId={data.campaignId}
-        setup={data.setup}
-        availableSlots={data.availableSlots}
-      />
+      <SetupForm campaignId={data.campaignId} setup={data.setup} availableSlots={data.availableSlots} />
     </section>
   );
 }

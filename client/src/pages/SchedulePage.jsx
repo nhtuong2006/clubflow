@@ -18,7 +18,7 @@ function fmtTime(iso) {
     timeZone: VN_TZ,
     hour: '2-digit',
     minute: '2-digit',
-    hour12: false,
+    hour12: false
   }).format(new Date(iso));
 }
 
@@ -28,7 +28,7 @@ function fmtDate(isoOrDate) {
     timeZone: VN_TZ,
     year: 'numeric',
     month: '2-digit',
-    day: '2-digit',
+    day: '2-digit'
   }).format(new Date(isoOrDate.length === 10 ? isoOrDate + 'T00:00:00+07:00' : isoOrDate));
 }
 
@@ -70,7 +70,7 @@ function EntryModal({ entry, setup, onClose, onSave }) {
   const [form, setForm] = useState({
     interviewerId: entry.interviewerId ?? '',
     slotId: '',
-    room: entry.room ?? '',
+    room: entry.room ?? ''
   });
   const [busy, setBusy] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
@@ -100,7 +100,7 @@ function EntryModal({ entry, setup, onClose, onSave }) {
     try {
       const updated = await request(`/api/schedule/entries/${entry.id}`, {
         method: 'PATCH',
-        body,
+        body
       });
       onSave(updated);
     } catch (err) {
@@ -124,31 +124,28 @@ function EntryModal({ entry, setup, onClose, onSave }) {
       role="dialog"
       aria-modal="true"
       aria-labelledby={`${uid}-title`}
-      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
       <div className="sched-modal">
         <div className="sched-modal-header">
           <h2 id={`${uid}-title`} className="sched-modal-title">
             {modalTitle}: {entry.applicantName} – {entry.positionTitle}
           </h2>
-          <button
-            type="button"
-            className="button button-secondary button-small"
-            onClick={onClose}
-            aria-label="Close modal"
-          >
+          <button type="button" className="button button-secondary button-small" onClick={onClose} aria-label="Close modal">
             ✕
           </button>
         </div>
 
         <form className="sched-modal-body" onSubmit={handleSubmit} noValidate>
           {submitError && (
-            <p className="form-message" role="alert">{submitError}</p>
+            <p className="form-message" role="alert">
+              {submitError}
+            </p>
           )}
 
-          {entry.reason && (
-            <p className="sched-modal-reason">{entry.reason}</p>
-          )}
+          {entry.reason && <p className="sched-modal-reason">{entry.reason}</p>}
 
           {/* Interviewer */}
           <div className="field">
@@ -163,11 +160,15 @@ function EntryModal({ entry, setup, onClose, onSave }) {
             >
               <option value="">— Unassigned —</option>
               {interviewers.map((iv) => (
-                <option key={iv.userId} value={iv.userId}>{iv.name}</option>
+                <option key={iv.userId} value={iv.userId}>
+                  {iv.name}
+                </option>
               ))}
             </select>
             {fieldErrors.interviewerId && (
-              <p id={`${uid}-iv-err`} className="field-error">{fieldErrors.interviewerId}</p>
+              <p id={`${uid}-iv-err`} className="field-error">
+                {fieldErrors.interviewerId}
+              </p>
             )}
           </div>
 
@@ -190,38 +191,32 @@ function EntryModal({ entry, setup, onClose, onSave }) {
               ))}
             </select>
             {fieldErrors.slotId && (
-              <p id={`${uid}-slot-err`} className="field-error">{fieldErrors.slotId}</p>
+              <p id={`${uid}-slot-err`} className="field-error">
+                {fieldErrors.slotId}
+              </p>
             )}
           </div>
 
           {/* Room */}
           <div className="field">
             <label htmlFor={`${uid}-room`}>Room</label>
-            <select
-              id={`${uid}-room`}
-              name="room"
-              value={form.room}
-              onChange={handleChange}
-              disabled={busy}
-              aria-describedby={fieldErrors.room ? `${uid}-room-err` : undefined}
-            >
+            <select id={`${uid}-room`} name="room" value={form.room} onChange={handleChange} disabled={busy} aria-describedby={fieldErrors.room ? `${uid}-room-err` : undefined}>
               <option value="">— Unassigned —</option>
               {rooms.map((r) => (
-                <option key={r} value={r}>{r}</option>
+                <option key={r} value={r}>
+                  {r}
+                </option>
               ))}
             </select>
             {fieldErrors.room && (
-              <p id={`${uid}-room-err`} className="field-error">{fieldErrors.room}</p>
+              <p id={`${uid}-room-err`} className="field-error">
+                {fieldErrors.room}
+              </p>
             )}
           </div>
 
           <div className="sched-modal-footer">
-            <button
-              type="button"
-              className="button button-secondary"
-              onClick={onClose}
-              disabled={busy}
-            >
+            <button type="button" className="button button-secondary" onClick={onClose} disabled={busy}>
               Cancel
             </button>
             <button type="submit" className="button button-primary" disabled={busy}>
@@ -242,7 +237,7 @@ function GenerateForm({ campaignId, setupSlotDuration, hasExistingDraft, onGener
     date: '',
     windowStart: '',
     windowEnd: '',
-    slotDuration: setupSlotDuration ? String(setupSlotDuration) : '',
+    slotDuration: setupSlotDuration ? String(setupSlotDuration) : ''
   });
   const [busy, setBusy] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
@@ -264,14 +259,14 @@ function GenerateForm({ campaignId, setupSlotDuration, hasExistingDraft, onGener
       date: form.date,
       windowStart: form.windowStart,
       windowEnd: form.windowEnd,
-      slotDuration: Number(form.slotDuration),
+      slotDuration: Number(form.slotDuration)
     };
     if (hasExistingDraft) body.confirm = true;
 
     try {
       const schedule = await request(`/api/campaigns/${campaignId}/schedule/generate`, {
         method: 'POST',
-        body,
+        body
       });
       onGenerated(schedule);
     } catch (err) {
@@ -292,12 +287,17 @@ function GenerateForm({ campaignId, setupSlotDuration, hasExistingDraft, onGener
       </div>
       <form onSubmit={handleSubmit} noValidate>
         {submitError && (
-          <p className="form-message" role="alert">{submitError}</p>
+          <p className="form-message" role="alert">
+            {submitError}
+          </p>
         )}
         <div className="params-fields">
           <div className="field">
             <label htmlFor={`${uid}-date`}>
-              Interview date <span className="req" aria-hidden="true">*</span>
+              Interview date{' '}
+              <span className="req" aria-hidden="true">
+                *
+              </span>
             </label>
             <input
               id={`${uid}-date`}
@@ -310,13 +310,18 @@ function GenerateForm({ campaignId, setupSlotDuration, hasExistingDraft, onGener
               aria-describedby={fieldErrors.date ? `${uid}-date-err` : undefined}
             />
             {fieldErrors.date && (
-              <p id={`${uid}-date-err`} className="field-error">{fieldErrors.date}</p>
+              <p id={`${uid}-date-err`} className="field-error">
+                {fieldErrors.date}
+              </p>
             )}
           </div>
 
           <div className="field">
             <label htmlFor={`${uid}-ws`}>
-              Window start <span className="req" aria-hidden="true">*</span>
+              Window start{' '}
+              <span className="req" aria-hidden="true">
+                *
+              </span>
             </label>
             <input
               id={`${uid}-ws`}
@@ -329,13 +334,18 @@ function GenerateForm({ campaignId, setupSlotDuration, hasExistingDraft, onGener
               aria-describedby={fieldErrors.windowStart ? `${uid}-ws-err` : undefined}
             />
             {fieldErrors.windowStart && (
-              <p id={`${uid}-ws-err`} className="field-error">{fieldErrors.windowStart}</p>
+              <p id={`${uid}-ws-err`} className="field-error">
+                {fieldErrors.windowStart}
+              </p>
             )}
           </div>
 
           <div className="field">
             <label htmlFor={`${uid}-we`}>
-              Window end <span className="req" aria-hidden="true">*</span>
+              Window end{' '}
+              <span className="req" aria-hidden="true">
+                *
+              </span>
             </label>
             <input
               id={`${uid}-we`}
@@ -348,13 +358,18 @@ function GenerateForm({ campaignId, setupSlotDuration, hasExistingDraft, onGener
               aria-describedby={fieldErrors.windowEnd ? `${uid}-we-err` : undefined}
             />
             {fieldErrors.windowEnd && (
-              <p id={`${uid}-we-err`} className="field-error">{fieldErrors.windowEnd}</p>
+              <p id={`${uid}-we-err`} className="field-error">
+                {fieldErrors.windowEnd}
+              </p>
             )}
           </div>
 
           <div className="field">
             <label htmlFor={`${uid}-dur`}>
-              Slot duration (minutes) <span className="req" aria-hidden="true">*</span>
+              Slot duration (minutes){' '}
+              <span className="req" aria-hidden="true">
+                *
+              </span>
             </label>
             <select
               id={`${uid}-dur`}
@@ -371,7 +386,9 @@ function GenerateForm({ campaignId, setupSlotDuration, hasExistingDraft, onGener
               <option value="30">30 minutes</option>
             </select>
             {fieldErrors.slotDuration && (
-              <p id={`${uid}-dur-err`} className="field-error">{fieldErrors.slotDuration}</p>
+              <p id={`${uid}-dur-err`} className="field-error">
+                {fieldErrors.slotDuration}
+              </p>
             )}
           </div>
         </div>
@@ -380,9 +397,7 @@ function GenerateForm({ campaignId, setupSlotDuration, hasExistingDraft, onGener
           <button type="submit" className="button button-primary" disabled={busy}>
             {busy ? 'Generating…' : 'Generate'}
           </button>
-          {hasExistingDraft && (
-            <p className="meta">Note: generating again will replace the current draft.</p>
-          )}
+          {hasExistingDraft && <p className="meta">Note: generating again will replace the current draft.</p>}
         </div>
       </form>
     </section>
@@ -396,24 +411,34 @@ function SummaryCards({ summary }) {
     <dl className="stats schedule-summary-cards">
       <div className="stat card">
         <dt className="stat-label">Total slots</dt>
-        <dd><span className="stat-value">{summary.total}</span></dd>
+        <dd>
+          <span className="stat-value">{summary.total}</span>
+        </dd>
       </div>
       <div className="stat card">
         <dt className="stat-label">Proposed</dt>
-        <dd><span className="stat-value">{summary.proposed}</span></dd>
+        <dd>
+          <span className="stat-value">{summary.proposed}</span>
+        </dd>
       </div>
       <div className={`stat card${summary.unassigned > 0 ? ' stat-conflict' : ''}`}>
         <dt className="stat-label">Unassigned</dt>
-        <dd><span className="stat-value">{summary.unassigned}</span></dd>
+        <dd>
+          <span className="stat-value">{summary.unassigned}</span>
+        </dd>
       </div>
       <div className={`stat card${summary.conflict > 0 ? ' stat-conflict' : ''}`}>
         <dt className="stat-label">Conflict</dt>
-        <dd><span className="stat-value">{summary.conflict}</span></dd>
+        <dd>
+          <span className="stat-value">{summary.conflict}</span>
+        </dd>
       </div>
       {summary.confirmed > 0 && (
         <div className="stat card">
           <dt className="stat-label">Confirmed</dt>
-          <dd><span className="stat-value">{summary.confirmed}</span></dd>
+          <dd>
+            <span className="stat-value">{summary.confirmed}</span>
+          </dd>
         </div>
       )}
     </dl>
@@ -427,7 +452,9 @@ function ScheduleTable({ schedule, confirmed, onEdit }) {
 
   return (
     <section className="schedule-section" aria-labelledby="sched-tbl-h">
-      <h2 id="sched-tbl-h" className="sr-only">Interview schedule entries</h2>
+      <h2 id="sched-tbl-h" className="sr-only">
+        Interview schedule entries
+      </h2>
       <div className="table-wrap" role="region" aria-label="Interview schedule entries">
         <table>
           <caption>
@@ -450,26 +477,14 @@ function ScheduleTable({ schedule, confirmed, onEdit }) {
                 <td>
                   <span className="applicant-name">{entry.applicantName}</span>
                   <span className="cell-sub">{entry.positionTitle}</span>
-                  {entry.reason && (
-                    <span className="cell-reason">{entry.reason}</span>
-                  )}
+                  {entry.reason && <span className="cell-reason">{entry.reason}</span>}
                 </td>
-                <td className="time-slot cell-date">
-                  {entry.start
-                    ? fmtTime(entry.start)
-                    : <span className="cell-unassigned">—</span>}
-                </td>
-                <td className="time-slot cell-date">
-                  {entry.end
-                    ? fmtTime(entry.end)
-                    : <span className="cell-unassigned">—</span>}
-                </td>
+                <td className="time-slot cell-date">{entry.start ? fmtTime(entry.start) : <span className="cell-unassigned">—</span>}</td>
+                <td className="time-slot cell-date">{entry.end ? fmtTime(entry.end) : <span className="cell-unassigned">—</span>}</td>
                 <td>{entry.interviewerName ?? <span className="cell-unassigned">—</span>}</td>
                 <td>{entry.room ?? <span className="cell-unassigned">—</span>}</td>
                 <td>
-                  <span className={statusBadgeClass(entry.status)}>
-                    {statusLabel(entry.status)}
-                  </span>
+                  <span className={statusBadgeClass(entry.status)}>{statusLabel(entry.status)}</span>
                 </td>
                 {!confirmed && (
                   <td>
@@ -513,8 +528,8 @@ function ScheduleTable({ schedule, confirmed, onEdit }) {
 
       <div className="schedule-table-footer">
         <p className="table-count-note">
-          {entries.length} slot{entries.length !== 1 ? 's' : ''} · {schedule.summary.proposed} proposed ·{' '}
-          {schedule.summary.unassigned} unassigned · {schedule.summary.conflict} conflict
+          {entries.length} slot{entries.length !== 1 ? 's' : ''} · {schedule.summary.proposed} proposed · {schedule.summary.unassigned} unassigned · {schedule.summary.conflict}{' '}
+          conflict
           {schedule.summary.confirmed > 0 && ` · ${schedule.summary.confirmed} confirmed`}
         </p>
         {!confirmed && (
@@ -560,7 +575,7 @@ function ConfirmSection({ campaignId, campaign, schedule, onConfirm }) {
       instructions: campaign.instructions,
       opensAt: campaign.opensAt,
       closesAt: '2026-11-14T00:00:00+07:00',
-      positions: campaign.positions,
+      positions: campaign.positions
     };
     try {
       await request(`/api/campaigns/${campaignId}`, { method: 'PUT', body: payload });
@@ -578,7 +593,7 @@ function ConfirmSection({ campaignId, campaign, schedule, onConfirm }) {
     setBlockingItems([]);
     try {
       const confirmed = await request(`/api/campaigns/${campaignId}/schedule/confirm`, {
-        method: 'POST',
+        method: 'POST'
       });
       onConfirm(confirmed);
     } catch (err) {
@@ -606,18 +621,13 @@ function ConfirmSection({ campaignId, campaign, schedule, onConfirm }) {
           <p className="sched-confirm-done">✓ Applications are closed.</p>
         ) : (
           <>
-            <p>
-              Before confirming the schedule, the campaign must stop accepting applications.
-            </p>
+            <p>Before confirming the schedule, the campaign must stop accepting applications.</p>
             {closeError && (
-              <p className="form-message" role="alert">{closeError}</p>
+              <p className="form-message" role="alert">
+                {closeError}
+              </p>
             )}
-            <button
-              type="button"
-              className="button button-secondary"
-              onClick={handleClose}
-              disabled={closeBusy}
-            >
+            <button type="button" className="button button-secondary" onClick={handleClose} disabled={closeBusy}>
               {closeBusy ? 'Closing…' : 'Close applications'}
             </button>
           </>
@@ -628,8 +638,8 @@ function ConfirmSection({ campaignId, campaign, schedule, onConfirm }) {
       <div className="sched-confirm-step">
         <h3>Step 2: Confirm schedule</h3>
         <p>
-          Summary: {schedule.summary.total} slot{schedule.summary.total !== 1 ? 's' : ''} · {schedule.summary.proposed} proposed ·{' '}
-          {schedule.summary.unassigned} unassigned · {schedule.summary.conflict} conflict.
+          Summary: {schedule.summary.total} slot{schedule.summary.total !== 1 ? 's' : ''} · {schedule.summary.proposed} proposed · {schedule.summary.unassigned} unassigned ·{' '}
+          {schedule.summary.conflict} conflict.
         </p>
 
         {confirmError && (
@@ -645,23 +655,15 @@ function ConfirmSection({ campaignId, campaign, schedule, onConfirm }) {
           </div>
         )}
 
-        <button
-          type="button"
-          className="button button-primary"
-          onClick={handleConfirm}
-          disabled={confirmBusy}
-        >
+        <button type="button" className="button button-primary" onClick={handleConfirm} disabled={confirmBusy}>
           {confirmBusy ? 'Confirming…' : 'Approve & Confirm Schedule'}
         </button>
 
-        {!isClosed && (
-          <p className="meta">
-            Note: applications must be closed first; confirmation will be refused until then.
-          </p>
-        )}
+        {!isClosed && <p className="meta">Note: applications must be closed first; confirmation will be refused until then.</p>}
         {isClosed && (schedule.summary.unassigned > 0 || schedule.summary.conflict > 0) && (
           <p className="meta">
-            {schedule.summary.unassigned + schedule.summary.conflict} slot{(schedule.summary.unassigned + schedule.summary.conflict) !== 1 ? 's are' : ' is'} still unresolved; confirmation will be refused until they are all resolved.
+            {schedule.summary.unassigned + schedule.summary.conflict} slot{schedule.summary.unassigned + schedule.summary.conflict !== 1 ? 's are' : ' is'} still unresolved;
+            confirmation will be refused until they are all resolved.
           </p>
         )}
       </div>
@@ -681,7 +683,7 @@ export default function SchedulePage() {
       request(`/api/campaigns/${campaign.id}/schedule`, { signal }).catch((err) => {
         if (err.status === 404) return null;
         throw err;
-      }),
+      })
     ]);
     return { campaign, setup, schedule: scheduleResult };
   }, []);
@@ -726,7 +728,7 @@ export default function SchedulePage() {
     setSaveMsg('');
     try {
       const saved = await request(`/api/campaigns/${campaignId}/schedule/save`, {
-        method: 'POST',
+        method: 'POST'
       });
       setSchedule(saved);
       setSaveMsg('saved');
@@ -742,10 +744,7 @@ export default function SchedulePage() {
     setExportBusy(true);
     setExportError('');
     try {
-      await downloadFile(
-        `/api/campaigns/${campaignId}/schedule/export`,
-        `schedule-${campaignId}.csv`,
-      );
+      await downloadFile(`/api/campaigns/${campaignId}/schedule/export`, `schedule-${campaignId}.csv`);
     } catch (err) {
       setExportError(err.message || 'Could not export the CSV.');
     } finally {
@@ -786,14 +785,7 @@ export default function SchedulePage() {
   return (
     <div className="app-main">
       {/* Modal for Edit / Resolve / + Assign Slot */}
-      {editEntry && setup && (
-        <EntryModal
-          entry={editEntry}
-          setup={setup}
-          onClose={() => setEditEntry(null)}
-          onSave={handleEntryPatched}
-        />
-      )}
+      {editEntry && setup && <EntryModal entry={editEntry} setup={setup} onClose={() => setEditEntry(null)} onSave={handleEntryPatched} />}
 
       {/* Title */}
       <div className="schedule-title-row">
@@ -803,12 +795,7 @@ export default function SchedulePage() {
         </div>
         {schedule && (
           <div className="schedule-title-actions">
-            <button
-              type="button"
-              className="button button-secondary"
-              onClick={handleExport}
-              disabled={exportBusy}
-            >
+            <button type="button" className="button button-secondary" onClick={handleExport} disabled={exportBusy}>
               {exportBusy ? 'Exporting…' : 'Export CSV'}
             </button>
           </div>
@@ -816,13 +803,17 @@ export default function SchedulePage() {
       </div>
 
       {exportError && (
-        <p className="form-message" role="alert">{exportError}</p>
+        <p className="form-message" role="alert">
+          {exportError}
+        </p>
       )}
 
       {/* Confirmed banner */}
       {confirmed && (
         <div className="sched-confirmed-banner" role="status">
-          <span className="sched-confirmed-icon" aria-hidden="true">✓</span>
+          <span className="sched-confirmed-icon" aria-hidden="true">
+            ✓
+          </span>
           <div>
             <strong>The interview schedule has been confirmed.</strong>
             <p>No further edits are possible. Applicants have been notified.</p>
@@ -835,57 +826,36 @@ export default function SchedulePage() {
 
       {/* Generate form — hidden when confirmed */}
       {!confirmed && (
-        <GenerateForm
-          campaignId={campaignId}
-          setupSlotDuration={setup?.slotDuration}
-          hasExistingDraft={!!schedule && schedule.state === 'draft'}
-          onGenerated={handleGenerated}
-        />
+        <GenerateForm campaignId={campaignId} setupSlotDuration={setup?.slotDuration} hasExistingDraft={!!schedule && schedule.state === 'draft'} onGenerated={handleGenerated} />
       )}
 
       {/* Empty state: no schedule yet */}
-      {!schedule && (
-        <EmptyState message="No schedule yet. Enter the parameters above and click Generate to create a draft." />
-      )}
+      {!schedule && <EmptyState message="No schedule yet. Enter the parameters above and click Generate to create a draft." />}
 
       {/* Schedule table */}
-      {schedule && (
-        <ScheduleTable
-          schedule={schedule}
-          confirmed={confirmed}
-          onEdit={setEditEntry}
-        />
-      )}
+      {schedule && <ScheduleTable schedule={schedule} confirmed={confirmed} onEdit={setEditEntry} />}
 
       {/* Save Changes — draft only */}
       {schedule && !confirmed && (
         <div className="schedule-bottom-actions">
-          <button
-            type="button"
-            className="button button-primary"
-            onClick={handleSave}
-            disabled={saveBusy}
-          >
+          <button type="button" className="button button-primary" onClick={handleSave} disabled={saveBusy}>
             {saveBusy ? 'Saving…' : 'Save Changes'}
           </button>
           {saveMsg === 'saved' && (
-            <p className="form-message-success" role="status">Draft saved.</p>
+            <p className="form-message-success" role="status">
+              Draft saved.
+            </p>
           )}
           {saveMsg.startsWith('error:') && (
-            <p className="form-message" role="alert">{saveMsg.slice(6)}</p>
+            <p className="form-message" role="alert">
+              {saveMsg.slice(6)}
+            </p>
           )}
         </div>
       )}
 
       {/* C9: Approve & Confirm — draft only */}
-      {schedule && !confirmed && campaign && (
-        <ConfirmSection
-          campaignId={campaignId}
-          campaign={campaign}
-          schedule={schedule}
-          onConfirm={handleConfirmed}
-        />
-      )}
+      {schedule && !confirmed && campaign && <ConfirmSection campaignId={campaignId} campaign={campaign} schedule={schedule} onConfirm={handleConfirmed} />}
     </div>
   );
 }

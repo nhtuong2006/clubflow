@@ -51,35 +51,38 @@ export function AuthProvider({ children }) {
     return () => controller.abort();
   }, [token]);
 
-  const value = useMemo(() => ({
-    token,
-    user,
-    status,
-    async login(email, password) {
-      const answer = await request('/api/auth/login', { method: 'POST', body: { email, password } });
-      setTokenGetter(() => answer.token);
-      shouldRestoreSession.current = false;
-      sessionStorage.setItem(TOKEN_KEY, answer.token);
-      setToken(answer.token);
-      setUser(answer.user);
-      setStatus('ready');
-      setSessionMessage('');
-      return answer.user;
-    },
-    logout() {
-      sessionStorage.removeItem(TOKEN_KEY);
-      setTokenGetter(() => null);
-      shouldRestoreSession.current = false;
-      setToken(null);
-      setUser(null);
-      setStatus('ready');
-      setSessionMessage('');
-    },
-    sessionMessage,
-    clearSessionMessage() {
-      setSessionMessage('');
-    }
-  }), [token, user, status, sessionMessage]);
+  const value = useMemo(
+    () => ({
+      token,
+      user,
+      status,
+      async login(email, password) {
+        const answer = await request('/api/auth/login', { method: 'POST', body: { email, password } });
+        setTokenGetter(() => answer.token);
+        shouldRestoreSession.current = false;
+        sessionStorage.setItem(TOKEN_KEY, answer.token);
+        setToken(answer.token);
+        setUser(answer.user);
+        setStatus('ready');
+        setSessionMessage('');
+        return answer.user;
+      },
+      logout() {
+        sessionStorage.removeItem(TOKEN_KEY);
+        setTokenGetter(() => null);
+        shouldRestoreSession.current = false;
+        setToken(null);
+        setUser(null);
+        setStatus('ready');
+        setSessionMessage('');
+      },
+      sessionMessage,
+      clearSessionMessage() {
+        setSessionMessage('');
+      }
+    }),
+    [token, user, status, sessionMessage]
+  );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

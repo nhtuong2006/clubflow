@@ -32,31 +32,88 @@ export default function HomePage() {
     return groups;
   }, {});
   const openings = campaign.positions.reduce((total, position) => total + position.quota, 0);
-  return <section>
-    <div className="page-title"><div><h1>{campaign.name}</h1><p className="lead">{campaign.club}</p></div></div>
-    <section className="card campaign-summary" aria-label="Campaign details">
-      <p>{campaign.description}</p>
-      <p><strong>Applications open:</strong> {formatDate(campaign.opensAt)}</p>
-      <p><strong>Applications close:</strong> {formatDate(campaign.closesAt)}</p>
-      <p><strong>Instructions:</strong> {campaign.instructions}</p>
+  return (
+    <section>
+      <div className="page-title">
+        <div>
+          <h1>{campaign.name}</h1>
+          <p className="lead">{campaign.club}</p>
+        </div>
+      </div>
+      <section className="card campaign-summary" aria-label="Campaign details">
+        <p>{campaign.description}</p>
+        <p>
+          <strong>Applications open:</strong> {formatDate(campaign.opensAt)}
+        </p>
+        <p>
+          <strong>Applications close:</strong> {formatDate(campaign.closesAt)}
+        </p>
+        <p>
+          <strong>Instructions:</strong> {campaign.instructions}
+        </p>
+      </section>
+      <dl className="stats" aria-label="Campaign counts">
+        <div className="card stat">
+          <dt>Positions</dt>
+          <dd className="stat-value">{campaign.positions.length}</dd>
+        </div>
+        <div className="card stat">
+          <dt>Openings</dt>
+          <dd className="stat-value">{openings}</dd>
+        </div>
+      </dl>
+      {Object.entries(byDepartment).map(([department, positions], index) => {
+        const departmentId = `department-${index}`;
+        return (
+          <section className="department" key={department} aria-labelledby={departmentId}>
+            <h2 id={departmentId}>{department}</h2>
+            <div className="position-list">
+              {positions.map((position) => (
+                <article className="card position" key={position.id}>
+                  <h3>{position.title}</h3>
+                  <p>
+                    <strong>Openings:</strong> {position.quota}
+                  </p>
+                  <p>{position.description}</p>
+                  <p>
+                    <strong>Requirements:</strong> {position.requirements}
+                  </p>
+                  {!campaign.acceptingApplications ? (
+                    <p className="closed">Applications are closed</p>
+                  ) : user?.role === 'applicant' || !user ? (
+                    <Link className="button button-primary" to={applyPath(position.id, user)}>
+                      Apply
+                    </Link>
+                  ) : null}
+                </article>
+              ))}
+            </div>
+          </section>
+        );
+      })}
     </section>
-    <dl className="stats" aria-label="Campaign counts"><div className="card stat"><dt>Positions</dt><dd className="stat-value">{campaign.positions.length}</dd></div><div className="card stat"><dt>Openings</dt><dd className="stat-value">{openings}</dd></div></dl>
-    {Object.entries(byDepartment).map(([department, positions], index) => {
-      const departmentId = `department-${index}`;
-      return <section className="department" key={department} aria-labelledby={departmentId}>
-        <h2 id={departmentId}>{department}</h2>
-        <div className="position-list">{positions.map((position) => <article className="card position" key={position.id}>
-          <h3>{position.title}</h3>
-          <p><strong>Openings:</strong> {position.quota}</p>
-          <p>{position.description}</p>
-          <p><strong>Requirements:</strong> {position.requirements}</p>
-          {!campaign.acceptingApplications ? <p className="closed">Applications are closed</p> : user?.role === 'applicant' || !user ? <Link className="button button-primary" to={applyPath(position.id, user)}>Apply</Link> : null}
-        </article>)}</div>
-      </section>;
-    })}
-  </section>;
+  );
 }
 
 function CampaignEmpty() {
-  return <section><div className="page-title"><div><h1>Current campaign</h1></div></div><dl className="stats" aria-label="Campaign counts"><div className="card stat"><dt>Positions</dt><dd className="stat-value">0</dd></div><div className="card stat"><dt>Openings</dt><dd className="stat-value">0</dd></div></dl><EmptyState message="There is no open campaign." /></section>;
+  return (
+    <section>
+      <div className="page-title">
+        <div>
+          <h1>Current campaign</h1>
+        </div>
+      </div>
+      <dl className="stats" aria-label="Campaign counts">
+        <div className="card stat">
+          <dt>Positions</dt>
+          <dd className="stat-value">0</dd>
+        </div>
+        <div className="card stat">
+          <dt>Openings</dt>
+          <dd className="stat-value">0</dd>
+        </div>
+      </dl>
+      <EmptyState message="There is no open campaign." />
+    </section>
+  );
 }

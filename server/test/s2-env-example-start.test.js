@@ -15,7 +15,7 @@ async function exampleEnvironment() {
     (await readFile(examplePath, 'utf8'))
       .split(/\r?\n/)
       .filter((line) => line.includes('='))
-      .map((line) => line.split(/=(.*)/, 2)),
+      .map((line) => line.split(/=(.*)/, 2))
   );
 }
 
@@ -24,7 +24,7 @@ async function freePort() {
   listener.listen(0, '127.0.0.1');
   await once(listener, 'listening');
   const { port } = listener.address();
-  await new Promise((resolve, reject) => listener.close((error) => error ? reject(error) : resolve()));
+  await new Promise((resolve, reject) => listener.close((error) => (error ? reject(error) : resolve())));
   return port;
 }
 
@@ -32,7 +32,7 @@ function spawnNode(args, env) {
   const child = spawn(process.execPath, args, {
     cwd: serverDirectory,
     env,
-    stdio: ['ignore', 'pipe', 'pipe'],
+    stdio: ['ignore', 'pipe', 'pipe']
   });
   const output = [];
   child.stdout.on('data', (chunk) => output.push(chunk));
@@ -70,7 +70,7 @@ test('S2 server starts from .env.example with only grader overrides', async (t) 
     PORT: String(await freePort()),
     DATABASE_URL: process.env.DATABASE_URL,
     JWT_SECRET: crypto.randomUUID() + crypto.randomUUID(),
-    PATH: process.env.PATH,
+    PATH: process.env.PATH
   };
   t.after(await lockDb({ env }));
   await resetDb({ env });
@@ -80,10 +80,7 @@ test('S2 server starts from .env.example with only grader overrides', async (t) 
   try {
     const deadline = Date.now() + 10_000;
     while (Date.now() < deadline) {
-      const exited = await Promise.race([
-        server.exited.then((result) => ({ result })),
-        new Promise((resolve) => setTimeout(resolve, 50)),
-      ]);
+      const exited = await Promise.race([server.exited.then((result) => ({ result })), new Promise((resolve) => setTimeout(resolve, 50))]);
       if (exited?.result) throw new Error(exited.result.output);
       try {
         const response = await fetch(`http://127.0.0.1:${env.PORT}/api/campaigns/current`);

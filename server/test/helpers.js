@@ -18,7 +18,7 @@ async function freePort() {
   listener.listen(0, '127.0.0.1');
   await once(listener, 'listening');
   const { port } = listener.address();
-  await new Promise((resolve, reject) => listener.close((error) => error ? reject(error) : resolve()));
+  await new Promise((resolve, reject) => listener.close((error) => (error ? reject(error) : resolve())));
   return port;
 }
 
@@ -39,13 +39,13 @@ async function request(baseUrl, method, path, options = {}) {
   const response = await fetch(`${baseUrl}${path}`, {
     method,
     headers: requestHeaders,
-    body: body === undefined ? undefined : JSON.stringify(body),
+    body: body === undefined ? undefined : JSON.stringify(body)
   });
 
   return {
     status: response.status,
     headers: Object.fromEntries(response.headers),
-    body: raw ? Buffer.from(await response.arrayBuffer()) : await responseBody(response),
+    body: raw ? Buffer.from(await response.arrayBuffer()) : await responseBody(response)
   };
 }
 
@@ -55,12 +55,12 @@ export async function startApi({ env = {} } = {}) {
   }
   const port = await freePort();
   const ownsUploadDirectory = !env.UPLOAD_DIR;
-  const uploadDirectory = env.UPLOAD_DIR ?? await mkdtemp(join(tmpdir(), 'clubflow-upload-'));
+  const uploadDirectory = env.UPLOAD_DIR ?? (await mkdtemp(join(tmpdir(), 'clubflow-upload-')));
   const childEnvironment = {
     ...process.env,
     ...env,
     PORT: String(port),
-    UPLOAD_DIR: uploadDirectory,
+    UPLOAD_DIR: uploadDirectory
   };
   for (const [name, value] of Object.entries(childEnvironment)) {
     if (value === undefined) delete childEnvironment[name];
@@ -68,7 +68,7 @@ export async function startApi({ env = {} } = {}) {
   const child = spawn(process.execPath, ['src/server.js'], {
     cwd: serverDirectory,
     env: childEnvironment,
-    stdio: ['ignore', 'pipe', 'pipe'],
+    stdio: ['ignore', 'pipe', 'pipe']
   });
   const output = [];
   child.stdout.on('data', (chunk) => output.push(chunk));
@@ -110,8 +110,13 @@ export async function startApi({ env = {} } = {}) {
   }
 
   const methods = Object.fromEntries(
-    [['get', 'GET'], ['post', 'POST'], ['put', 'PUT'], ['patch', 'PATCH'], ['del', 'DELETE']]
-      .map(([name, method]) => [name, (path, options) => request(baseUrl, method, path, options)]),
+    [
+      ['get', 'GET'],
+      ['post', 'POST'],
+      ['put', 'PUT'],
+      ['patch', 'PATCH'],
+      ['del', 'DELETE']
+    ].map(([name, method]) => [name, (path, options) => request(baseUrl, method, path, options)])
   );
 
   return {
@@ -129,10 +134,10 @@ export async function startApi({ env = {} } = {}) {
       return {
         status: response.status,
         headers: Object.fromEntries(response.headers),
-        body: await responseBody(response),
+        body: await responseBody(response)
       };
     },
-    stored: () => readdir(uploadDirectory),
+    stored: () => readdir(uploadDirectory)
   };
 }
 
@@ -178,7 +183,7 @@ export async function runSeed({ env = process.env } = {}) {
     const child = spawn(process.execPath, ['src/seed/run.js'], {
       cwd: serverDirectory,
       env: Object.fromEntries(Object.entries({ ...process.env, ...env }).filter(([, value]) => value !== undefined)),
-      stdio: ['ignore', 'pipe', 'pipe'],
+      stdio: ['ignore', 'pipe', 'pipe']
     });
     const output = [];
     child.stdout.on('data', (chunk) => output.push(chunk));

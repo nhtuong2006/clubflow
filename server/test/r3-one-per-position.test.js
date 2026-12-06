@@ -6,13 +6,13 @@ const environment = {
   DATABASE_URL: process.env.DATABASE_URL,
   JWT_SECRET: 'test-jwt-secret',
   APP_TODAY: '2026-11-10',
-  CORS_ORIGIN: 'http://localhost:5173',
+  CORS_ORIGIN: 'http://localhost:5173'
 };
 
 const accounts = {
   executive: { email: 'exec@clubflow.test', password: 'exec-demo' },
   studentA: { email: 'studenta@clubflow.test', password: 'studenta-demo' },
-  studentB: { email: 'studentb@clubflow.test', password: 'studentb-demo' },
+  studentB: { email: 'studentb@clubflow.test', password: 'studentb-demo' }
 };
 
 async function seededApi(t) {
@@ -39,10 +39,15 @@ async function apply(api, token, positionId) {
   return api.upload('/api/applications', {
     token,
     fields: {
-      campaignId: 'c-2026', positionId, studentId: '24127000', studentEmail: 'student@clubflow.test',
-      phone: '0901234567', statement: 'I would like to contribute to the club.', availability: '["s-1"]',
+      campaignId: 'c-2026',
+      positionId,
+      studentId: '24127000',
+      studentEmail: 'student@clubflow.test',
+      phone: '0901234567',
+      statement: 'I would like to contribute to the club.',
+      availability: '["s-1"]'
     },
-    file: { name: 'cv.pdf', type: 'application/pdf', bytes: pdf() },
+    file: { name: 'cv.pdf', type: 'application/pdf', bytes: pdf() }
   });
 }
 

@@ -7,12 +7,12 @@ import { lockDb, resetDb, runSeed, startApi } from './helpers.js';
 const baseEnvironment = {
   DATABASE_URL: process.env.DATABASE_URL,
   JWT_SECRET: 'test-jwt-secret',
-  CORS_ORIGIN: 'http://localhost:5173',
+  CORS_ORIGIN: 'http://localhost:5173'
 };
 
 const accounts = {
   executive: { email: 'exec@clubflow.test', password: 'exec-demo' },
-  student: { email: 'studenta@clubflow.test', password: 'studenta-demo' },
+  student: { email: 'studenta@clubflow.test', password: 'studenta-demo' }
 };
 
 async function seededApi(t) {
@@ -46,7 +46,7 @@ function applicationFields(positionId = 'p-events') {
     studentEmail: 'studenta@clubflow.test',
     phone: '0901234567',
     statement: 'I am passionate about event operations and would love to contribute to campus life logistics.',
-    availability: '["s-1"]',
+    availability: '["s-1"]'
   };
 }
 
@@ -54,7 +54,7 @@ async function apply(api, token, { positionId = 'p-events', name = 'cv.pdf', typ
   return api.upload('/api/applications', {
     token,
     fields: applicationFields(positionId),
-    file: { name, type, bytes },
+    file: { name, type, bytes }
   });
 }
 
@@ -77,7 +77,7 @@ test('S5 a PDF of 5 MB plus one byte is refused without storage and exactly 5 MB
   const student = await tokenFor(api, accounts.student);
   const executive = await tokenFor(api, accounts.executive);
 
-  const refused = await apply(api, student, { bytes: pdf((5 * 1024 * 1024) + 1) });
+  const refused = await apply(api, student, { bytes: pdf(5 * 1024 * 1024 + 1) });
   assertUploadRefusal(refused);
   assert.deepEqual(await api.stored(), []);
   assert.equal((await stats(api, executive)).total, 24);
@@ -93,7 +93,7 @@ test('S5 an HTML file named cv.pdf and declared application/pdf is refused witho
   const executive = await tokenFor(api, accounts.executive);
 
   const refused = await apply(api, student, {
-    bytes: Buffer.from('<!doctype html><html><body>not a PDF</body></html>'),
+    bytes: Buffer.from('<!doctype html><html><body>not a PDF</body></html>')
   });
   assertUploadRefusal(refused);
   assert.deepEqual(await api.stored(), []);

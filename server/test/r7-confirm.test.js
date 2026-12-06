@@ -14,11 +14,11 @@ const openEnvironment = {
   DATABASE_URL: process.env.DATABASE_URL,
   JWT_SECRET: secret,
   APP_TODAY: '2026-11-10',
-  CORS_ORIGIN: 'http://localhost:5173',
+  CORS_ORIGIN: 'http://localhost:5173'
 };
 const closedEnvironment = {
   ...openEnvironment,
-  APP_TODAY: '2026-11-18',
+  APP_TODAY: '2026-11-18'
 };
 
 // One reset + seed per test, then the API may be (re)started with either
@@ -47,21 +47,21 @@ const setupBody = {
   slots: [
     { start: '2026-11-20T09:00:00+07:00', end: '2026-11-20T09:20:00+07:00' },
     { start: '2026-11-20T09:20:00+07:00', end: '2026-11-20T09:40:00+07:00' },
-    { start: '2026-11-20T09:40:00+07:00', end: '2026-11-20T10:00:00+07:00' },
+    { start: '2026-11-20T09:40:00+07:00', end: '2026-11-20T10:00:00+07:00' }
   ],
   rooms: ['Room A-101', 'Room B-202'],
   interviewers: [
     {
       userId: 'u-int-content',
       positions: ['p-content', 'p-design', 'p-events'],
-      availableSlots: ['s-1', 's-2'],
+      availableSlots: ['s-1', 's-2']
     },
     {
       userId: 'u-int-comms',
       positions: ['p-communications'],
-      availableSlots: ['s-1', 's-2', 's-3'],
-    },
-  ],
+      availableSlots: ['s-1', 's-2', 's-3']
+    }
+  ]
 };
 
 async function putSetup(api, token) {
@@ -76,13 +76,9 @@ async function setupInterview(api, token) {
 async function decide(api, token, applicationId, status) {
   const response = await api.post(`/api/applications/${applicationId}/decision`, {
     token,
-    body: { status },
+    body: { status }
   });
-  assert.equal(
-    response.status,
-    200,
-    `deciding ${applicationId} (${status}) failed: ${JSON.stringify(response.body)}`
-  );
+  assert.equal(response.status, 200, `deciding ${applicationId} (${status}) failed: ${JSON.stringify(response.body)}`);
   return response;
 }
 
@@ -94,8 +90,8 @@ async function generateDraft(api, token, extra = {}) {
       windowStart: '09:00',
       windowEnd: '12:00',
       slotDuration: 20,
-      ...extra,
-    },
+      ...extra
+    }
   });
   assert.equal(response.status, 200, `generate failed: ${JSON.stringify(response.body)}`);
   return response.body;
@@ -108,7 +104,7 @@ const positions = [
     title: 'Content Team Specialist',
     quota: 3,
     description: 'Write engaging social media posts, press copy, and brainstorm thematic campaign narratives.',
-    requirements: 'Strong copywriting skills, familiarity with university channels, creative storytelling',
+    requirements: 'Strong copywriting skills, familiarity with university channels, creative storytelling'
   },
   {
     id: 'p-events',
@@ -116,7 +112,7 @@ const positions = [
     title: 'Event Operations Coordinator',
     quota: 5,
     description: 'Support on-ground logistics, venue booking coordination, and stage management during events.',
-    requirements: 'Teamwork, problem-solving under pressure, on-site event coordination experience',
+    requirements: 'Teamwork, problem-solving under pressure, on-site event coordination experience'
   },
   {
     id: 'p-design',
@@ -124,29 +120,27 @@ const positions = [
     title: 'Media & Visual Designer',
     quota: 2,
     description: 'Produce poster designs, stage visuals, digital flyers, and assist with club event photography.',
-    requirements: 'Proficiency in Canva / Adobe Creative Suite, basic photography, visual design portfolio',
+    requirements: 'Proficiency in Canva / Adobe Creative Suite, basic photography, visual design portfolio'
   },
   {
     id: 'p-communications',
     department: 'Media & Communications',
     title: 'Communications Officer',
     quota: 2,
-    description: 'Write announcements, run the club\'s social channels and answer applicants\' questions.',
-    requirements: 'Clear writing, reliable replies, basic social-media experience.',
-  },
+    description: "Write announcements, run the club's social channels and answer applicants' questions.",
+    requirements: 'Clear writing, reliable replies, basic social-media experience.'
+  }
 ];
 
 function campaignBody({ closesAt } = {}) {
   return {
     name: 'SAB Recruitment 2026',
     club: 'Student Activities Board (SAB)',
-    description:
-      'Join our student community and help organize creative campus events, lead impactful multimedia storytelling, and foster campus life across university cohorts.',
-    instructions:
-      'complete the form, submit a motivation statement (max 300 words), and attach your CV as a PDF (max 5 MB).',
+    description: 'Join our student community and help organize creative campus events, lead impactful multimedia storytelling, and foster campus life across university cohorts.',
+    instructions: 'complete the form, submit a motivation statement (max 300 words), and attach your CV as a PDF (max 5 MB).',
     opensAt: '2026-11-02T00:00:00+07:00',
     closesAt: closesAt ?? '2026-11-16T00:00:00+07:00',
-    positions,
+    positions
   };
 }
 
@@ -177,7 +171,7 @@ async function buildResolvedDraft(api, token) {
   const a02Entry = entryByApplication(draft, 'A02');
   const schedule = await patchEntry(api, token, a02Entry.id, {
     slotId: 's-3',
-    room: 'Room B-202',
+    room: 'Room B-202'
   });
   const a02 = entryByApplication(schedule, 'A02');
   assert.equal(a02.status, 'proposed', `A02's entry is ${a02.status}, not proposed`);
@@ -202,10 +196,7 @@ test('R7 confirm is refused with 409 while applications are still open', async (
   const refused = await confirmSchedule(api, token);
   assert.equal(refused.status, 409, `confirm while open: ${JSON.stringify(refused.body)}`);
   assert.equal(refused.body.error.code, 'CONFLICT');
-  assert.ok(
-    /campaign|application|accepting|c-2026/i.test(refused.body.error.message),
-    `the message does not name the campaign or the applications: ${refused.body.error.message}`
-  );
+  assert.ok(/campaign|application|accepting|c-2026/i.test(refused.body.error.message), `the message does not name the campaign or the applications: ${refused.body.error.message}`);
 
   // The request that must succeed: with the applications closed (the same
   // database, the server's today past the closing date), confirm.
@@ -239,10 +230,7 @@ test('R7 confirm is refused with 409 naming the applications while one is still 
   const refused = await confirmSchedule(closedApi, token);
   assert.equal(refused.status, 409, `confirm with A02 submitted: ${JSON.stringify(refused.body)}`);
   assert.equal(refused.body.error.code, 'CONFLICT');
-  assert.ok(
-    /A02|submitted|application/i.test(refused.body.error.message),
-    `the message does not name the submitted application: ${refused.body.error.message}`
-  );
+  assert.ok(/A02|submitted|application/i.test(refused.body.error.message), `the message does not name the submitted application: ${refused.body.error.message}`);
 
   // The request that must succeed: review A02, rebuild the draft over both
   // shortlisted applications, then confirm.
@@ -251,7 +239,7 @@ test('R7 confirm is refused with 409 naming the applications while one is still 
   const a02Entry = entryByApplication(rebuilt, 'A02');
   const schedule = await patchEntry(closedApi, token, a02Entry.id, {
     slotId: 's-3',
-    room: 'Room B-202',
+    room: 'Room B-202'
   });
   assert.equal(entryByApplication(schedule, 'A02').status, 'proposed');
   assert.equal(entryByApplication(schedule, 'A01').status, 'proposed');
@@ -283,34 +271,24 @@ test('R7 confirm is refused with 409 naming the entries while one is Unassigned 
   const conflictRefusal = await confirmSchedule(closedApi, token);
   assert.equal(conflictRefusal.status, 409, JSON.stringify(conflictRefusal.body));
   assert.equal(conflictRefusal.body.error.code, 'CONFLICT');
-  assert.ok(
-    conflictRefusal.body.error.message.includes(a02Entry.id),
-    `the message does not name the conflicting entry: ${conflictRefusal.body.error.message}`
-  );
+  assert.ok(conflictRefusal.body.error.message.includes(a02Entry.id), `the message does not name the conflicting entry: ${conflictRefusal.body.error.message}`);
 
   // Refused while one entry is Unassigned: clear the entry's slot and room.
   const unassigned = await patchEntry(closedApi, token, a02Entry.id, {
     slotId: null,
-    room: null,
+    room: null
   });
-  assert.equal(
-    entryByApplication(unassigned, 'A02').status,
-    'unassigned',
-    'the entry was expected to be Unassigned'
-  );
+  assert.equal(entryByApplication(unassigned, 'A02').status, 'unassigned', 'the entry was expected to be Unassigned');
 
   const unassignedRefusal = await confirmSchedule(closedApi, token);
   assert.equal(unassignedRefusal.status, 409, JSON.stringify(unassignedRefusal.body));
   assert.equal(unassignedRefusal.body.error.code, 'CONFLICT');
-  assert.ok(
-    unassignedRefusal.body.error.message.includes(a02Entry.id),
-    `the message does not name the unassigned entry: ${unassignedRefusal.body.error.message}`
-  );
+  assert.ok(unassignedRefusal.body.error.message.includes(a02Entry.id), `the message does not name the unassigned entry: ${unassignedRefusal.body.error.message}`);
 
   // The request that must succeed: resolve the entry, then confirm.
   const schedule = await patchEntry(closedApi, token, a02Entry.id, {
     slotId: 's-3',
-    room: 'Room B-202',
+    room: 'Room B-202'
   });
   assert.equal(entryByApplication(schedule, 'A02').status, 'proposed');
   assert.equal(entryByApplication(schedule, 'A01').status, 'proposed');
@@ -378,7 +356,7 @@ test('R7 after confirmation a PATCH, a second generate, a setup PUT and a save a
   // PATCH of an entry.
   const patched = await closedApi.patch(`/api/schedule/entries/${a01Entry.id}`, {
     token,
-    body: { room: 'Room A-101' },
+    body: { room: 'Room A-101' }
   });
   assert.equal(patched.status, 409, `PATCH after confirmation: ${JSON.stringify(patched.body)}`);
   assert.equal(patched.body.error.code, 'CONFLICT');
@@ -391,8 +369,8 @@ test('R7 after confirmation a PATCH, a second generate, a setup PUT and a save a
       windowStart: '09:00',
       windowEnd: '12:00',
       slotDuration: 20,
-      confirm: true,
-    },
+      confirm: true
+    }
   });
   assert.equal(regenerated.status, 409, `generate after confirmation: ${JSON.stringify(regenerated.body)}`);
   assert.equal(regenerated.body.error.code, 'CONFLICT');
@@ -426,7 +404,7 @@ test('R7 after confirmation a PUT of the campaign and a decision on an applicati
   // allowed on a published campaign).
   const put = await closedApi.put('/api/campaigns/c-2026', {
     token,
-    body: campaignBody({ closesAt: '2026-11-16T00:00:00+07:00' }),
+    body: campaignBody({ closesAt: '2026-11-16T00:00:00+07:00' })
   });
   assert.equal(put.status, 409, `campaign PUT after confirmation: ${JSON.stringify(put.body)}`);
   assert.equal(put.body.error.code, 'CONFLICT');
@@ -434,7 +412,7 @@ test('R7 after confirmation a PUT of the campaign and a decision on an applicati
   // A decision on an application of the same campaign.
   const decision = await closedApi.post('/api/applications/A01/decision', {
     token,
-    body: { status: 'rejected' },
+    body: { status: 'rejected' }
   });
   assert.equal(decision.status, 409, `decision after confirmation: ${JSON.stringify(decision.body)}`);
   assert.equal(decision.body.error.code, 'CONFLICT');

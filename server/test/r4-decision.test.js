@@ -6,13 +6,13 @@ const environment = {
   DATABASE_URL: process.env.DATABASE_URL,
   JWT_SECRET: 'test-jwt-secret',
   APP_TODAY: '2026-11-18',
-  CORS_ORIGIN: 'http://localhost:5173',
+  CORS_ORIGIN: 'http://localhost:5173'
 };
 
 const accounts = {
   executive: { email: 'exec@clubflow.test', password: 'exec-demo' },
   student: { email: 'studenta@clubflow.test', password: 'studenta-demo' },
-  interviewer: { email: 'int-content@clubflow.test', password: 'int-content-demo' },
+  interviewer: { email: 'int-content@clubflow.test', password: 'int-content-demo' }
 };
 
 const seededNote = 'Strong copywriting portfolio; references confirmed.';
@@ -73,20 +73,44 @@ test('R4 Executive and owner read the role-filtered A01 and A02 application view
   const a01 = await application(api, executive, 'A01');
   assert.equal(a01.status, 200);
   assertExecutiveApplication(a01.body, {
-    id: 'A01', positionId: 'p-content', positionTitle: 'Content Team Specialist',
-    submittedAt: '2026-11-10T08:00:00+07:00', status: 'submitted', note: seededNote,
+    id: 'A01',
+    positionId: 'p-content',
+    positionTitle: 'Content Team Specialist',
+    submittedAt: '2026-11-10T08:00:00+07:00',
+    status: 'submitted',
+    note: seededNote
   });
   const a02 = await application(api, executive, 'A02');
   assert.equal(a02.status, 200);
   assertExecutiveApplication(a02.body, {
-    id: 'A02', positionId: 'p-communications', positionTitle: 'Communications Officer',
-    submittedAt: '2026-11-10T08:05:00+07:00', status: 'submitted', note: null,
+    id: 'A02',
+    positionId: 'p-communications',
+    positionTitle: 'Communications Officer',
+    submittedAt: '2026-11-10T08:05:00+07:00',
+    status: 'submitted',
+    note: null
   });
 
   const owned = await application(api, student, 'A01');
   assert.equal(owned.status, 200);
   assert.equal('note' in owned.body, false);
-  for (const field of ['id', 'campaignId', 'positionId', 'positionTitle', 'applicantId', 'applicantName', 'studentId', 'studentEmail', 'phone', 'statement', 'availability', 'submittedAt', 'status', 'interview', 'result']) {
+  for (const field of [
+    'id',
+    'campaignId',
+    'positionId',
+    'positionTitle',
+    'applicantId',
+    'applicantName',
+    'studentId',
+    'studentEmail',
+    'phone',
+    'statement',
+    'availability',
+    'submittedAt',
+    'status',
+    'interview',
+    'result'
+  ]) {
     assert.ok(field in owned.body, `Applicant view must contain ${field}`);
   }
 
@@ -162,7 +186,9 @@ test('R4 invalid decisions and notes leave applications unchanged', async (t) =>
     assert.equal(typeof refused.body.error.fields.status, 'string');
   }
   const invalidJson = await fetch(`${api.baseUrl}/api/applications/A01/decision`, {
-    method: 'POST', headers: { authorization: `Bearer ${executive}`, 'content-type': 'application/json' }, body: '{',
+    method: 'POST',
+    headers: { authorization: `Bearer ${executive}`, 'content-type': 'application/json' },
+    body: '{'
   });
   assert.equal(invalidJson.status, 400);
   assert.equal((await invalidJson.json()).error.code, 'INVALID_JSON');
@@ -192,7 +218,7 @@ test('R4 only the Executive decides or writes a note', async (t) => {
     const expectedStatus = token ? 403 : 401;
     for (const [path, body] of [
       ['/api/applications/A01/decision', { status: 'shortlisted' }],
-      ['/api/applications/A01/note', { note: 'Not permitted.' }],
+      ['/api/applications/A01/note', { note: 'Not permitted.' }]
     ]) {
       const refused = await api.post(path, { token, body });
       assert.equal(refused.status, expectedStatus);

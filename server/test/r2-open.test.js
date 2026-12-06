@@ -5,7 +5,7 @@ import { lockDb, resetDb, runSeed, startApi } from './helpers.js';
 const environment = {
   DATABASE_URL: process.env.DATABASE_URL,
   JWT_SECRET: 'test-jwt-secret',
-  CORS_ORIGIN: 'http://localhost:5173',
+  CORS_ORIGIN: 'http://localhost:5173'
 };
 
 const executive = { email: 'exec@clubflow.test', password: 'exec-demo' };
@@ -66,7 +66,7 @@ test('R2 acceptingApplications is server-controlled when creating a campaign', a
 
   const supplied = await api.post('/api/campaigns', {
     token,
-    body: { name: 'Supplied accepting state', acceptingApplications: true },
+    body: { name: 'Supplied accepting state', acceptingApplications: true }
   });
   if (supplied.status === 400) {
     assert.equal(supplied.body.error.code, 'VALIDATION');
@@ -77,7 +77,7 @@ test('R2 acceptingApplications is server-controlled when creating a campaign', a
 
   const accepted = await api.post('/api/campaigns', {
     token,
-    body: { name: 'Server-controlled accepting state' },
+    body: { name: 'Server-controlled accepting state' }
   });
   assert.equal(accepted.status, 201);
   assert.equal(accepted.body.acceptingApplications, false);

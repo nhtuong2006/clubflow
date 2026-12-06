@@ -39,21 +39,58 @@ export default function LoginPage() {
     }
   }
 
-  return <section className="login-page">
-    <div className="page-title"><div><h1>Sign in</h1><p>Use the account issued for your ClubFlow role.</p></div></div>
-    <form className="card login-form" onSubmit={submit} noValidate>
-      {(sessionMessage || message) && <p className="form-message" role="alert">{sessionMessage || message}</p>}
-      <div className="field">
-        <label htmlFor="email">E-mail</label>
-        <input id="email" name="email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} aria-describedby={fieldErrors.email ? 'email-error' : undefined} />
-        {fieldErrors.email && <p className="field-error" id="email-error">{fieldErrors.email}</p>}
+  return (
+    <section className="login-page">
+      <div className="page-title">
+        <div>
+          <h1>Sign in</h1>
+          <p>Use the account issued for your ClubFlow role.</p>
+        </div>
       </div>
-      <div className="field">
-        <label htmlFor="password">Password</label>
-        <input id="password" name="password" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} aria-describedby={fieldErrors.password ? 'password-error' : undefined} />
-        {fieldErrors.password && <p className="field-error" id="password-error">{fieldErrors.password}</p>}
-      </div>
-      <button className="button button-primary" type="submit" disabled={submitting}>{submitting ? 'Signing in…' : 'Sign in'}</button>
-    </form>
-  </section>;
+      <form className="card login-form" onSubmit={submit} noValidate>
+        {(sessionMessage || message) && (
+          <p className="form-message" role="alert">
+            {sessionMessage || message}
+          </p>
+        )}
+        <div className="field">
+          <label htmlFor="email">E-mail</label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            aria-describedby={fieldErrors.email ? 'email-error' : undefined}
+          />
+          {fieldErrors.email && (
+            <p className="field-error" id="email-error">
+              {fieldErrors.email}
+            </p>
+          )}
+        </div>
+        <div className="field">
+          <label htmlFor="password">Password</label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            aria-describedby={fieldErrors.password ? 'password-error' : undefined}
+          />
+          {fieldErrors.password && (
+            <p className="field-error" id="password-error">
+              {fieldErrors.password}
+            </p>
+          )}
+        </div>
+        <button className="button button-primary" type="submit" disabled={submitting}>
+          {submitting ? 'Signing in…' : 'Sign in'}
+        </button>
+      </form>
+    </section>
+  );
 }

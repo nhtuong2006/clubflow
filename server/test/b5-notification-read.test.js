@@ -37,7 +37,10 @@ test('B5 an Applicant marks one published notification as read idempotently', as
 
   const listed = await api.get('/api/notifications', { token: studentA });
   assert.equal(listed.status, 200);
-  assert.deepEqual(listed.body.items.map((item) => ({ id: item.id, read: item.read })), notifications.map((item) => ({ id: item.id, read: item.id === first.id })));
+  assert.deepEqual(
+    listed.body.items.map((item) => ({ id: item.id, read: item.read })),
+    notifications.map((item) => ({ id: item.id, read: item.id === first.id }))
+  );
 
   const repeated = await api.patch(`/api/notifications/${encodeURIComponent(first.id)}/read`, { token: studentA });
   assert.equal(repeated.status, 200);

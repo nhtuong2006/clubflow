@@ -20,7 +20,7 @@ function fmtDateTime(iso) {
     day: '2-digit',
     hour: '2-digit',
     minute: '2-digit',
-    hour12: false,
+    hour12: false
   }).format(new Date(iso));
 }
 
@@ -79,8 +79,6 @@ function buildExportParams(sp) {
   return params.toString();
 }
 
-
-
 /* ─── Stats panel ────────────────────────────────────────────────────────── */
 function StatsPanel({ summary }) {
   const fetcher = useCallback((signal) => request('/api/applications/stats', { signal }), []);
@@ -95,23 +93,33 @@ function StatsPanel({ summary }) {
     <dl className="stats apps-stats" aria-label="Application statistics">
       <div className="stat card">
         <dt className="stat-label">Total applications</dt>
-        <dd><span className="stat-value">{stats.total}</span></dd>
+        <dd>
+          <span className="stat-value">{stats.total}</span>
+        </dd>
       </div>
       <div className="stat card">
         <dt className="stat-label">Applicants</dt>
-        <dd><span className="stat-value">{stats.totalApplicants}</span></dd>
+        <dd>
+          <span className="stat-value">{stats.totalApplicants}</span>
+        </dd>
       </div>
       <div className="stat card">
         <dt className="stat-label">Submitted</dt>
-        <dd><span className="stat-value">{summary.submitted}</span></dd>
+        <dd>
+          <span className="stat-value">{summary.submitted}</span>
+        </dd>
       </div>
       <div className="stat card">
         <dt className="stat-label">Shortlisted</dt>
-        <dd><span className="stat-value">{summary.shortlisted}</span></dd>
+        <dd>
+          <span className="stat-value">{summary.shortlisted}</span>
+        </dd>
       </div>
       <div className="stat card">
         <dt className="stat-label">Rejected</dt>
-        <dd><span className="stat-value">{summary.rejected}</span></dd>
+        <dd>
+          <span className="stat-value">{summary.rejected}</span>
+        </dd>
       </div>
     </dl>
   );
@@ -131,10 +139,7 @@ function AppDrawer({ appId, onClose, onUpdated, focusHeading }) {
   const [downloading, setDownloading] = useState(false);
   const [downloadError, setDownloadError] = useState(null);
 
-  const fetcher = useCallback(
-    (signal) => request(`/api/applications/${appId}`, { signal }),
-    [appId],
-  );
+  const fetcher = useCallback((signal) => request(`/api/applications/${appId}`, { signal }), [appId]);
   const { status, data: app, error, reload } = useLoad(fetcher);
 
   /* Sync note textarea when application loads / changes */
@@ -164,18 +169,23 @@ function AppDrawer({ appId, onClose, onUpdated, focusHeading }) {
     if (!el) return undefined;
     function trapFocus(e) {
       if (e.key !== 'Tab') return;
-      const focusable = Array.from(
-        el.querySelectorAll(
-          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
-        ),
-      ).filter((n) => !n.disabled);
-      if (!focusable.length) { e.preventDefault(); return; }
+      const focusable = Array.from(el.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')).filter((n) => !n.disabled);
+      if (!focusable.length) {
+        e.preventDefault();
+        return;
+      }
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
       if (e.shiftKey) {
-        if (document.activeElement === first) { e.preventDefault(); last.focus(); }
+        if (document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        }
       } else {
-        if (document.activeElement === last) { e.preventDefault(); first.focus(); }
+        if (document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     }
     el.addEventListener('keydown', trapFocus);
@@ -188,7 +198,7 @@ function AppDrawer({ appId, onClose, onUpdated, focusHeading }) {
     try {
       const updated = await request(`/api/applications/${appId}/decision`, {
         method: 'POST',
-        body: { status: newStatus },
+        body: { status: newStatus }
       });
       onUpdated(updated);
     } catch (err) {
@@ -206,7 +216,7 @@ function AppDrawer({ appId, onClose, onUpdated, focusHeading }) {
     try {
       const updated = await request(`/api/applications/${appId}/note`, {
         method: 'POST',
-        body: { note: noteText || null },
+        body: { note: noteText || null }
       });
       onUpdated(updated);
     } catch (err) {
@@ -230,29 +240,13 @@ function AppDrawer({ appId, onClose, onUpdated, focusHeading }) {
   }
 
   return (
-    <section
-      ref={drawerRef}
-      className="app-drawer"
-      aria-label={`Application details${app ? ` — ${app.applicantName}` : ''}`}
-      aria-live="polite"
-    >
+    <section ref={drawerRef} className="app-drawer" aria-label={`Application details${app ? ` — ${app.applicantName}` : ''}`} aria-live="polite">
       {/* Drawer header */}
       <div className="drawer-header">
-        <h2
-          ref={headingRef}
-          className="drawer-title"
-          id="drawer-heading"
-          tabIndex={-1}
-        >
+        <h2 ref={headingRef} className="drawer-title" id="drawer-heading" tabIndex={-1}>
           Application details
         </h2>
-        <button
-          ref={closeRef}
-          type="button"
-          className="button button-secondary drawer-close"
-          aria-label="Close application details"
-          onClick={onClose}
-        >
+        <button ref={closeRef} type="button" className="button button-secondary drawer-close" aria-label="Close application details" onClick={onClose}>
           ✕
         </button>
       </div>
@@ -260,14 +254,14 @@ function AppDrawer({ appId, onClose, onUpdated, focusHeading }) {
       {/* Drawer body */}
       <div className="drawer-body">
         {status === 'loading' && <LoadingState message="Loading application…" />}
-        {status === 'error' && (
-          <ErrorState message={error?.message || 'Could not load the application.'} onRetry={reload} />
-        )}
+        {status === 'error' && <ErrorState message={error?.message || 'Could not load the application.'} onRetry={reload} />}
         {(status === 'ready' || status === 'empty') && app && (
           <>
             {/* Identity */}
             <div className="person">
-              <span className="avatar" aria-hidden="true">{initials(app.applicantName)}</span>
+              <span className="avatar" aria-hidden="true">
+                {initials(app.applicantName)}
+              </span>
               <div>
                 <p className="person-name">{app.applicantName}</p>
                 <p className="person-id">{app.studentId}</p>
@@ -295,9 +289,7 @@ function AppDrawer({ appId, onClose, onUpdated, focusHeading }) {
               <div>
                 <dt>Status</dt>
                 <dd>
-                  <span className={statusBadgeClass(app.status)}>
-                    {statusLabel(app.status)}
-                  </span>
+                  <span className={statusBadgeClass(app.status)}>{statusLabel(app.status)}</span>
                 </dd>
               </div>
             </dl>
@@ -316,19 +308,15 @@ function AppDrawer({ appId, onClose, onUpdated, focusHeading }) {
               <div className="file">
                 <p className="file-name">cv-{appId}.pdf</p>
                 <div className="file-actions">
-                  <button
-                    type="button"
-                    className="button button-secondary"
-                    onClick={handleDownloadCV}
-                    disabled={downloading}
-                    aria-busy={downloading}
-                  >
+                  <button type="button" className="button button-secondary" onClick={handleDownloadCV} disabled={downloading} aria-busy={downloading}>
                     {downloading ? 'Downloading…' : 'Download CV'}
                   </button>
                 </div>
               </div>
               {downloadError && (
-                <p className="field-error" role="alert">{downloadError}</p>
+                <p className="field-error" role="alert">
+                  {downloadError}
+                </p>
               )}
             </section>
 
@@ -356,15 +344,12 @@ function AppDrawer({ appId, onClose, onUpdated, focusHeading }) {
                   )}
                 </div>
                 {noteError && (
-                  <p className="form-message" role="alert">{noteError}</p>
+                  <p className="form-message" role="alert">
+                    {noteError}
+                  </p>
                 )}
                 <div className="file-actions">
-                  <button
-                    type="submit"
-                    className="button button-secondary"
-                    disabled={noteSubmitting}
-                    aria-busy={noteSubmitting}
-                  >
+                  <button type="submit" className="button button-secondary" disabled={noteSubmitting} aria-busy={noteSubmitting}>
                     {noteSubmitting ? 'Saving…' : 'Save note'}
                   </button>
                 </div>
@@ -373,7 +358,9 @@ function AppDrawer({ appId, onClose, onUpdated, focusHeading }) {
 
             {/* Decision actions */}
             {decisionError && (
-              <p className="form-message" role="alert">{decisionError}</p>
+              <p className="form-message" role="alert">
+                {decisionError}
+              </p>
             )}
             <div className="actions drawer-actions">
               <button
@@ -430,7 +417,7 @@ export default function ApplicationsPage() {
       return request(`/api/applications?${qs}`, { signal });
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [searchParams.toString()],
+    [searchParams.toString()]
   );
   const listLoad = useLoad(listFetcher);
   const { status: listStatus, data: listData, error: listError, reload: listReload } = listLoad;
@@ -438,14 +425,9 @@ export default function ApplicationsPage() {
   /* ---- Positions for the filter dropdown, from the current campaign ----
      One request per load; a failure or an empty positions list simply
      leaves "All positions" as the only option. */
-  const campaignFetcher = useCallback(
-    (signal) => request('/api/campaigns/current', { signal }),
-    [],
-  );
+  const campaignFetcher = useCallback((signal) => request('/api/campaigns/current', { signal }), []);
   const campaignLoad = useLoad(campaignFetcher);
-  const positions = campaignLoad.status === 'ready'
-    ? (campaignLoad.data?.positions ?? [])
-    : [];
+  const positions = campaignLoad.status === 'ready' ? (campaignLoad.data?.positions ?? []) : [];
 
   /* Keep search box in sync when params change externally (e.g. Back button) */
   useEffect(() => {
@@ -463,7 +445,7 @@ export default function ApplicationsPage() {
         if (key !== 'page') next.set('page', '1');
         return next;
       },
-      { replace: true },
+      { replace: true }
     );
   }
 
@@ -474,7 +456,7 @@ export default function ApplicationsPage() {
         next.set('page', String(page));
         return next;
       },
-      { replace: true },
+      { replace: true }
     );
   }
 
@@ -498,7 +480,7 @@ export default function ApplicationsPage() {
           next.set('page', '1');
           return next;
         },
-        { replace: true },
+        { replace: true }
       );
     } else {
       setSearchParams(
@@ -509,7 +491,7 @@ export default function ApplicationsPage() {
           next.set('page', '1');
           return next;
         },
-        { replace: true },
+        { replace: true }
       );
     }
   }
@@ -569,15 +551,18 @@ export default function ApplicationsPage() {
 
   const items = listData?.items ?? [];
   const total = listData?.total ?? 0;
-  const summary = Object.values(localUpdates).reduce((counts, updated) => {
-    const previous = items.find((item) => item.id === updated.id);
-    if (!previous || previous.status === updated.status) return counts;
-    return {
-      ...counts,
-      [previous.status]: counts[previous.status] - 1,
-      [updated.status]: counts[updated.status] + 1,
-    };
-  }, listData?.summary ?? { submitted: 0, shortlisted: 0, rejected: 0 });
+  const summary = Object.values(localUpdates).reduce(
+    (counts, updated) => {
+      const previous = items.find((item) => item.id === updated.id);
+      if (!previous || previous.status === updated.status) return counts;
+      return {
+        ...counts,
+        [previous.status]: counts[previous.status] - 1,
+        [updated.status]: counts[updated.status] + 1
+      };
+    },
+    listData?.summary ?? { submitted: 0, shortlisted: 0, rejected: 0 }
+  );
   const totalPages = Math.max(1, Math.ceil(total / limit));
 
   function sortArrow(col) {
@@ -590,62 +575,41 @@ export default function ApplicationsPage() {
       <div className="page-title">
         <h1>Application Review</h1>
         <div className="file-actions">
-          <button
-            type="button"
-            className="button button-secondary"
-            onClick={handleExport}
-            disabled={exporting}
-            aria-busy={exporting}
-          >
+          <button type="button" className="button button-secondary" onClick={handleExport} disabled={exporting} aria-busy={exporting}>
             {exporting ? 'Exporting…' : 'Export CSV'}
           </button>
         </div>
       </div>
 
       {exportError && (
-        <p className="form-message" role="alert">{exportError}</p>
+        <p className="form-message" role="alert">
+          {exportError}
+        </p>
       )}
 
       {/* Stats */}
       <StatsPanel summary={summary} />
 
       {/* Filters */}
-      <form
-        role="search"
-        aria-label="Filter applications"
-        className="filters"
-        onSubmit={(e) => e.preventDefault()}
-      >
+      <form role="search" aria-label="Filter applications" className="filters" onSubmit={(e) => e.preventDefault()}>
         <div className="field">
           <label htmlFor="search-q">Search</label>
-          <input
-            id="search-q"
-            type="search"
-            value={searchInput}
-            onChange={handleSearchChange}
-            placeholder="Name, student ID, position…"
-          />
+          <input id="search-q" type="search" value={searchInput} onChange={handleSearchChange} placeholder="Name, student ID, position…" />
         </div>
         <div className="field">
           <label htmlFor="filter-position">Position</label>
-          <select
-            id="filter-position"
-            value={positionId}
-            onChange={(e) => setParam('positionId', e.target.value)}
-          >
+          <select id="filter-position" value={positionId} onChange={(e) => setParam('positionId', e.target.value)}>
             <option value="">All positions</option>
             {positions.map((p) => (
-              <option key={p.id} value={p.id}>{p.title}</option>
+              <option key={p.id} value={p.id}>
+                {p.title}
+              </option>
             ))}
           </select>
         </div>
         <div className="field">
           <label htmlFor="filter-status">Status</label>
-          <select
-            id="filter-status"
-            value={status}
-            onChange={(e) => setParam('status', e.target.value)}
-          >
+          <select id="filter-status" value={status} onChange={(e) => setParam('status', e.target.value)}>
             <option value="">All statuses</option>
             <option value="submitted">Submitted</option>
             <option value="shortlisted">Shortlisted</option>
@@ -657,9 +621,15 @@ export default function ApplicationsPage() {
       {/* Filter summary counts */}
       {listStatus === 'ready' && (
         <p className="apps-summary-counts" aria-live="polite">
-          <span>Submitted: <strong>{summary.submitted}</strong></span>
-          <span>Shortlisted: <strong>{summary.shortlisted}</strong></span>
-          <span>Rejected: <strong>{summary.rejected}</strong></span>
+          <span>
+            Submitted: <strong>{summary.submitted}</strong>
+          </span>
+          <span>
+            Shortlisted: <strong>{summary.shortlisted}</strong>
+          </span>
+          <span>
+            Rejected: <strong>{summary.rejected}</strong>
+          </span>
         </p>
       )}
 
@@ -668,12 +638,7 @@ export default function ApplicationsPage() {
         {/* List area */}
         <div className="apps-list-area">
           {listStatus === 'loading' && <LoadingState message="Loading applications…" />}
-          {listStatus === 'error' && (
-            <ErrorState
-              message={listError?.message || 'Could not load the applications.'}
-              onRetry={listReload}
-            />
-          )}
+          {listStatus === 'error' && <ErrorState message={listError?.message || 'Could not load the applications.'} onRetry={listReload} />}
           {(listStatus === 'ready' || listStatus === 'empty') && (
             <>
               <div className="table-wrap" role="region" aria-label="Applications list">
@@ -682,29 +647,17 @@ export default function ApplicationsPage() {
                   <thead>
                     <tr>
                       <th scope="col" aria-sort={sortBy === 'applicantName' ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}>
-                        <button
-                          type="button"
-                          className="sort-btn"
-                          onClick={() => handleSort('applicantName')}
-                        >
+                        <button type="button" className="sort-btn" onClick={() => handleSort('applicantName')}>
                           Applicant{sortArrow('applicantName')}
                         </button>
                       </th>
                       <th scope="col" aria-sort={sortBy === 'positionTitle' ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}>
-                        <button
-                          type="button"
-                          className="sort-btn"
-                          onClick={() => handleSort('positionTitle')}
-                        >
+                        <button type="button" className="sort-btn" onClick={() => handleSort('positionTitle')}>
                           Position{sortArrow('positionTitle')}
                         </button>
                       </th>
                       <th scope="col" aria-sort={sortBy === 'submittedAt' ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}>
-                        <button
-                          type="button"
-                          className="sort-btn"
-                          onClick={() => handleSort('submittedAt')}
-                        >
+                        <button type="button" className="sort-btn" onClick={() => handleSort('submittedAt')}>
                           Submitted at{sortArrow('submittedAt')}
                         </button>
                       </th>
@@ -739,13 +692,13 @@ export default function ApplicationsPage() {
                             <td>{item.positionTitle}</td>
                             <td className="cell-date">{fmtDateTime(item.submittedAt)}</td>
                             <td>
-                              <span className={statusBadgeClass(item.status)}>
-                                {statusLabel(item.status)}
-                              </span>
+                              <span className={statusBadgeClass(item.status)}>{statusLabel(item.status)}</span>
                             </td>
                             <td>
                               <button
-                                ref={(el) => { openButtonRefs.current[item.id] = el; }}
+                                ref={(el) => {
+                                  openButtonRefs.current[item.id] = el;
+                                }}
                                 type="button"
                                 className="button button-secondary button-small"
                                 aria-expanded={isOpen}
@@ -770,22 +723,10 @@ export default function ApplicationsPage() {
                     Page {page} of {totalPages} · {total} applications
                   </p>
                   <div className="file-actions">
-                    <button
-                      type="button"
-                      className="button button-secondary button-small"
-                      onClick={() => setPage(page - 1)}
-                      disabled={page <= 1}
-                      aria-label="Previous page"
-                    >
+                    <button type="button" className="button button-secondary button-small" onClick={() => setPage(page - 1)} disabled={page <= 1} aria-label="Previous page">
                       ← Previous
                     </button>
-                    <button
-                      type="button"
-                      className="button button-secondary button-small"
-                      onClick={() => setPage(page + 1)}
-                      disabled={page >= totalPages}
-                      aria-label="Next page"
-                    >
+                    <button type="button" className="button button-secondary button-small" onClick={() => setPage(page + 1)} disabled={page >= totalPages} aria-label="Next page">
                       Next →
                     </button>
                   </div>
@@ -798,12 +739,7 @@ export default function ApplicationsPage() {
         {/* Drawer */}
         {openAppId && (
           <div id="app-drawer">
-            <AppDrawer
-              appId={openAppId}
-              onClose={closeDrawer}
-              onUpdated={handleDrawerUpdated}
-              focusHeading={!openedByClickRef.current}
-            />
+            <AppDrawer appId={openAppId} onClose={closeDrawer} onUpdated={handleDrawerUpdated} focusHeading={!openedByClickRef.current} />
           </div>
         )}
       </div>

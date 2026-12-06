@@ -14,7 +14,7 @@ const openEnv = {
   DATABASE_URL: process.env.DATABASE_URL,
   JWT_SECRET: secret,
   APP_TODAY: '2026-11-10',
-  CORS_ORIGIN: 'http://localhost:5173',
+  CORS_ORIGIN: 'http://localhost:5173'
 };
 const closedEnv = { ...openEnv, APP_TODAY: '2026-11-18' };
 
@@ -46,21 +46,21 @@ const setupBody = {
   slots: [
     { start: '2026-11-20T09:00:00+07:00', end: '2026-11-20T09:20:00+07:00' },
     { start: '2026-11-20T09:20:00+07:00', end: '2026-11-20T09:40:00+07:00' },
-    { start: '2026-11-20T09:40:00+07:00', end: '2026-11-20T10:00:00+07:00' },
+    { start: '2026-11-20T09:40:00+07:00', end: '2026-11-20T10:00:00+07:00' }
   ],
   rooms: ['Room A-101', 'Room B-202'],
   interviewers: [
     {
       userId: 'u-int-content',
       positions: ['p-content', 'p-design', 'p-events'],
-      availableSlots: ['s-1', 's-2'],
+      availableSlots: ['s-1', 's-2']
     },
     {
       userId: 'u-int-comms',
       positions: ['p-communications'],
-      availableSlots: ['s-1', 's-2', 's-3'],
-    },
-  ],
+      availableSlots: ['s-1', 's-2', 's-3']
+    }
+  ]
 };
 
 // The exact set of keys the contract defines for a GET /api/applications/mine item.
@@ -97,11 +97,7 @@ test('API on the seed Student A gets 200 with items A01 and A02, each item has e
 
   // Each item has exactly the contract keys
   for (const item of res.body.items) {
-    assert.deepEqual(
-      sortedKeys(item),
-      CONTRACT_ITEM_KEYS,
-      `item ${item.id} keys mismatch: got ${JSON.stringify(sortedKeys(item))}, want ${JSON.stringify(CONTRACT_ITEM_KEYS)}`,
-    );
+    assert.deepEqual(sortedKeys(item), CONTRACT_ITEM_KEYS, `item ${item.id} keys mismatch: got ${JSON.stringify(sortedKeys(item))}, want ${JSON.stringify(CONTRACT_ITEM_KEYS)}`);
   }
 
   // A01 seed values: positionId p-content, status submitted,
@@ -130,21 +126,21 @@ test('API once the schedule is confirmed each item has interview with exactly st
   // Build a confirmed schedule: setup → shortlist A01 + A02 → generate → patch A02 → confirm
   const setup = await api.put('/api/campaigns/c-2026/interview-setup', {
     token: execT,
-    body: setupBody,
+    body: setupBody
   });
   assert.equal(setup.status, 200, `setup: ${JSON.stringify(setup.body)}`);
 
   for (const id of ['A01', 'A02']) {
     const d = await api.post(`/api/applications/${id}/decision`, {
       token: execT,
-      body: { status: 'shortlisted' },
+      body: { status: 'shortlisted' }
     });
     assert.equal(d.status, 200, `shortlist ${id}: ${JSON.stringify(d.body)}`);
   }
 
   const gen = await api.post('/api/campaigns/c-2026/schedule/generate', {
     token: execT,
-    body: { date: '2026-11-20', windowStart: '09:00', windowEnd: '12:00', slotDuration: 20 },
+    body: { date: '2026-11-20', windowStart: '09:00', windowEnd: '12:00', slotDuration: 20 }
   });
   assert.equal(gen.status, 200, `generate: ${JSON.stringify(gen.body)}`);
 
@@ -153,12 +149,12 @@ test('API once the schedule is confirmed each item has interview with exactly st
   assert.ok(a02Entry, 'no A02 entry in draft');
   const patch = await api.patch(`/api/schedule/entries/${a02Entry.id}`, {
     token: execT,
-    body: { slotId: 's-3', room: 'Room B-202' },
+    body: { slotId: 's-3', room: 'Room B-202' }
   });
   assert.equal(patch.status, 200, `patch A02 entry: ${JSON.stringify(patch.body)}`);
 
   const confirm = await api.post('/api/campaigns/c-2026/schedule/confirm', {
-    token: execT,
+    token: execT
   });
   assert.equal(confirm.status, 200, `confirm: ${JSON.stringify(confirm.body)}`);
 
@@ -175,7 +171,7 @@ test('API once the schedule is confirmed each item has interview with exactly st
     assert.deepEqual(
       sortedKeys(item),
       CONTRACT_ITEM_KEYS,
-      `item ${item.id} keys after confirm: got ${JSON.stringify(sortedKeys(item))}, want ${JSON.stringify(CONTRACT_ITEM_KEYS)}`,
+      `item ${item.id} keys after confirm: got ${JSON.stringify(sortedKeys(item))}, want ${JSON.stringify(CONTRACT_ITEM_KEYS)}`
     );
 
     // interview must be an object with exactly { start, end, room }
@@ -184,7 +180,7 @@ test('API once the schedule is confirmed each item has interview with exactly st
     assert.deepEqual(
       sortedKeys(item.interview),
       ['end', 'room', 'start'],
-      `item ${item.id} interview keys: got ${JSON.stringify(sortedKeys(item.interview))}, want ["end","room","start"]`,
+      `item ${item.id} interview keys: got ${JSON.stringify(sortedKeys(item.interview))}, want ["end","room","start"]`
     );
     assert.ok(typeof item.interview.start === 'string', `item ${item.id} interview.start must be a string`);
     assert.ok(typeof item.interview.end === 'string', `item ${item.id} interview.end must be a string`);
@@ -208,21 +204,21 @@ test('API once results are published each item has result pass or fail and item 
   // Build a confirmed schedule
   const setup = await api.put('/api/campaigns/c-2026/interview-setup', {
     token: execT,
-    body: setupBody,
+    body: setupBody
   });
   assert.equal(setup.status, 200, `setup: ${JSON.stringify(setup.body)}`);
 
   for (const id of ['A01', 'A02']) {
     const d = await api.post(`/api/applications/${id}/decision`, {
       token: execT,
-      body: { status: 'shortlisted' },
+      body: { status: 'shortlisted' }
     });
     assert.equal(d.status, 200, `shortlist ${id}: ${JSON.stringify(d.body)}`);
   }
 
   const gen = await api.post('/api/campaigns/c-2026/schedule/generate', {
     token: execT,
-    body: { date: '2026-11-20', windowStart: '09:00', windowEnd: '12:00', slotDuration: 20 },
+    body: { date: '2026-11-20', windowStart: '09:00', windowEnd: '12:00', slotDuration: 20 }
   });
   assert.equal(gen.status, 200, `generate: ${JSON.stringify(gen.body)}`);
 
@@ -230,25 +226,25 @@ test('API once results are published each item has result pass or fail and item 
   assert.ok(a02Entry, 'no A02 entry in draft');
   const patch = await api.patch(`/api/schedule/entries/${a02Entry.id}`, {
     token: execT,
-    body: { slotId: 's-3', room: 'Room B-202' },
+    body: { slotId: 's-3', room: 'Room B-202' }
   });
   assert.equal(patch.status, 200, `patch A02 entry: ${JSON.stringify(patch.body)}`);
 
   const confirm = await api.post('/api/campaigns/c-2026/schedule/confirm', {
-    token: execT,
+    token: execT
   });
   assert.equal(confirm.status, 200, `confirm: ${JSON.stringify(confirm.body)}`);
 
   // Record results: A01 pass, A02 fail
   const r01 = await api.put('/api/applications/A01/result', {
     token: execT,
-    body: { result: 'pass' },
+    body: { result: 'pass' }
   });
   assert.equal(r01.status, 200, `record A01 result: ${JSON.stringify(r01.body)}`);
 
   const r02 = await api.put('/api/applications/A02/result', {
     token: execT,
-    body: { result: 'fail' },
+    body: { result: 'fail' }
   });
   assert.equal(r02.status, 200, `record A02 result: ${JSON.stringify(r02.body)}`);
 
@@ -269,14 +265,11 @@ test('API once results are published each item has result pass or fail and item 
     assert.deepEqual(
       sortedKeys(item),
       CONTRACT_ITEM_KEYS,
-      `item ${item.id} keys after publish: got ${JSON.stringify(sortedKeys(item))}, want ${JSON.stringify(CONTRACT_ITEM_KEYS)}`,
+      `item ${item.id} keys after publish: got ${JSON.stringify(sortedKeys(item))}, want ${JSON.stringify(CONTRACT_ITEM_KEYS)}`
     );
 
     // result must be pass or fail (not null)
-    assert.ok(
-      item.result === 'pass' || item.result === 'fail',
-      `item ${item.id} result must be 'pass' or 'fail' after publication, got ${JSON.stringify(item.result)}`,
-    );
+    assert.ok(item.result === 'pass' || item.result === 'fail', `item ${item.id} result must be 'pass' or 'fail' after publication, got ${JSON.stringify(item.result)}`);
   }
 
   // A01 → pass, A02 → fail (as recorded above)
@@ -328,9 +321,6 @@ test('API only an Applicant lists: Executive gets 403, Interviewer gets 403, no 
 
   const studentAIds = new Set(studentARes.body.items.map((i) => i.id));
   for (const item of studentBRes.body.items) {
-    assert.ok(
-      !studentAIds.has(item.id),
-      `Student B's list contains Student A's application id ${item.id}`,
-    );
+    assert.ok(!studentAIds.has(item.id), `Student B's list contains Student A's application id ${item.id}`);
   }
 });

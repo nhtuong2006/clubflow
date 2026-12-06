@@ -7,13 +7,18 @@ import { LoadingState } from '../components/LoadingState';
 import { useLoad } from '../components/useLoad';
 
 const MAX_CV_BYTES = 5 * 1024 * 1024;
-const wordCount = (value) => value.trim() ? value.trim().split(/\s+/).length : 0;
+const wordCount = (value) => (value.trim() ? value.trim().split(/\s+/).length : 0);
 const formatSlot = (slot) => {
   const date = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date(slot.start));
   const time = new Intl.DateTimeFormat('en-GB', { timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date(slot.end));
   return `${date}–${time}`;
 };
-const FieldError = ({ id, message }) => message ? <p className="field-error" id={id}>{message}</p> : null;
+const FieldError = ({ id, message }) =>
+  message ? (
+    <p className="field-error" id={id}>
+      {message}
+    </p>
+  ) : null;
 
 export default function ApplicationFormPage() {
   const { positionId } = useParams();
@@ -35,13 +40,36 @@ export default function ApplicationFormPage() {
   if (status === 'error') return <ErrorState message={error.message} onRetry={reload} />;
   if (status === 'empty') return <EmptyState message="There is no open campaign." />;
   const position = data.campaign.positions.find((item) => item.id === positionId);
-  if (!position) return <section><div className="page-title"><div><h1>Position not found</h1></div></div><p>The requested position is not in this campaign. <Link to="/">Return to the campaign</Link></p></section>;
-  if (!data.slots.length) return <section><div className="page-title"><div><h1>Apply for {position.title}</h1></div></div><EmptyState message="The interview slots are not published yet" /></section>;
+  if (!position)
+    return (
+      <section>
+        <div className="page-title">
+          <div>
+            <h1>Position not found</h1>
+          </div>
+        </div>
+        <p>
+          The requested position is not in this campaign. <Link to="/">Return to the campaign</Link>
+        </p>
+      </section>
+    );
+  if (!data.slots.length)
+    return (
+      <section>
+        <div className="page-title">
+          <div>
+            <h1>Apply for {position.title}</h1>
+          </div>
+        </div>
+        <EmptyState message="The interview slots are not published yet" />
+      </section>
+    );
 
   const words = wordCount(values.statement);
   const showErrors = submitted ? errors : {};
   const update = (field) => (event) => setValues((current) => ({ ...current, [field]: event.target.value }));
-  const toggleSlot = (slotId) => (event) => setValues((current) => ({ ...current, availability: event.target.checked ? [...current.availability, slotId] : current.availability.filter((value) => value !== slotId) }));
+  const toggleSlot = (slotId) => (event) =>
+    setValues((current) => ({ ...current, availability: event.target.checked ? [...current.availability, slotId] : current.availability.filter((value) => value !== slotId) }));
   const validate = () => {
     const next = {};
     if (!values.studentId.trim()) next.studentId = 'Student ID is required.';
@@ -85,24 +113,93 @@ export default function ApplicationFormPage() {
       else if (requestError instanceof ApiError && requestError.status === 409 && requestError.existingId) {
         sessionStorage.setItem('clubflow-application-notice', 'This application already exists.');
         navigate(`/applicant?open=${encodeURIComponent(requestError.existingId)}`, { replace: true });
-      }
-      else setMessage(requestError.message || 'Unable to submit your application.');
+      } else setMessage(requestError.message || 'Unable to submit your application.');
     } finally {
       setSubmitting(false);
     }
   }
 
-  return <section className="application-page">
-    <div className="page-title"><div><h1>Apply for {position.title}</h1><p className="lead">{position.department}</p></div></div>
-    <form className="card application-form" onSubmit={submit} noValidate>
-      {message && <p className="form-message" role="alert">{message}</p>}
-      <div className="field"><label htmlFor="student-id">Student ID</label><input id="student-id" name="studentId" value={values.studentId} onChange={update('studentId')} aria-describedby={showErrors.studentId ? 'student-id-error' : undefined} /><FieldError id="student-id-error" message={showErrors.studentId} /></div>
-      <div className="field"><label htmlFor="student-email">E-mail</label><input id="student-email" name="studentEmail" type="email" value={values.studentEmail} onChange={update('studentEmail')} aria-describedby={showErrors.studentEmail ? 'student-email-error' : undefined} /><FieldError id="student-email-error" message={showErrors.studentEmail} /></div>
-      <div className="field"><label htmlFor="phone">Phone</label><input id="phone" name="phone" type="tel" value={values.phone} onChange={update('phone')} aria-describedby={showErrors.phone ? 'phone-error' : undefined} /><FieldError id="phone-error" message={showErrors.phone} /></div>
-      <div className="field"><label htmlFor="statement">Motivation statement</label><textarea id="statement" name="statement" value={values.statement} onChange={update('statement')} aria-describedby={showErrors.statement ? 'statement-error' : 'statement-count'} /><p className="meta" id="statement-count">{words} / 300 words</p><FieldError id="statement-error" message={showErrors.statement} /></div>
-      <fieldset className="availability" aria-describedby={showErrors.availability ? 'availability-error' : undefined}><legend>Availability</legend>{data.slots.map((slot) => <label key={slot.id} className="check-option"><input type="checkbox" checked={values.availability.includes(slot.id)} onChange={toggleSlot(slot.id)} /> {formatSlot(slot)}</label>)}<FieldError id="availability-error" message={showErrors.availability} /></fieldset>
-      <div className="field"><label htmlFor="cv">CV</label><input id="cv" name="cv" type="file" accept="application/pdf,.pdf" onChange={(event) => setFile(event.target.files?.[0] || null)} aria-describedby={showErrors.cv ? 'cv-error' : undefined} /><FieldError id="cv-error" message={showErrors.cv} /></div>
-      <button className="button button-primary" type="submit" disabled={submitting}>{submitting ? 'Submitting…' : 'Submit application'}</button>
-    </form>
-  </section>;
+  return (
+    <section className="application-page">
+      <div className="page-title">
+        <div>
+          <h1>Apply for {position.title}</h1>
+          <p className="lead">{position.department}</p>
+        </div>
+      </div>
+      <form className="card application-form" onSubmit={submit} noValidate>
+        {message && (
+          <p className="form-message" role="alert">
+            {message}
+          </p>
+        )}
+        <div className="field">
+          <label htmlFor="student-id">Student ID</label>
+          <input
+            id="student-id"
+            name="studentId"
+            value={values.studentId}
+            onChange={update('studentId')}
+            aria-describedby={showErrors.studentId ? 'student-id-error' : undefined}
+          />
+          <FieldError id="student-id-error" message={showErrors.studentId} />
+        </div>
+        <div className="field">
+          <label htmlFor="student-email">E-mail</label>
+          <input
+            id="student-email"
+            name="studentEmail"
+            type="email"
+            value={values.studentEmail}
+            onChange={update('studentEmail')}
+            aria-describedby={showErrors.studentEmail ? 'student-email-error' : undefined}
+          />
+          <FieldError id="student-email-error" message={showErrors.studentEmail} />
+        </div>
+        <div className="field">
+          <label htmlFor="phone">Phone</label>
+          <input id="phone" name="phone" type="tel" value={values.phone} onChange={update('phone')} aria-describedby={showErrors.phone ? 'phone-error' : undefined} />
+          <FieldError id="phone-error" message={showErrors.phone} />
+        </div>
+        <div className="field">
+          <label htmlFor="statement">Motivation statement</label>
+          <textarea
+            id="statement"
+            name="statement"
+            value={values.statement}
+            onChange={update('statement')}
+            aria-describedby={showErrors.statement ? 'statement-error' : 'statement-count'}
+          />
+          <p className="meta" id="statement-count">
+            {words} / 300 words
+          </p>
+          <FieldError id="statement-error" message={showErrors.statement} />
+        </div>
+        <fieldset className="availability" aria-describedby={showErrors.availability ? 'availability-error' : undefined}>
+          <legend>Availability</legend>
+          {data.slots.map((slot) => (
+            <label key={slot.id} className="check-option">
+              <input type="checkbox" checked={values.availability.includes(slot.id)} onChange={toggleSlot(slot.id)} /> {formatSlot(slot)}
+            </label>
+          ))}
+          <FieldError id="availability-error" message={showErrors.availability} />
+        </fieldset>
+        <div className="field">
+          <label htmlFor="cv">CV</label>
+          <input
+            id="cv"
+            name="cv"
+            type="file"
+            accept="application/pdf,.pdf"
+            onChange={(event) => setFile(event.target.files?.[0] || null)}
+            aria-describedby={showErrors.cv ? 'cv-error' : undefined}
+          />
+          <FieldError id="cv-error" message={showErrors.cv} />
+        </div>
+        <button className="button button-primary" type="submit" disabled={submitting}>
+          {submitting ? 'Submitting…' : 'Submit application'}
+        </button>
+      </form>
+    </section>
+  );
 }

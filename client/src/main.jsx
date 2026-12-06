@@ -18,25 +18,39 @@ import InterviewDetailPage from './pages/InterviewDetailPage';
 import NotFoundPage from './pages/NotFoundPage';
 import './styles.css';
 
-const protectedRoute = (roles, Page) => <RequireRole roles={roles}><Page /></RequireRole>;
+const protectedRoute = (roles, Page) => (
+  <RequireRole roles={roles}>
+    <Page />
+  </RequireRole>
+);
 
 function App() {
-  return <Layout><Routes>
-    <Route path="/" element={<HomePage />} />
-    <Route path="/login" element={<LoginPage />} />
-    <Route path="/applicant" element={protectedRoute(['applicant'], ApplicantHome)} />
-    <Route path="/applicant/apply/:positionId" element={protectedRoute(['applicant'], ApplicationFormPage)} />
-    <Route path="/executive" element={protectedRoute(['executive'], ExecutiveHome)} />
-    <Route path="/executive/campaign" element={protectedRoute(['executive'], CampaignPage)} />
-    <Route path="/executive/setup" element={protectedRoute(['executive'], SetupPage)} />
-    <Route path="/executive/applications/:id?" element={protectedRoute(['executive'], ApplicationsPage)} />
-    <Route path="/executive/schedule" element={protectedRoute(['executive'], SchedulePage)} />
-    <Route path="/executive/results" element={protectedRoute(['executive'], ResultsPage)} />
-    <Route path="/interviewer" element={protectedRoute(['interviewer'], InterviewerHome)} />
-    <Route path="/interviewer/interviews/:interviewId" element={protectedRoute(['interviewer'], InterviewDetailPage)} />
-    <Route path="*" element={<NotFoundPage />} />
-  </Routes></Layout>;
+  return (
+    <Layout>
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/applicant" element={protectedRoute(['applicant'], ApplicantHome)} />
+        <Route path="/applicant/apply/:positionId" element={protectedRoute(['applicant'], ApplicationFormPage)} />
+        <Route path="/executive" element={protectedRoute(['executive'], ExecutiveHome)} />
+        <Route path="/executive/campaign" element={protectedRoute(['executive'], CampaignPage)} />
+        <Route path="/executive/setup" element={protectedRoute(['executive'], SetupPage)} />
+        <Route path="/executive/applications/:id?" element={protectedRoute(['executive'], ApplicationsPage)} />
+        <Route path="/executive/schedule" element={protectedRoute(['executive'], SchedulePage)} />
+        <Route path="/executive/results" element={protectedRoute(['executive'], ResultsPage)} />
+        <Route path="/interviewer" element={protectedRoute(['interviewer'], InterviewerHome)} />
+        <Route path="/interviewer/interviews/:interviewId" element={protectedRoute(['interviewer'], InterviewDetailPage)} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </Layout>
+  );
 }
 
 document.title = 'ClubFlow';
-createRoot(document.getElementById('root')).render(<BrowserRouter><AuthProvider><App /></AuthProvider></BrowserRouter>);
+createRoot(document.getElementById('root')).render(
+  <BrowserRouter>
+    <AuthProvider>
+      <App />
+    </AuthProvider>
+  </BrowserRouter>
+);

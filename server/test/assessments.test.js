@@ -14,11 +14,11 @@ const openEnv = {
   DATABASE_URL: process.env.DATABASE_URL,
   JWT_SECRET: secret,
   APP_TODAY: '2026-11-10',
-  CORS_ORIGIN: 'http://localhost:5173',
+  CORS_ORIGIN: 'http://localhost:5173'
 };
 const closedEnv = {
   ...openEnv,
-  APP_TODAY: '2026-11-18',
+  APP_TODAY: '2026-11-18'
 };
 
 // ---------------------------------------------------------------------------
@@ -49,21 +49,21 @@ const setupBody = {
   slots: [
     { start: '2026-11-20T09:00:00+07:00', end: '2026-11-20T09:20:00+07:00' },
     { start: '2026-11-20T09:20:00+07:00', end: '2026-11-20T09:40:00+07:00' },
-    { start: '2026-11-20T09:40:00+07:00', end: '2026-11-20T10:00:00+07:00' },
+    { start: '2026-11-20T09:40:00+07:00', end: '2026-11-20T10:00:00+07:00' }
   ],
   rooms: ['Room A-101', 'Room B-202'],
   interviewers: [
     {
       userId: 'u-int-content',
       positions: ['p-content', 'p-design', 'p-events'],
-      availableSlots: ['s-1', 's-2'],
+      availableSlots: ['s-1', 's-2']
     },
     {
       userId: 'u-int-comms',
       positions: ['p-communications'],
-      availableSlots: ['s-1', 's-2', 's-3'],
-    },
-  ],
+      availableSlots: ['s-1', 's-2', 's-3']
+    }
+  ]
 };
 
 // PUT setup, shortlist A01 + A02, generate, resolve the conflict in A02 to
@@ -74,7 +74,7 @@ async function buildConfirmedSchedule(api, execTok) {
   // Setup
   const setup = await api.put('/api/campaigns/c-2026/interview-setup', {
     token: execTok,
-    body: setupBody,
+    body: setupBody
   });
   assert.equal(setup.status, 200, `setup failed: ${JSON.stringify(setup.body)}`);
 
@@ -82,7 +82,7 @@ async function buildConfirmedSchedule(api, execTok) {
   for (const id of ['A01', 'A02']) {
     const d = await api.post(`/api/applications/${id}/decision`, {
       token: execTok,
-      body: { status: 'shortlisted' },
+      body: { status: 'shortlisted' }
     });
     assert.equal(d.status, 200, `shortlist ${id} failed: ${JSON.stringify(d.body)}`);
   }
@@ -90,7 +90,7 @@ async function buildConfirmedSchedule(api, execTok) {
   // Generate draft
   const gen = await api.post('/api/campaigns/c-2026/schedule/generate', {
     token: execTok,
-    body: { date: '2026-11-20', windowStart: '09:00', windowEnd: '12:00', slotDuration: 20 },
+    body: { date: '2026-11-20', windowStart: '09:00', windowEnd: '12:00', slotDuration: 20 }
   });
   assert.equal(gen.status, 200, `generate failed: ${JSON.stringify(gen.body)}`);
   const draft = gen.body;
@@ -100,13 +100,13 @@ async function buildConfirmedSchedule(api, execTok) {
   assert.ok(a02Entry, 'no A02 entry in draft');
   const patch = await api.patch(`/api/schedule/entries/${a02Entry.id}`, {
     token: execTok,
-    body: { slotId: 's-3', room: 'Room B-202' },
+    body: { slotId: 's-3', room: 'Room B-202' }
   });
   assert.equal(patch.status, 200, `patch A02 entry failed: ${JSON.stringify(patch.body)}`);
 
   // Confirm
   const confirm = await api.post('/api/campaigns/c-2026/schedule/confirm', {
-    token: execTok,
+    token: execTok
   });
   assert.equal(confirm.status, 200, `confirm failed: ${JSON.stringify(confirm.body)}`);
   return confirm.body;
@@ -129,8 +129,8 @@ test('R8 the assigned interviewer submits an assessment (201) and it shows in GE
     body: {
       comment: 'Clear examples, thoughtful answers, and strong copywriting skills.',
       score: 5,
-      suggestion: 'pass',
-    },
+      suggestion: 'pass'
+    }
   });
   assert.equal(submit.status, 201, `submit assessment: ${JSON.stringify(submit.body)}`);
   assert.equal(submit.body.interviewId, 'e-01');
@@ -159,14 +159,14 @@ test('R8 a second assessment for the same interview is refused with 409', async 
   // First submission succeeds
   const first = await api.post('/api/interviews/e-01/assessment', {
     token: intContentT,
-    body: { comment: 'First submission.' },
+    body: { comment: 'First submission.' }
   });
   assert.equal(first.status, 201, `first submission: ${JSON.stringify(first.body)}`);
 
   // Second submission must be refused
   const second = await api.post('/api/interviews/e-01/assessment', {
     token: intContentT,
-    body: { comment: 'A second assessment must not replace the first.' },
+    body: { comment: 'A second assessment must not replace the first.' }
   });
   assert.equal(second.status, 409, `second submission: ${JSON.stringify(second.body)}`);
   assert.equal(second.body.error.code, 'CONFLICT');
@@ -189,21 +189,21 @@ test('R8 an assessment submitted while the schedule is still a draft is refused 
   // Build a draft (not confirmed) with openEnv
   const setup = await draftApi.put('/api/campaigns/c-2026/interview-setup', {
     token: execT,
-    body: setupBody,
+    body: setupBody
   });
   assert.equal(setup.status, 200, `setup: ${JSON.stringify(setup.body)}`);
 
   for (const id of ['A01', 'A02']) {
     const d = await draftApi.post(`/api/applications/${id}/decision`, {
       token: execT,
-      body: { status: 'shortlisted' },
+      body: { status: 'shortlisted' }
     });
     assert.equal(d.status, 200, `shortlist ${id}: ${JSON.stringify(d.body)}`);
   }
 
   const gen = await draftApi.post('/api/campaigns/c-2026/schedule/generate', {
     token: execT,
-    body: { date: '2026-11-20', windowStart: '09:00', windowEnd: '12:00', slotDuration: 20 },
+    body: { date: '2026-11-20', windowStart: '09:00', windowEnd: '12:00', slotDuration: 20 }
   });
   assert.equal(gen.status, 200, `generate: ${JSON.stringify(gen.body)}`);
   assert.equal(gen.body.state, 'draft');
@@ -211,7 +211,7 @@ test('R8 an assessment submitted while the schedule is still a draft is refused 
   // Attempt assessment while draft — must be refused
   const refused = await draftApi.post('/api/interviews/e-01/assessment', {
     token: intContentT,
-    body: { comment: 'Draft schedule, should not work.' },
+    body: { comment: 'Draft schedule, should not work.' }
   });
   assert.equal(refused.status, 409, `assessment on draft: ${JSON.stringify(refused.body)}`);
   assert.equal(refused.body.error.code, 'CONFLICT');
@@ -230,19 +230,19 @@ test('R8 an assessment submitted while the schedule is still a draft is refused 
   assert.ok(a02Draft, 'no A02 entry in draft');
   const patch = await confirmedApi.patch(`/api/schedule/entries/${a02Draft.id}`, {
     token: execT2,
-    body: { slotId: 's-3', room: 'Room B-202' },
+    body: { slotId: 's-3', room: 'Room B-202' }
   });
   assert.equal(patch.status, 200, `patch A02: ${JSON.stringify(patch.body)}`);
 
   const confirm = await confirmedApi.post('/api/campaigns/c-2026/schedule/confirm', {
-    token: execT2,
+    token: execT2
   });
   assert.equal(confirm.status, 200, `confirm: ${JSON.stringify(confirm.body)}`);
 
   // The same assessment after confirm must succeed
   const success = await confirmedApi.post('/api/interviews/e-01/assessment', {
     token: intContentT2,
-    body: { comment: 'Draft schedule, should not work.' },
+    body: { comment: 'Draft schedule, should not work.' }
   });
   assert.equal(success.status, 201, `assessment after confirm: ${JSON.stringify(success.body)}`);
 });
@@ -258,7 +258,7 @@ test('R8 comment, score and suggestion are validated with 400 and a message per 
   async function tryAssessment(body) {
     return api.post('/api/interviews/e-02/assessment', {
       token: intCommsT,
-      body,
+      body
     });
   }
 
@@ -296,7 +296,7 @@ test('R8 comment, score and suggestion are validated with 400 and a message per 
   const success = await tryAssessment({
     comment: 'Communicates clearly and answers well.',
     score: 4,
-    suggestion: 'pass',
+    suggestion: 'pass'
   });
   assert.equal(success.status, 201, `valid assessment: ${JSON.stringify(success.body)}`);
 });
@@ -312,7 +312,7 @@ test('R8 an interviewer not assigned to the interview gets 403; the assigned int
   // int-comms is NOT assigned to e-01 (that is int-content's interview)
   const forbidden = await api.post('/api/interviews/e-01/assessment', {
     token: intCommsT,
-    body: { comment: 'This interviewer is not assigned to this interview.' },
+    body: { comment: 'This interviewer is not assigned to this interview.' }
   });
   assert.equal(forbidden.status, 403, `wrong interviewer: ${JSON.stringify(forbidden.body)}`);
   assert.equal(forbidden.body.error.code, 'FORBIDDEN');
@@ -320,7 +320,7 @@ test('R8 an interviewer not assigned to the interview gets 403; the assigned int
   // The assigned interviewer (int-content) succeeds
   const success = await api.post('/api/interviews/e-01/assessment', {
     token: intContentT,
-    body: { comment: 'The assigned interviewer submits.' },
+    body: { comment: 'The assigned interviewer submits.' }
   });
   assert.equal(success.status, 201, `assigned interviewer: ${JSON.stringify(success.body)}`);
 });
@@ -335,14 +335,14 @@ test('R8 an unknown interview id is 404; the valid one succeeds first', async (t
   // Valid interview succeeds first
   const success = await api.post('/api/interviews/e-01/assessment', {
     token: intContentT,
-    body: { comment: 'Valid assessment.' },
+    body: { comment: 'Valid assessment.' }
   });
   assert.equal(success.status, 201, `valid: ${JSON.stringify(success.body)}`);
 
   // Unknown interview id
   const notFound = await api.post('/api/interviews/e-99/assessment', {
     token: intContentT,
-    body: { comment: 'This interview does not exist.' },
+    body: { comment: 'This interview does not exist.' }
   });
   assert.equal(notFound.status, 404, `unknown id: ${JSON.stringify(notFound.body)}`);
   assert.equal(notFound.body.error.code, 'NOT_FOUND');
@@ -371,15 +371,12 @@ test('S4 as int-comms: reading A01, opening its CV and submitting A01 assessment
 
   // GET /api/applications/A01/cv — int-comms is not the assigned interviewer
   const cvA01AsComms = await api.get('/api/applications/A01/cv', { token: intCommsT });
-  assert.ok(
-    cvA01AsComms.status === 403 || cvA01AsComms.status === 404,
-    `int-comms GET A01/cv: expected 403 or 404, got ${cvA01AsComms.status}`
-  );
+  assert.ok(cvA01AsComms.status === 403 || cvA01AsComms.status === 404, `int-comms GET A01/cv: expected 403 or 404, got ${cvA01AsComms.status}`);
 
   // POST /api/interviews/e-01/assessment — int-comms is not assigned to e-01
   const assessA01AsComms = await api.post('/api/interviews/e-01/assessment', {
     token: intCommsT,
-    body: { comment: 'int-comms should not assess e-01.' },
+    body: { comment: 'int-comms should not assess e-01.' }
   });
   assert.ok(
     assessA01AsComms.status === 403 || assessA01AsComms.status === 404,
@@ -390,30 +387,21 @@ test('S4 as int-comms: reading A01, opening its CV and submitting A01 assessment
 
   // GET /api/applications/A01 — int-content is assigned to e-01 (A01)
   const readA01AsContent = await api.get('/api/applications/A01', { token: intContentT });
-  assert.equal(
-    readA01AsContent.status, 200,
-    `int-content GET A01: ${JSON.stringify(readA01AsContent.body)}`
-  );
+  assert.equal(readA01AsContent.status, 200, `int-content GET A01: ${JSON.stringify(readA01AsContent.body)}`);
 
   // GET /api/applications/A01/cv — int-content is assigned to e-01 (A01)
   const cvA01AsContent = await api.get('/api/applications/A01/cv', { token: intContentT });
-  assert.equal(
-    cvA01AsContent.status, 200,
-    `int-content GET A01/cv: ${cvA01AsContent.status}`
-  );
+  assert.equal(cvA01AsContent.status, 200, `int-content GET A01/cv: ${cvA01AsContent.status}`);
 
   // POST /api/interviews/e-01/assessment — int-content is assigned to e-01
   const assessA01AsContent = await api.post('/api/interviews/e-01/assessment', {
     token: intContentT,
-    body: { comment: 'int-content assesses their own interview.' },
+    body: { comment: 'int-content assesses their own interview.' }
   });
-  assert.equal(
-    assessA01AsContent.status, 201,
-    `int-content POST e-01/assessment: ${JSON.stringify(assessA01AsContent.body)}`
-  );
+  assert.equal(assessA01AsContent.status, 201, `int-content POST e-01/assessment: ${JSON.stringify(assessA01AsContent.body)}`);
 });
 
-test('S4 GET /api/interviews/mine returns only the caller\'s interviews', async (t) => {
+test("S4 GET /api/interviews/mine returns only the caller's interviews", async (t) => {
   const api = await seededApi(t);
   const execT = await tok(api, 'exec@clubflow.test', 'exec-demo');
   const intContentT = await tok(api, 'int-content@clubflow.test', 'int-content-demo');
@@ -451,18 +439,12 @@ test('S4 the internal screening note on A01 appears in no answer to studentA, in
   // studentA: GET /api/applications/mine (before confirm)
   const studentMineBefore = await api.get('/api/applications/mine', { token: studentAT });
   assert.equal(studentMineBefore.status, 200);
-  assert.ok(
-    !JSON.stringify(studentMineBefore.body).includes(noteText),
-    `note leaked to studentA in GET /api/applications/mine (before confirm)`
-  );
+  assert.ok(!JSON.stringify(studentMineBefore.body).includes(noteText), `note leaked to studentA in GET /api/applications/mine (before confirm)`);
 
   // studentA: GET /api/applications/A01 (before confirm)
   const studentA01Before = await api.get('/api/applications/A01', { token: studentAT });
   assert.equal(studentA01Before.status, 200);
-  assert.ok(
-    !JSON.stringify(studentA01Before.body).includes(noteText),
-    `note leaked to studentA in GET /api/applications/A01 (before confirm)`
-  );
+  assert.ok(!JSON.stringify(studentA01Before.body).includes(noteText), `note leaked to studentA in GET /api/applications/A01 (before confirm)`);
 
   // Build the confirmed schedule so the interviewer can access the application
   await buildConfirmedSchedule(api, execT);
@@ -472,51 +454,33 @@ test('S4 the internal screening note on A01 appears in no answer to studentA, in
   // studentA: GET /api/applications/mine (after confirm)
   const studentMineAfter = await api.get('/api/applications/mine', { token: studentAT });
   assert.equal(studentMineAfter.status, 200);
-  assert.ok(
-    !JSON.stringify(studentMineAfter.body).includes(noteText),
-    `note leaked to studentA in GET /api/applications/mine (after confirm)`
-  );
+  assert.ok(!JSON.stringify(studentMineAfter.body).includes(noteText), `note leaked to studentA in GET /api/applications/mine (after confirm)`);
 
   // studentA: GET /api/applications/A01 (after confirm)
   const studentA01After = await api.get('/api/applications/A01', { token: studentAT });
   assert.equal(studentA01After.status, 200);
-  assert.ok(
-    !JSON.stringify(studentA01After.body).includes(noteText),
-    `note leaked to studentA in GET /api/applications/A01 (after confirm)`
-  );
+  assert.ok(!JSON.stringify(studentA01After.body).includes(noteText), `note leaked to studentA in GET /api/applications/A01 (after confirm)`);
 
   // int-content: GET /api/applications/A01 (assigned interviewer, after confirm)
   const intContentA01 = await api.get('/api/applications/A01', { token: intContentT });
   assert.equal(intContentA01.status, 200);
-  assert.ok(
-    !JSON.stringify(intContentA01.body).includes(noteText),
-    `note leaked to int-content in GET /api/applications/A01`
-  );
+  assert.ok(!JSON.stringify(intContentA01.body).includes(noteText), `note leaked to int-content in GET /api/applications/A01`);
 
   // int-comms cannot access A01, but verify no leak if it somehow responds
   const intCommsA01 = await api.get('/api/applications/A01', { token: intCommsT });
   if (intCommsA01.status === 200) {
-    assert.ok(
-      !JSON.stringify(intCommsA01.body).includes(noteText),
-      `note leaked to int-comms in GET /api/applications/A01`
-    );
+    assert.ok(!JSON.stringify(intCommsA01.body).includes(noteText), `note leaked to int-comms in GET /api/applications/A01`);
   }
 
   // int-content: GET /api/interviews/mine (after confirm)
   const intContentMine = await api.get('/api/interviews/mine', { token: intContentT });
   assert.equal(intContentMine.status, 200);
-  assert.ok(
-    !JSON.stringify(intContentMine.body).includes(noteText),
-    `note leaked to int-content in GET /api/interviews/mine`
-  );
+  assert.ok(!JSON.stringify(intContentMine.body).includes(noteText), `note leaked to int-content in GET /api/interviews/mine`);
 
   // int-comms: GET /api/interviews/mine (after confirm)
   const intCommsMine = await api.get('/api/interviews/mine', { token: intCommsT });
   assert.equal(intCommsMine.status, 200);
-  assert.ok(
-    !JSON.stringify(intCommsMine.body).includes(noteText),
-    `note leaked to int-comms in GET /api/interviews/mine`
-  );
+  assert.ok(!JSON.stringify(intCommsMine.body).includes(noteText), `note leaked to int-comms in GET /api/interviews/mine`);
 
   // ── After assessment ────────────────────────────────────────────────────
 
@@ -524,33 +488,24 @@ test('S4 the internal screening note on A01 appears in no answer to studentA, in
   const assessT = await tok(api, 'int-content@clubflow.test', 'int-content-demo');
   const assessed = await api.post('/api/interviews/e-01/assessment', {
     token: assessT,
-    body: { comment: 'Good candidate.', score: 4, suggestion: 'pass' },
+    body: { comment: 'Good candidate.', score: 4, suggestion: 'pass' }
   });
   assert.equal(assessed.status, 201, `assessment: ${JSON.stringify(assessed.body)}`);
 
   // studentA: GET /api/applications/A01 (after assessment)
   const studentA01PostAssess = await api.get('/api/applications/A01', { token: studentAT });
   assert.equal(studentA01PostAssess.status, 200);
-  assert.ok(
-    !JSON.stringify(studentA01PostAssess.body).includes(noteText),
-    `note leaked to studentA in GET /api/applications/A01 (after assessment)`
-  );
+  assert.ok(!JSON.stringify(studentA01PostAssess.body).includes(noteText), `note leaked to studentA in GET /api/applications/A01 (after assessment)`);
 
   // int-content: GET /api/applications/A01 (after assessment)
   const intContentA01PostAssess = await api.get('/api/applications/A01', { token: intContentT });
   assert.equal(intContentA01PostAssess.status, 200);
-  assert.ok(
-    !JSON.stringify(intContentA01PostAssess.body).includes(noteText),
-    `note leaked to int-content in GET /api/applications/A01 (after assessment)`
-  );
+  assert.ok(!JSON.stringify(intContentA01PostAssess.body).includes(noteText), `note leaked to int-content in GET /api/applications/A01 (after assessment)`);
 
   // int-content: GET /api/interviews/mine (after assessment)
   const intContentMinePostAssess = await api.get('/api/interviews/mine', { token: intContentT });
   assert.equal(intContentMinePostAssess.status, 200);
-  assert.ok(
-    !JSON.stringify(intContentMinePostAssess.body).includes(noteText),
-    `note leaked to int-content in GET /api/interviews/mine (after assessment)`
-  );
+  assert.ok(!JSON.stringify(intContentMinePostAssess.body).includes(noteText), `note leaked to int-content in GET /api/interviews/mine (after assessment)`);
 });
 
 test('S4 no token: opening a CV is 401', async (t) => {

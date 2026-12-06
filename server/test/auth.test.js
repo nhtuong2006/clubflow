@@ -8,14 +8,14 @@ const environment = {
   DATABASE_URL: process.env.DATABASE_URL,
   JWT_SECRET: secret,
   APP_TODAY: '2026-11-18',
-  CORS_ORIGIN: 'http://localhost:5173',
+  CORS_ORIGIN: 'http://localhost:5173'
 };
 const demoAccounts = [
   { email: 'exec@clubflow.test', password: 'exec-demo', role: 'executive' },
   { email: 'studenta@clubflow.test', password: 'studenta-demo', role: 'applicant' },
   { email: 'studentb@clubflow.test', password: 'studentb-demo', role: 'applicant' },
   { email: 'int-content@clubflow.test', password: 'int-content-demo', role: 'interviewer' },
-  { email: 'int-comms@clubflow.test', password: 'int-comms-demo', role: 'interviewer' },
+  { email: 'int-comms@clubflow.test', password: 'int-comms-demo', role: 'interviewer' }
 ];
 
 async function seededApi(t) {
@@ -88,7 +88,7 @@ test('AUTH rejects invalid JWTs and accepts a valid JWT on the protected current
     jwt.sign(payload, 'another-test-secret', { expiresIn: '1h' }),
     unsignedToken(validToken),
     jwt.sign(payload, secret, { expiresIn: -1 }),
-    tokenWithEditedRole(validToken),
+    tokenWithEditedRole(validToken)
   ];
 
   for (const token of invalidTokens) {
@@ -108,7 +108,7 @@ test('AUTH ignores claimed roles and authorizes the Executive token for an Execu
 
   const forgedClaim = await api.get('/api/applications', {
     token: student.body.token,
-    headers: { 'x-role': 'executive' },
+    headers: { 'x-role': 'executive' }
   });
   const executiveRequest = await api.get('/api/applications', { token: executive.body.token });
   assert.equal(forgedClaim.status, 403);

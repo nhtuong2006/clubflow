@@ -41,7 +41,7 @@ router.get('/api/interviews/mine', authenticate, requireRole('interviewer'), asy
        WHERE se.status = 'confirmed'
          AND se.interviewer_id = $1
        ORDER BY se.start_time ASC`,
-      [userId],
+      [userId]
     );
 
     const items = result.rows.map((row) => ({
@@ -59,9 +59,9 @@ router.get('/api/interviews/mine', authenticate, requireRole('interviewer'), asy
             comment: row.comment,
             score: row.score,
             suggestion: row.suggestion,
-            submittedAt: row.submittedAt,
+            submittedAt: row.submittedAt
           }
-        : null,
+        : null
     }));
 
     response.status(200).json({ items });
@@ -86,7 +86,7 @@ router.post('/api/interviews/:id/assessment', authenticate, requireRole('intervi
        FROM schedule_entries se
        JOIN schedules s ON s.campaign_id = se.campaign_id
        WHERE se.id = $1`,
-      [entryId],
+      [entryId]
     );
 
     if (entryResult.rows.length === 0) {
@@ -106,10 +106,7 @@ router.post('/api/interviews/:id/assessment', authenticate, requireRole('intervi
     }
 
     // Check for existing assessment
-    const existingResult = await query(
-      'SELECT id FROM assessments WHERE entry_id = $1',
-      [entryId],
-    );
+    const existingResult = await query('SELECT id FROM assessments WHERE entry_id = $1', [entryId]);
     if (existingResult.rows.length > 0) {
       throw apiError(409, 'CONFLICT', 'This interview already has an assessment.');
     }
@@ -143,15 +140,7 @@ router.post('/api/interviews/:id/assessment', authenticate, requireRole('intervi
     await query(
       `INSERT INTO assessments (id, entry_id, application_id, comment, score, suggestion, submitted_at)
        VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-      [
-        assessmentId,
-        entryId,
-        entry.application_id,
-        comment,
-        score ?? null,
-        suggestion ?? null,
-        submittedAt,
-      ],
+      [assessmentId, entryId, entry.application_id, comment, score ?? null, suggestion ?? null, submittedAt]
     );
 
     response.status(201).json({
@@ -160,7 +149,7 @@ router.post('/api/interviews/:id/assessment', authenticate, requireRole('intervi
       comment,
       score: score ?? null,
       suggestion: suggestion ?? null,
-      submittedAt,
+      submittedAt
     });
   } catch (error) {
     next(error);

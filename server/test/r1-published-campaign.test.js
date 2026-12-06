@@ -6,12 +6,12 @@ const environment = {
   DATABASE_URL: process.env.DATABASE_URL,
   JWT_SECRET: 'test-jwt-secret',
   APP_TODAY: '2026-11-14',
-  CORS_ORIGIN: 'http://localhost:5173',
+  CORS_ORIGIN: 'http://localhost:5173'
 };
 
 const accounts = {
   executive: { email: 'exec@clubflow.test', password: 'exec-demo' },
-  studentA: { email: 'studenta@clubflow.test', password: 'studenta-demo' },
+  studentA: { email: 'studenta@clubflow.test', password: 'studenta-demo' }
 };
 
 const campaign = {
@@ -22,11 +22,39 @@ const campaign = {
   opensAt: '2026-11-02T00:00:00+07:00',
   closesAt: '2026-11-15T00:00:00+07:00',
   positions: [
-    { id: 'p-content', department: 'Media & Communications', title: 'Content Team Specialist', quota: 3, description: 'Write engaging social media posts, press copy, and brainstorm thematic campaign narratives.', requirements: 'Strong copywriting skills, familiarity with university channels, creative storytelling' },
-    { id: 'p-events', department: 'Logistics & Planning', title: 'Event Operations Coordinator', quota: 5, description: 'Support on-ground logistics, venue booking coordination, and stage management during events.', requirements: 'Teamwork, problem-solving under pressure, on-site event coordination experience' },
-    { id: 'p-design', department: 'Creative Arts', title: 'Media & Visual Designer', quota: 2, description: 'Produce poster designs, stage visuals, digital flyers, and assist with club event photography.', requirements: 'Proficiency in Canva / Adobe Creative Suite, basic photography, visual design portfolio' },
-    { id: 'p-communications', department: 'Media & Communications', title: 'Communications Officer', quota: 2, description: 'Write announcements, run the club\'s social channels and answer applicants\' questions.', requirements: 'Clear writing, reliable replies, basic social-media experience.' },
-  ],
+    {
+      id: 'p-content',
+      department: 'Media & Communications',
+      title: 'Content Team Specialist',
+      quota: 3,
+      description: 'Write engaging social media posts, press copy, and brainstorm thematic campaign narratives.',
+      requirements: 'Strong copywriting skills, familiarity with university channels, creative storytelling'
+    },
+    {
+      id: 'p-events',
+      department: 'Logistics & Planning',
+      title: 'Event Operations Coordinator',
+      quota: 5,
+      description: 'Support on-ground logistics, venue booking coordination, and stage management during events.',
+      requirements: 'Teamwork, problem-solving under pressure, on-site event coordination experience'
+    },
+    {
+      id: 'p-design',
+      department: 'Creative Arts',
+      title: 'Media & Visual Designer',
+      quota: 2,
+      description: 'Produce poster designs, stage visuals, digital flyers, and assist with club event photography.',
+      requirements: 'Proficiency in Canva / Adobe Creative Suite, basic photography, visual design portfolio'
+    },
+    {
+      id: 'p-communications',
+      department: 'Media & Communications',
+      title: 'Communications Officer',
+      quota: 2,
+      description: "Write announcements, run the club's social channels and answer applicants' questions.",
+      requirements: 'Clear writing, reliable replies, basic social-media experience.'
+    }
+  ]
 };
 
 function copied(value) {
@@ -69,9 +97,9 @@ async function apply(api, token, positionId) {
       studentEmail: 'studenta@clubflow.test',
       statement: 'I would like to contribute to the SAB recruitment campaign.',
       availability: '["s-1","s-3"]',
-      phone: '0901234567',
+      phone: '0901234567'
     },
-    file: { name: 'cv.pdf', type: 'application/pdf', bytes: Buffer.from('%PDF-1.7\\n') },
+    file: { name: 'cv.pdf', type: 'application/pdf', bytes: Buffer.from('%PDF-1.7\\n') }
   });
 }
 
@@ -87,7 +115,7 @@ test('R1 closing a published campaign early stops applications', async (t) => {
 
   const changed = await api.put('/api/campaigns/c-2026', {
     token: executive,
-    body: updateBody({ closesAt: '2026-11-14T00:00:00+07:00' }),
+    body: updateBody({ closesAt: '2026-11-14T00:00:00+07:00' })
   });
   assert.equal(changed.status, 200);
   assert.equal(changed.body.closesAt, '2026-11-14T00:00:00+07:00');
@@ -109,27 +137,40 @@ test('R1 closing a published campaign early stops applications', async (t) => {
 test('R1 a published campaign may add positions and increase quotas', async (t) => {
   const api = await seededApi(t);
   const executive = await tokenFor(api, accounts.executive);
-  const added = { id: 'p-outreach', department: 'Community', title: 'Outreach Coordinator', quota: 1, description: 'Build relationships with students and campus partners.', requirements: 'Clear communication and reliable follow-through.' };
+  const added = {
+    id: 'p-outreach',
+    department: 'Community',
+    title: 'Outreach Coordinator',
+    quota: 1,
+    description: 'Build relationships with students and campus partners.',
+    requirements: 'Clear communication and reliable follow-through.'
+  };
 
   const withPosition = await api.put('/api/campaigns/c-2026', {
     token: executive,
-    body: updateBody({ positions: [...copied(campaign.positions), added] }),
+    body: updateBody({ positions: [...copied(campaign.positions), added] })
   });
   assert.equal(withPosition.status, 200);
-  assert.deepEqual(withPosition.body.positions.filter((position) => position.id !== added.id), campaign.positions);
-  assert.deepEqual(withPosition.body.positions.find((position) => position.id === added.id), added);
+  assert.deepEqual(
+    withPosition.body.positions.filter((position) => position.id !== added.id),
+    campaign.positions
+  );
+  assert.deepEqual(
+    withPosition.body.positions.find((position) => position.id === added.id),
+    added
+  );
 
   const increasedPositions = copied(withPosition.body.positions);
   increasedPositions.find((position) => position.id === 'p-content').quota = 4;
   const increased = await api.put('/api/campaigns/c-2026', {
     token: executive,
-    body: updateBody({ positions: increasedPositions }),
+    body: updateBody({ positions: increasedPositions })
   });
   assert.equal(increased.status, 200);
   assert.equal(increased.body.positions.find((position) => position.id === 'p-content').quota, 4);
   assert.deepEqual(
     increased.body.positions.filter((position) => position.id !== 'p-content'),
-    withPosition.body.positions.filter((position) => position.id !== 'p-content'),
+    withPosition.body.positions.filter((position) => position.id !== 'p-content')
   );
 });
 
@@ -156,7 +197,7 @@ test('R1 published campaign refuses changes other than positions, quota increase
 
   const closesEarly = await api.put('/api/campaigns/c-2026', {
     token: executive,
-    body: updateBody({ closesAt: '2026-11-14T00:00:00+07:00' }),
+    body: updateBody({ closesAt: '2026-11-14T00:00:00+07:00' })
   });
   assert.equal(closesEarly.status, 200);
 });
@@ -168,7 +209,7 @@ test('R1 published campaign cannot remove a position with applications', async (
 
   const removed = await api.put('/api/campaigns/c-2026', {
     token: executive,
-    body: updateBody({ positions: copied(campaign.positions).filter((position) => position.id !== 'p-content') }),
+    body: updateBody({ positions: copied(campaign.positions).filter((position) => position.id !== 'p-content') })
   });
   assert.equal(removed.status, 409);
   assert.equal(removed.body.error.code, 'CONFLICT');
@@ -177,7 +218,7 @@ test('R1 published campaign cannot remove a position with applications', async (
 
   const allowed = await api.put('/api/campaigns/c-2026', {
     token: executive,
-    body: updateBody({ closesAt: '2026-11-14T00:00:00+07:00' }),
+    body: updateBody({ closesAt: '2026-11-14T00:00:00+07:00' })
   });
   assert.equal(allowed.status, 200);
 });

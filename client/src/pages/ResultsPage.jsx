@@ -36,7 +36,7 @@ function fmtTime(isoString) {
     return new Intl.DateTimeFormat('en-GB', {
       timeZone: 'Asia/Ho_Chi_Minh',
       hour: '2-digit',
-      minute: '2-digit',
+      minute: '2-digit'
     }).format(new Date(isoString));
   } catch {
     return isoString;
@@ -76,7 +76,7 @@ function ResultRow({ app, published, onResultChange }) {
     try {
       const updated = await request(`/api/applications/${app.id}/result`, {
         method: 'PUT',
-        body: { result: value },
+        body: { result: value }
       });
       onResultChange(updated);
     } catch (err) {
@@ -116,14 +116,8 @@ function ResultRow({ app, published, onResultChange }) {
         {assessment ? (
           <>
             <span className="results-comment">{assessment.comment}</span>
-            {assessment.score != null && (
-              <span className="cell-sub">Score: {assessment.score}/5</span>
-            )}
-            {assessment.suggestion && (
-              <span className="cell-sub">
-                Suggestion: {assessment.suggestion === 'pass' ? 'Pass' : 'Fail'}
-              </span>
-            )}
+            {assessment.score != null && <span className="cell-sub">Score: {assessment.score}/5</span>}
+            {assessment.suggestion && <span className="cell-sub">Suggestion: {assessment.suggestion === 'pass' ? 'Pass' : 'Fail'}</span>}
           </>
         ) : (
           <span className="cell-unassigned">—</span>
@@ -137,15 +131,10 @@ function ResultRow({ app, published, onResultChange }) {
             <label htmlFor={selectId} className="sr-only">
               Result for {app.applicantName}, {app.positionTitle}
             </label>
-            <select
-              id={selectId}
-              className="results-select"
-              value={app.result || ''}
-              disabled={busy}
-              aria-describedby={rowError ? errorId : undefined}
-              onChange={handleChange}
-            >
-              <option value="" disabled>Select…</option>
+            <select id={selectId} className="results-select" value={app.result || ''} disabled={busy} aria-describedby={rowError ? errorId : undefined} onChange={handleChange}>
+              <option value="" disabled>
+                Select…
+              </option>
               <option value="pass">Pass</option>
               <option value="fail">Fail</option>
             </select>
@@ -170,16 +159,10 @@ function ResultRow({ app, published, onResultChange }) {
 
 export default function ResultsPage() {
   /* Two list requests on load */
-  const campaignFetcher = useCallback(
-    (signal) => request('/api/campaigns/current', { signal }),
-    []
-  );
+  const campaignFetcher = useCallback((signal) => request('/api/campaigns/current', { signal }), []);
   const campaignLoad = useLoad(campaignFetcher);
 
-  const appsFetcher = useCallback(
-    (signal) => request('/api/applications?status=shortlisted&limit=50', { signal }),
-    []
-  );
+  const appsFetcher = useCallback((signal) => request('/api/applications?status=shortlisted&limit=50', { signal }), []);
   const appsLoad = useLoad(appsFetcher);
 
   /* Full records: one GET per shortlisted application, once per load */
@@ -205,11 +188,7 @@ export default function ResultsPage() {
     const controller = new AbortController();
     setDetailsStatus('loading');
     setDetailsError(null);
-    Promise.all(
-      items.map((it) =>
-        request(`/api/applications/${it.id}`, { signal: controller.signal })
-      )
-    )
+    Promise.all(items.map((it) => request(`/api/applications/${it.id}`, { signal: controller.signal })))
       .then((full) => {
         if (!controller.signal.aborted) {
           setRows(full);
@@ -238,29 +217,21 @@ export default function ResultsPage() {
   }, [detailsStatus, rows]);
 
   function handleResultChange(updatedApp) {
-    setRows((prev) =>
-      prev ? prev.map((a) => (a.id === updatedApp.id ? updatedApp : a)) : prev
-    );
+    setRows((prev) => (prev ? prev.map((a) => (a.id === updatedApp.id ? updatedApp : a)) : prev));
   }
 
   const campaignId = campaignLoad.status === 'ready' ? campaignLoad.data?.id : null;
-  const campaignMissing =
-    campaignLoad.status === 'error' && campaignLoad.error?.status === 404;
+  const campaignMissing = campaignLoad.status === 'error' && campaignLoad.error?.status === 404;
 
   async function handlePublish() {
     if (!campaignId || publishBusy) return;
     setPublishBusy(true);
     setPublishError('');
     try {
-      const res = await request(
-        `/api/campaigns/${campaignId}/results/publish`,
-        { method: 'POST' }
-      );
+      const res = await request(`/api/campaigns/${campaignId}/results/publish`, { method: 'POST' });
       setPublished(true);
       setPublishedCount(res.published);
-      setRows((prev) =>
-        prev ? prev.map((a) => ({ ...a, resultPublished: true })) : prev
-      );
+      setRows((prev) => (prev ? prev.map((a) => ({ ...a, resultPublished: true })) : prev));
     } catch (err) {
       setPublishError(err.message || 'The results could not be published.');
     } finally {
@@ -274,14 +245,8 @@ export default function ResultsPage() {
   }
 
   /* Loading / error */
-  const isLoading =
-    campaignLoad.status === 'loading' ||
-    appsLoad.status === 'loading' ||
-    (appsLoad.status === 'ready' && detailsStatus === 'loading');
-  const hasHardError =
-    appsLoad.status === 'error' ||
-    detailsStatus === 'error' ||
-    (campaignLoad.status === 'error' && !campaignMissing);
+  const isLoading = campaignLoad.status === 'loading' || appsLoad.status === 'loading' || (appsLoad.status === 'ready' && detailsStatus === 'loading');
+  const hasHardError = appsLoad.status === 'error' || detailsStatus === 'error' || (campaignLoad.status === 'error' && !campaignMissing);
 
   const appList = rows ?? [];
   const allSet = appList.length > 0 && appList.every((a) => a.result);
@@ -294,32 +259,22 @@ export default function ResultsPage() {
       <div className="page-title">
         <div>
           <h1>Results</h1>
-          <p className="lead">
-            {published
-              ? 'Results have been published. This screen is read-only.'
-              : 'Set Pass or Fail for each interviewed applicant, then publish.'}
-          </p>
+          <p className="lead">{published ? 'Results have been published. This screen is read-only.' : 'Set Pass or Fail for each interviewed applicant, then publish.'}</p>
         </div>
       </div>
 
       {isLoading && <LoadingState message="Loading results…" />}
 
-      {hasHardError && (
-        <ErrorState
-          message={
-            (detailsError || appsLoad.error || campaignLoad.error)?.message ||
-            'The results could not be loaded.'
-          }
-          onRetry={handleRetry}
-        />
-      )}
+      {hasHardError && <ErrorState message={(detailsError || appsLoad.error || campaignLoad.error)?.message || 'The results could not be loaded.'} onRetry={handleRetry} />}
 
       {!isLoading && !hasHardError && (
         <>
           {/* Published banner */}
           {published && (
             <div className="results-banner results-banner--ok" role="status" aria-live="polite">
-              <span className="results-banner-icon" aria-hidden="true">✓</span>
+              <span className="results-banner-icon" aria-hidden="true">
+                ✓
+              </span>
               <div>
                 <p className="results-banner-title">Results published</p>
                 {publishedCount != null ? (
@@ -338,19 +293,27 @@ export default function ResultsPage() {
           <dl className="stats results-stats">
             <div className="stat card">
               <dt>Interviewed</dt>
-              <dd><span className="stat-value">{appList.length}</span></dd>
+              <dd>
+                <span className="stat-value">{appList.length}</span>
+              </dd>
             </div>
             <div className="stat card">
               <dt>Pass</dt>
-              <dd><span className="stat-value">{passCount}</span></dd>
+              <dd>
+                <span className="stat-value">{passCount}</span>
+              </dd>
             </div>
             <div className="stat card">
               <dt>Fail</dt>
-              <dd><span className="stat-value">{failCount}</span></dd>
+              <dd>
+                <span className="stat-value">{failCount}</span>
+              </dd>
             </div>
             <div className="stat card">
               <dt>Pending</dt>
-              <dd><span className="stat-value">{pendingCount}</span></dd>
+              <dd>
+                <span className="stat-value">{pendingCount}</span>
+              </dd>
             </div>
           </dl>
 
@@ -366,9 +329,7 @@ export default function ResultsPage() {
           ) : (
             <div className="table-wrap" role="region" aria-label="Interviewed applicants">
               <table>
-                <caption className="sr-only">
-                  Interviewed applicants and their results
-                </caption>
+                <caption className="sr-only">Interviewed applicants and their results</caption>
                 <thead>
                   <tr>
                     <th scope="col">ID</th>
@@ -382,12 +343,7 @@ export default function ResultsPage() {
                 </thead>
                 <tbody>
                   {appList.map((app) => (
-                    <ResultRow
-                      key={app.id}
-                      app={app}
-                      published={published}
-                      onResultChange={handleResultChange}
-                    />
+                    <ResultRow key={app.id} app={app} published={published} onResultChange={handleResultChange} />
                   ))}
                 </tbody>
               </table>
@@ -398,16 +354,12 @@ export default function ResultsPage() {
           {!published && campaignId && appList.length > 0 && (
             <section className="results-publish-section" aria-labelledby="publish-heading">
               <h2 id="publish-heading">Publish Results</h2>
-              <p>
-                Once published, every shortlisted applicant receives an in-app
-                notification with their result. This cannot be undone.
-              </p>
+              <p>Once published, every shortlisted applicant receives an in-app notification with their result. This cannot be undone.</p>
 
               {appList.length > 0 && !allSet && (
                 <p className="results-pending-warning" role="status">
-                  {pendingCount} application{pendingCount !== 1 ? 's are' : ' is'} still
-                  missing a result. Publishing now will be refused until every
-                  shortlisted application has one.
+                  {pendingCount} application{pendingCount !== 1 ? 's are' : ' is'} still missing a result. Publishing now will be refused until every shortlisted application has
+                  one.
                 </p>
               )}
 

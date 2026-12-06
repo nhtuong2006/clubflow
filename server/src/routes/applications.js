@@ -27,12 +27,21 @@ function apiError(status, code, message, fields, existingId) {
 
 function applicationView(row, role = 'applicant') {
   const application = {
-    id: row.id, campaignId: row.campaign_id, positionId: row.position_id,
-    positionTitle: row.position_title, applicantId: row.applicant_id, applicantName: row.applicant_name,
-    studentId: row.student_id, studentEmail: row.student_email, phone: row.phone,
-    statement: row.statement, availability: JSON.parse(row.availability), submittedAt: row.submitted_at,
-    status: row.status, interview: null,
-    result: role === 'executive' || row.result_published ? row.result ?? null : null,
+    id: row.id,
+    campaignId: row.campaign_id,
+    positionId: row.position_id,
+    positionTitle: row.position_title,
+    applicantId: row.applicant_id,
+    applicantName: row.applicant_name,
+    studentId: row.student_id,
+    studentEmail: row.student_email,
+    phone: row.phone,
+    statement: row.statement,
+    availability: JSON.parse(row.availability),
+    submittedAt: row.submitted_at,
+    status: row.status,
+    interview: null,
+    result: role === 'executive' || row.result_published ? (row.result ?? null) : null
   };
   if (role === 'executive') {
     application.note = row.note;
@@ -43,9 +52,44 @@ function applicationView(row, role = 'applicant') {
 }
 
 const applicationFields = {
-  executive: ['id', 'campaignId', 'positionId', 'positionTitle', 'applicantId', 'applicantName', 'studentId', 'studentEmail', 'phone', 'statement', 'availability', 'submittedAt', 'status', 'note', 'interview', 'result', 'assessment', 'resultPublished'],
-  applicant: ['id', 'campaignId', 'positionId', 'positionTitle', 'applicantId', 'applicantName', 'studentId', 'studentEmail', 'phone', 'statement', 'availability', 'submittedAt', 'status', 'interview', 'result'],
-  interviewer: ['id', 'campaignId', 'positionId', 'positionTitle', 'applicantId', 'applicantName', 'studentId', 'statement', 'submittedAt', 'status'],
+  executive: [
+    'id',
+    'campaignId',
+    'positionId',
+    'positionTitle',
+    'applicantId',
+    'applicantName',
+    'studentId',
+    'studentEmail',
+    'phone',
+    'statement',
+    'availability',
+    'submittedAt',
+    'status',
+    'note',
+    'interview',
+    'result',
+    'assessment',
+    'resultPublished'
+  ],
+  applicant: [
+    'id',
+    'campaignId',
+    'positionId',
+    'positionTitle',
+    'applicantId',
+    'applicantName',
+    'studentId',
+    'studentEmail',
+    'phone',
+    'statement',
+    'availability',
+    'submittedAt',
+    'status',
+    'interview',
+    'result'
+  ],
+  interviewer: ['id', 'campaignId', 'positionId', 'positionTitle', 'applicantId', 'applicantName', 'studentId', 'statement', 'submittedAt', 'status']
 };
 
 const notificationFields = ['id', 'applicationId', 'message', 'read', 'createdAt'];
@@ -56,29 +100,42 @@ function notificationView(row) {
     applicationId: row.application_id,
     message: row.message,
     read: row.read,
-    createdAt: row.created_at,
+    createdAt: row.created_at
   };
   return Object.fromEntries(notificationFields.map((field) => [field, values[field]]));
 }
 
 function applicationDetailView(row, role, interview) {
   const values = {
-    id: row.id, campaignId: row.campaign_id, positionId: row.position_id,
-    positionTitle: row.position_title, applicantId: row.applicant_id, applicantName: row.applicant_name,
-    studentId: row.student_id, studentEmail: row.student_email, phone: row.phone,
-    statement: row.statement, availability: JSON.parse(row.availability), submittedAt: row.submitted_at,
-    status: row.status, note: row.note,
+    id: row.id,
+    campaignId: row.campaign_id,
+    positionId: row.position_id,
+    positionTitle: row.position_title,
+    applicantId: row.applicant_id,
+    applicantName: row.applicant_name,
+    studentId: row.student_id,
+    studentEmail: row.student_email,
+    phone: row.phone,
+    statement: row.statement,
+    availability: JSON.parse(row.availability),
+    submittedAt: row.submitted_at,
+    status: row.status,
+    note: row.note,
     interview: interview ? { start: interview.start_time, end: interview.end_time, room: interview.room } : null,
-    result: role === 'executive' || row.result_published ? row.result ?? null : null,
-    assessment: row.assessment_id ? {
-      interviewId: row.assessment_entry_id, applicationId: row.id, comment: row.assessment_comment,
-      score: row.assessment_score, suggestion: row.assessment_suggestion, submittedAt: row.assessment_submitted_at,
-    } : null,
-    resultPublished: Boolean(row.result_published),
+    result: role === 'executive' || row.result_published ? (row.result ?? null) : null,
+    assessment: row.assessment_id
+      ? {
+          interviewId: row.assessment_entry_id,
+          applicationId: row.id,
+          comment: row.assessment_comment,
+          score: row.assessment_score,
+          suggestion: row.assessment_suggestion,
+          submittedAt: row.assessment_submitted_at
+        }
+      : null,
+    resultPublished: Boolean(row.result_published)
   };
-  const fields = role === 'interviewer' && interview
-    ? [...applicationFields.interviewer, 'interview']
-    : applicationFields[role];
+  const fields = role === 'interviewer' && interview ? [...applicationFields.interviewer, 'interview'] : applicationFields[role];
   return Object.fromEntries(fields.map((field) => [field, values[field]]));
 }
 
@@ -89,7 +146,8 @@ async function rowForId(id) {
        asm.score AS assessment_score, asm.suggestion AS assessment_suggestion, asm.submitted_at AS assessment_submitted_at
      FROM applications a JOIN positions p ON p.campaign_id = a.campaign_id AND p.id = a.position_id
      JOIN users u ON u.id = a.applicant_id LEFT JOIN assessments asm ON asm.application_id = a.id
-     WHERE a.id = $1`, [id],
+     WHERE a.id = $1`,
+    [id]
   );
   return result.rows[0];
 }
@@ -99,15 +157,13 @@ async function confirmedInterview(applicationId) {
     `SELECT se.interviewer_id, se.start_time, se.end_time, se.room
      FROM schedule_entries se JOIN schedules s ON s.campaign_id = se.campaign_id
      WHERE se.application_id = $1 AND s.state = 'confirmed' AND se.status = 'confirmed'`,
-    [applicationId],
+    [applicationId]
   );
   return result.rows[0];
 }
 
 function mayViewApplication(user, application, interview) {
-  return user.role === 'executive'
-    || (user.role === 'applicant' && user.id === application.applicant_id)
-    || (user.role === 'interviewer' && interview?.interviewer_id === user.id);
+  return user.role === 'executive' || (user.role === 'applicant' && user.id === application.applicant_id) || (user.role === 'interviewer' && interview?.interviewer_id === user.id);
 }
 
 function validationFields(body, file, slotIds, positionExists) {
@@ -118,7 +174,11 @@ function validationFields(body, file, slotIds, positionExists) {
   if (typeof body.statement !== 'string' || body.statement.trim().split(/\s+/).filter(Boolean).length > 300) fields.statement = 'Statement must be at most 300 words.';
   if (!positionExists) fields.positionId = 'Position must belong to this campaign.';
   let availability;
-  try { availability = JSON.parse(body.availability); } catch { availability = undefined; }
+  try {
+    availability = JSON.parse(body.availability);
+  } catch {
+    availability = undefined;
+  }
   if (!Array.isArray(availability) || availability.length === 0 || availability.some((id) => typeof id !== 'string' || !slotIds.has(id))) {
     fields.availability = 'Availability must be a non-empty array of campaign slot ids.';
   }
@@ -143,7 +203,7 @@ router.get('/api/applications/mine', authenticate, requireRole('applicant'), asy
          AND se.campaign_id = s.campaign_id
        WHERE a.applicant_id = $1
        ORDER BY a.submitted_at, a.id`,
-      [request.user.id],
+      [request.user.id]
     );
     const items = result.rows.map((row) => ({
       id: row.id,
@@ -152,13 +212,13 @@ router.get('/api/applications/mine', authenticate, requireRole('applicant'), asy
       positionTitle: row.position_title,
       submittedAt: row.submitted_at,
       status: row.status,
-      interview: (row.interview_start && row.interview_end && row.interview_room)
-        ? { start: row.interview_start, end: row.interview_end, room: row.interview_room }
-        : null,
-      result: row.result_published ? row.result ?? null : null,
+      interview: row.interview_start && row.interview_end && row.interview_room ? { start: row.interview_start, end: row.interview_end, room: row.interview_room } : null,
+      result: row.result_published ? (row.result ?? null) : null
     }));
     response.json({ items });
-  } catch (error) { next(error); }
+  } catch (error) {
+    next(error);
+  }
 });
 
 router.get('/api/applications/stats', authenticate, requireRole('executive'), async (_request, response, next) => {
@@ -167,10 +227,13 @@ router.get('/api/applications/stats', authenticate, requireRole('executive'), as
       `SELECT COUNT(*)::integer AS total, COUNT(*) FILTER (WHERE status = 'submitted')::integer AS submitted,
        COUNT(*) FILTER (WHERE status = 'shortlisted')::integer AS shortlisted,
        COUNT(*) FILTER (WHERE status = 'rejected')::integer AS rejected,
-       COUNT(DISTINCT applicant_id)::integer AS "totalApplicants" FROM applications`, [],
+       COUNT(DISTINCT applicant_id)::integer AS "totalApplicants" FROM applications`,
+      []
     );
     response.json(result.rows[0]);
-  } catch (error) { next(error); }
+  } catch (error) {
+    next(error);
+  }
 });
 
 router.use(applicationsListRouter);
@@ -180,27 +243,25 @@ router.get('/api/notifications', authenticate, requireRole('applicant'), async (
     const result = await query(
       `SELECT id, application_id, message, read, created_at
        FROM notifications WHERE applicant_id = $1 ORDER BY created_at DESC, id DESC`,
-      [request.user.id],
+      [request.user.id]
     );
     response.json({ items: result.rows.map(notificationView) });
-  } catch (error) { next(error); }
+  } catch (error) {
+    next(error);
+  }
 });
 
 router.patch('/api/notifications/:id/read', authenticate, requireRole('applicant'), async (request, response, next) => {
   try {
-    const found = await query(
-      'SELECT id, applicant_id, application_id, message, read, created_at FROM notifications WHERE id = $1',
-      [request.params.id],
-    );
+    const found = await query('SELECT id, applicant_id, application_id, message, read, created_at FROM notifications WHERE id = $1', [request.params.id]);
     const notification = found.rows[0];
     if (!notification) throw apiError(404, 'NOT_FOUND', `Notification ${request.params.id} was not found.`);
     if (notification.applicant_id !== request.user.id) throw apiError(403, 'FORBIDDEN', 'You are not allowed to do that.');
-    const updated = await query(
-      'UPDATE notifications SET read = TRUE WHERE id = $1 RETURNING id, application_id, message, read, created_at',
-      [notification.id],
-    );
+    const updated = await query('UPDATE notifications SET read = TRUE WHERE id = $1 RETURNING id, application_id, message, read, created_at', [notification.id]);
     response.json(notificationView(updated.rows[0]));
-  } catch (error) { next(error); }
+  } catch (error) {
+    next(error);
+  }
 });
 
 router.post('/api/applications', authenticate, requireRole('applicant'), upload.single('cv'), async (request, response, next) => {
@@ -224,10 +285,25 @@ router.post('/api/applications', authenticate, requireRole('applicant'), upload.
       `INSERT INTO applications (campaign_id, position_id, applicant_id, student_id, student_email, phone, statement, availability, submitted_at, status, note, cv_filename)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'submitted', NULL, $10)
        ON CONFLICT (campaign_id, position_id, applicant_id) DO NOTHING RETURNING id`,
-      [campaign.id, body.positionId, request.user.id, body.studentId, body.studentEmail, body.phone, body.statement, JSON.stringify(availability), new Date().toISOString(), storedFilename],
+      [
+        campaign.id,
+        body.positionId,
+        request.user.id,
+        body.studentId,
+        body.studentEmail,
+        body.phone,
+        body.statement,
+        JSON.stringify(availability),
+        new Date().toISOString(),
+        storedFilename
+      ]
     );
     if (!inserted.rows[0]) {
-      const existing = await query('SELECT id FROM applications WHERE campaign_id = $1 AND position_id = $2 AND applicant_id = $3', [campaign.id, body.positionId, request.user.id]);
+      const existing = await query('SELECT id FROM applications WHERE campaign_id = $1 AND position_id = $2 AND applicant_id = $3', [
+        campaign.id,
+        body.positionId,
+        request.user.id
+      ]);
       throw apiError(409, 'CONFLICT', 'You already have an application for this position.', undefined, existing.rows[0]?.id);
     }
     storedFilename = undefined;
@@ -235,12 +311,12 @@ router.post('/api/applications', authenticate, requireRole('applicant'), upload.
   } catch (error) {
     if (error.code === '23505') error = apiError(409, 'CONFLICT', 'You already have an application for this position.');
     if (storedFilename) {
-      await rm(join(uploadDirectory, storedFilename), { force: true }).catch(() => { });
+      await rm(join(uploadDirectory, storedFilename), { force: true }).catch(() => {});
       storedFilename = undefined;
     }
     next(error);
   } finally {
-    if (storedFilename) await rm(join(uploadDirectory, storedFilename), { force: true }).catch(() => { });
+    if (storedFilename) await rm(join(uploadDirectory, storedFilename), { force: true }).catch(() => {});
   }
 });
 
@@ -254,9 +330,15 @@ router.get('/api/applications/:id/cv', authenticate, async (request, response, n
     const filename = application.cv_filename;
     if (filename !== basename(filename)) throw apiError(404, 'NOT_FOUND', 'Application CV was not found.');
     let file;
-    try { file = await readFile(join(uploadDirectory, filename)); } catch { throw apiError(404, 'NOT_FOUND', 'Application CV was not found.'); }
+    try {
+      file = await readFile(join(uploadDirectory, filename));
+    } catch {
+      throw apiError(404, 'NOT_FOUND', 'Application CV was not found.');
+    }
     response.type('application/pdf').set('Content-Disposition', `attachment; filename="cv-${application.id}.pdf"`).send(file);
-  } catch (error) { next(error); }
+  } catch (error) {
+    next(error);
+  }
 });
 
 router.get('/api/applications/:id', authenticate, async (request, response, next) => {
@@ -268,7 +350,9 @@ router.get('/api/applications/:id', authenticate, async (request, response, next
       throw apiError(403, 'FORBIDDEN', 'You are not allowed to do that.');
     }
     response.json(applicationDetailView(application, request.user.role, interview));
-  } catch (error) { next(error); }
+  } catch (error) {
+    next(error);
+  }
 });
 
 router.put('/api/applications/:id/result', authenticate, requireRole('executive'), async (request, response, next) => {
@@ -279,11 +363,13 @@ router.put('/api/applications/:id/result', authenticate, requireRole('executive'
     if (request.body?.result !== 'pass' && request.body?.result !== 'fail') fields.result = 'Must be pass or fail.';
     if (Object.keys(fields).length) throw apiError(400, 'VALIDATION', 'The result has invalid fields.', fields);
     if (application.status !== 'shortlisted') throw apiError(409, 'CONFLICT', 'Only shortlisted applications can receive a result.');
-    if (!await isScheduleConfirmed(application.campaign_id)) throw apiError(409, 'CONFLICT', 'The schedule is not confirmed.');
+    if (!(await isScheduleConfirmed(application.campaign_id))) throw apiError(409, 'CONFLICT', 'The schedule is not confirmed.');
     if (application.result_published) throw apiError(409, 'CONFLICT', 'Results have already been published.');
     await query('UPDATE applications SET result = $1 WHERE id = $2', [request.body.result, application.id]);
     response.json(applicationDetailView(await rowForId(application.id), 'executive', await confirmedInterview(application.id)));
-  } catch (error) { next(error); }
+  } catch (error) {
+    next(error);
+  }
 });
 
 router.post('/api/campaigns/:id/results/publish', authenticate, requireRole('executive'), async (request, response, next) => {
@@ -296,7 +382,7 @@ router.post('/api/campaigns/:id/results/publish', authenticate, requireRole('exe
       `SELECT a.id, a.applicant_id, a.result, a.result_published, p.title AS position_title
        FROM applications a JOIN positions p ON p.campaign_id = a.campaign_id AND p.id = a.position_id
        WHERE a.campaign_id = $1 AND a.status = 'shortlisted' ORDER BY a.id FOR UPDATE`,
-      [request.params.id],
+      [request.params.id]
     );
     if (applications.rows.some((application) => application.result_published)) {
       throw apiError(409, 'CONFLICT', 'Results have already been published.');
@@ -307,17 +393,21 @@ router.post('/api/campaigns/:id/results/publish', authenticate, requireRole('exe
     for (const application of applications.rows) {
       const resultName = application.result === 'pass' ? 'Pass' : 'Fail';
       await client.query('UPDATE applications SET result_published = TRUE WHERE id = $1', [application.id]);
-      await client.query(
-        'INSERT INTO notifications (applicant_id, application_id, message, created_at) VALUES ($1, $2, $3, $4)',
-        [application.applicant_id, application.id, `Your result for ${application.position_title} is ${resultName}.`, createdAt],
-      );
+      await client.query('INSERT INTO notifications (applicant_id, application_id, message, created_at) VALUES ($1, $2, $3, $4)', [
+        application.applicant_id,
+        application.id,
+        `Your result for ${application.position_title} is ${resultName}.`,
+        createdAt
+      ]);
     }
     await client.query('COMMIT');
     response.json({ campaignId: request.params.id, published: applications.rows.length });
   } catch (error) {
     await client.query('ROLLBACK').catch(() => {});
     next(error);
-  } finally { client.release(); }
+  } finally {
+    client.release();
+  }
 });
 
 router.post('/api/applications/:id/note', authenticate, requireRole('executive'), async (request, response, next) => {
@@ -331,7 +421,9 @@ router.post('/api/applications/:id/note', authenticate, requireRole('executive')
     const updated = await query('UPDATE applications SET note = $1 WHERE id = $2 RETURNING id', [body.note, request.params.id]);
     if (!updated.rows[0]) throw apiError(404, 'NOT_FOUND', 'Application was not found.');
     response.json(applicationView(await rowForId(request.params.id), 'executive'));
-  } catch (error) { next(error); }
+  } catch (error) {
+    next(error);
+  }
 });
 
 router.post('/api/applications/:id/decision', authenticate, requireRole('executive'), async (request, response, next) => {
@@ -350,5 +442,7 @@ router.post('/api/applications/:id/decision', authenticate, requireRole('executi
     const updated = await query('UPDATE applications SET status = $1 WHERE id = $2 RETURNING id', [body.status, request.params.id]);
     if (!updated.rows[0]) throw apiError(404, 'NOT_FOUND', 'Application was not found.');
     response.json(applicationView(await rowForId(request.params.id), 'executive'));
-  } catch (error) { next(error); }
+  } catch (error) {
+    next(error);
+  }
 });

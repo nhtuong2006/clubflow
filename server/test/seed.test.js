@@ -8,27 +8,29 @@ const demoAccounts = [
   ['studenta@clubflow.test', 'studenta-demo'],
   ['studentb@clubflow.test', 'studentb-demo'],
   ['int-content@clubflow.test', 'int-content-demo'],
-  ['int-comms@clubflow.test', 'int-comms-demo'],
+  ['int-comms@clubflow.test', 'int-comms-demo']
 ];
 
 const seedEnvironment = {
   DATABASE_URL: process.env.DATABASE_URL,
   APP_TODAY: '2026-11-18',
-  CORS_ORIGIN: 'http://localhost:5173',
+  CORS_ORIGIN: 'http://localhost:5173'
 };
 
 async function publicTableCounts() {
   const client = new Client({ connectionString: seedEnvironment.DATABASE_URL });
   await client.connect();
   try {
-    const tables = await client.query(
-      "SELECT tablename FROM pg_tables WHERE schemaname = 'public' ORDER BY tablename",
+    const tables = await client.query("SELECT tablename FROM pg_tables WHERE schemaname = 'public' ORDER BY tablename");
+    return Object.fromEntries(
+      await Promise.all(
+        tables.rows.map(async ({ tablename }) => {
+          const identifier = `"${tablename.replaceAll('"', '""')}"`;
+          const result = await client.query(`SELECT count(*)::integer AS count FROM public.${identifier}`);
+          return [tablename, result.rows[0].count];
+        })
+      )
     );
-    return Object.fromEntries(await Promise.all(tables.rows.map(async ({ tablename }) => {
-      const identifier = `"${tablename.replaceAll('"', '""')}"`;
-      const result = await client.query(`SELECT count(*)::integer AS count FROM public.${identifier}`);
-      return [tablename, result.rows[0].count];
-    })));
   } finally {
     await client.end();
   }

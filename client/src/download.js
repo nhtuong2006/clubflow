@@ -34,13 +34,7 @@ export async function downloadFile(path, filename) {
       }
     }
     const error = data?.error;
-    throw new ApiError(
-      response.status,
-      error?.code || 'INTERNAL',
-      error?.message || 'The download failed.',
-      error?.fields || {},
-      error || {},
-    );
+    throw new ApiError(response.status, error?.code || 'INTERNAL', error?.message || 'The download failed.', error?.fields || {}, error || {});
   }
 
   const blob = await response.blob();

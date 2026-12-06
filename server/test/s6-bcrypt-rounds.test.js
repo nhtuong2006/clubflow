@@ -7,7 +7,7 @@ const environment = {
   DATABASE_URL: process.env.DATABASE_URL,
   JWT_SECRET: 'test-jwt-secret',
   APP_TODAY: '2026-11-18',
-  CORS_ORIGIN: 'http://localhost:5173',
+  CORS_ORIGIN: 'http://localhost:5173'
 };
 
 const demoAccounts = [
@@ -15,17 +15,14 @@ const demoAccounts = [
   { email: 'studenta@clubflow.test', password: 'studenta-demo' },
   { email: 'studentb@clubflow.test', password: 'studentb-demo' },
   { email: 'int-content@clubflow.test', password: 'int-content-demo' },
-  { email: 'int-comms@clubflow.test', password: 'int-comms-demo' },
+  { email: 'int-comms@clubflow.test', password: 'int-comms-demo' }
 ];
 
 async function demoPasswordHashes() {
   const client = new Client({ connectionString: environment.DATABASE_URL });
   await client.connect();
   try {
-    const result = await client.query(
-      'SELECT email, password_hash FROM users WHERE email = ANY($1::text[]) ORDER BY email',
-      [demoAccounts.map(({ email }) => email)],
-    );
+    const result = await client.query('SELECT email, password_hash FROM users WHERE email = ANY($1::text[]) ORDER BY email', [demoAccounts.map(({ email }) => email)]);
     return result.rows;
   } finally {
     await client.end();
@@ -45,11 +42,7 @@ test('S6 BCRYPT_ROUNDS=4 seeds cheap hashes and every demo account still signs i
   const rows = await demoPasswordHashes();
   assert.equal(rows.length, demoAccounts.length, 'the seed must create all five demo accounts');
   for (const { email, password_hash: hash } of rows) {
-    assert.match(
-      hash,
-      /^\$2[ab]\$04\$/,
-      `${email} must be hashed with cost 4 when BCRYPT_ROUNDS=4, got ${hash.slice(0, 7)}`,
-    );
+    assert.match(hash, /^\$2[ab]\$04\$/, `${email} must be hashed with cost 4 when BCRYPT_ROUNDS=4, got ${hash.slice(0, 7)}`);
   }
 
   const api = await startApi({ env: environment });
@@ -68,11 +61,7 @@ test('S6 without BCRYPT_ROUNDS the seed keeps cost 12', async (t) => {
   const rows = await demoPasswordHashes();
   assert.equal(rows.length, demoAccounts.length, 'the seed must create all five demo accounts');
   for (const { email, password_hash: hash } of rows) {
-    assert.match(
-      hash,
-      /^\$2[ab]\$12\$/,
-      `${email} must be hashed with the default cost 12, got ${hash.slice(0, 7)}`,
-    );
+    assert.match(hash, /^\$2[ab]\$12\$/, `${email} must be hashed with the default cost 12, got ${hash.slice(0, 7)}`);
   }
 });
 
@@ -86,30 +75,16 @@ test('S6 BCRYPT_ROUNDS outside 4..14 stops the server', async (t) => {
       assert.fail(`server with BCRYPT_ROUNDS=4 must start: ${good.output}`);
     }
     t.after(() => good.stop());
-    assert.equal(
-      (await good.get('/api/health')).status,
-      200,
-      'a server with BCRYPT_ROUNDS=4 must answer 200 on /api/health',
-    );
+    assert.equal((await good.get('/api/health')).status, 200, 'a server with BCRYPT_ROUNDS=4 must answer 200 on /api/health');
 
     const refusal = await startApi({ env: { ...environment, BCRYPT_ROUNDS: value } });
     if (refusal.exited) {
-      assert.notEqual(
-        refusal.code,
-        0,
-        `server with BCRYPT_ROUNDS=${JSON.stringify(value)} must exit non-zero`,
-      );
-      assert.match(
-        refusal.output,
-        /BCRYPT_ROUNDS/,
-        `the error output must name BCRYPT_ROUNDS for value ${JSON.stringify(value)}`,
-      );
+      assert.notEqual(refusal.code, 0, `server with BCRYPT_ROUNDS=${JSON.stringify(value)} must exit non-zero`);
+      assert.match(refusal.output, /BCRYPT_ROUNDS/, `the error output must name BCRYPT_ROUNDS for value ${JSON.stringify(value)}`);
     } else {
       t.after(() => refusal.stop());
       const health = await refusal.get('/api/health');
-      assert.fail(
-        `server with BCRYPT_ROUNDS=${JSON.stringify(value)} is still running and /api/health answered ${health.status}`,
-      );
+      assert.fail(`server with BCRYPT_ROUNDS=${JSON.stringify(value)} is still running and /api/health answered ${health.status}`);
     }
   }
 });

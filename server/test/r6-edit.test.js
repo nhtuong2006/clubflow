@@ -8,7 +8,7 @@ const environment = {
   DATABASE_URL: process.env.DATABASE_URL,
   JWT_SECRET: secret,
   APP_TODAY: '2026-11-10',
-  CORS_ORIGIN: 'http://localhost:5173',
+  CORS_ORIGIN: 'http://localhost:5173'
 };
 
 async function seededApi(t) {
@@ -35,22 +35,22 @@ async function setupInterview(api, token) {
       slots: [
         { start: '2026-11-20T09:00:00+07:00', end: '2026-11-20T09:20:00+07:00' },
         { start: '2026-11-20T09:20:00+07:00', end: '2026-11-20T09:40:00+07:00' },
-        { start: '2026-11-20T09:40:00+07:00', end: '2026-11-20T10:00:00+07:00' },
+        { start: '2026-11-20T09:40:00+07:00', end: '2026-11-20T10:00:00+07:00' }
       ],
       rooms: ['Room A-101', 'Room B-202'],
       interviewers: [
         {
           userId: 'u-int-content',
           positions: ['p-content', 'p-design', 'p-events'],
-          availableSlots: ['s-1', 's-2'],
+          availableSlots: ['s-1', 's-2']
         },
         {
           userId: 'u-int-comms',
           positions: ['p-communications'],
-          availableSlots: ['s-1', 's-2', 's-3'],
-        },
-      ],
-    },
+          availableSlots: ['s-1', 's-2', 's-3']
+        }
+      ]
+    }
   });
   assert.equal(response.status, 200);
 }
@@ -58,7 +58,7 @@ async function setupInterview(api, token) {
 async function shortlist(api, token, applicationId) {
   const response = await api.post(`/api/applications/${applicationId}/decision`, {
     token,
-    body: { status: 'shortlisted' },
+    body: { status: 'shortlisted' }
   });
   assert.equal(response.status, 200, `shortlisting ${applicationId} failed: ${JSON.stringify(response.body)}`);
 }
@@ -70,8 +70,8 @@ async function generateDraft(api, token) {
       date: '2026-11-20',
       windowStart: '09:00',
       windowEnd: '12:00',
-      slotDuration: 20,
-    },
+      slotDuration: 20
+    }
   });
   assert.equal(response.status, 200, `generate failed: ${JSON.stringify(response.body)}`);
   return response.body;
@@ -100,7 +100,7 @@ test('R6 moving A01 and A02 to the same slot makes both Conflict, each reason na
   // Move e-02 to a valid slot (s-3) to clear the conflict first.
   const clear = await api.patch('/api/schedule/entries/e-02', {
     token,
-    body: { slotId: 's-3' },
+    body: { slotId: 's-3' }
   });
   assert.equal(clear.status, 200, JSON.stringify(clear.body));
   const cleared = entryFor(clear.body, 'e-02');
@@ -110,7 +110,7 @@ test('R6 moving A01 and A02 to the same slot makes both Conflict, each reason na
   // must be in Conflict, and each reason must name the other entry.
   const moved = await api.patch('/api/schedule/entries/e-02', {
     token,
-    body: { slotId: 's-1' },
+    body: { slotId: 's-1' }
   });
   assert.equal(moved.status, 200, JSON.stringify(moved.body));
 
@@ -122,14 +122,8 @@ test('R6 moving A01 and A02 to the same slot makes both Conflict, each reason na
   assert.equal(e02.applicationId, 'A02');
   assert.ok(typeof e01.reason === 'string' && e01.reason.length > 0, 'e-01 has no reason');
   assert.ok(typeof e02.reason === 'string' && e02.reason.length > 0, 'e-02 has no reason');
-  assert.ok(
-    e01.reason.includes('e-02'),
-    `e-01's reason does not name e-02: ${e01.reason}`
-  );
-  assert.ok(
-    e02.reason.includes('e-01'),
-    `e-02's reason does not name e-01: ${e02.reason}`
-  );
+  assert.ok(e01.reason.includes('e-02'), `e-01's reason does not name e-02: ${e01.reason}`);
+  assert.ok(e02.reason.includes('e-01'), `e-02's reason does not name e-01: ${e02.reason}`);
 });
 
 test('R6 giving one interviewer two interviews at the same time makes both Conflict, each reason naming the other', async (t) => {
@@ -147,7 +141,7 @@ test('R6 giving one interviewer two interviews at the same time makes both Confl
   // Put e-01 (A01) at s-1 in Room A-101.
   const first = await api.patch('/api/schedule/entries/e-01', {
     token,
-    body: { slotId: 's-1', room: 'Room A-101' },
+    body: { slotId: 's-1', room: 'Room A-101' }
   });
   assert.equal(first.status, 200, JSON.stringify(first.body));
 
@@ -156,7 +150,7 @@ test('R6 giving one interviewer two interviews at the same time makes both Confl
   // interviewer. Both entries must be Conflict, naming each other.
   const second = await api.patch('/api/schedule/entries/e-02', {
     token,
-    body: { slotId: 's-1', room: 'Room B-202' },
+    body: { slotId: 's-1', room: 'Room B-202' }
   });
   assert.equal(second.status, 200, JSON.stringify(second.body));
 
@@ -173,14 +167,8 @@ test('R6 giving one interviewer two interviews at the same time makes both Confl
   assert.equal(e02.start, '2026-11-20T09:00:00+07:00');
   assert.equal(e01.status, 'conflict', `e-01 status: ${e01.status}`);
   assert.equal(e02.status, 'conflict', `e-02 status: ${e02.status}`);
-  assert.ok(
-    typeof e01.reason === 'string' && e01.reason.includes('e-02'),
-    `e-01's reason does not name e-02: ${e01.reason}`
-  );
-  assert.ok(
-    typeof e02.reason === 'string' && e02.reason.includes('e-01'),
-    `e-02's reason does not name e-01: ${e02.reason}`
-  );
+  assert.ok(typeof e01.reason === 'string' && e01.reason.includes('e-02'), `e-01's reason does not name e-02: ${e01.reason}`);
+  assert.ok(typeof e02.reason === 'string' && e02.reason.includes('e-01'), `e-02's reason does not name e-01: ${e02.reason}`);
 });
 
 test('R6 giving one room two interviews at the same time makes both Conflict, each reason naming the other', async (t) => {
@@ -198,14 +186,14 @@ test('R6 giving one room two interviews at the same time makes both Conflict, ea
   // e-01 (A01) at s-1 in Room A-101.
   const first = await api.patch('/api/schedule/entries/e-01', {
     token,
-    body: { slotId: 's-1', room: 'Room A-101' },
+    body: { slotId: 's-1', room: 'Room A-101' }
   });
   assert.equal(first.status, 200, JSON.stringify(first.body));
 
   // e-02 (A13) at s-1 in the same room: the only overlap is the room.
   const second = await api.patch('/api/schedule/entries/e-02', {
     token,
-    body: { slotId: 's-1', room: 'Room A-101' },
+    body: { slotId: 's-1', room: 'Room A-101' }
   });
   assert.equal(second.status, 200, JSON.stringify(second.body));
 
@@ -221,14 +209,8 @@ test('R6 giving one room two interviews at the same time makes both Conflict, ea
   assert.equal(e02.start, '2026-11-20T09:00:00+07:00');
   assert.equal(e01.status, 'conflict', `e-01 status: ${e01.status}`);
   assert.equal(e02.status, 'conflict', `e-02 status: ${e02.status}`);
-  assert.ok(
-    typeof e01.reason === 'string' && e01.reason.includes('e-02'),
-    `e-01's reason does not name e-02: ${e01.reason}`
-  );
-  assert.ok(
-    typeof e02.reason === 'string' && e02.reason.includes('e-01'),
-    `e-02's reason does not name e-01: ${e02.reason}`
-  );
+  assert.ok(typeof e01.reason === 'string' && e01.reason.includes('e-02'), `e-01's reason does not name e-02: ${e01.reason}`);
+  assert.ok(typeof e02.reason === 'string' && e02.reason.includes('e-01'), `e-02's reason does not name e-01: ${e02.reason}`);
 });
 
 test('R6 PATCH refuses a wrong interviewer, a slot outside availability and an unknown room with 400, and accepts a valid edit', async (t) => {
@@ -249,46 +231,37 @@ test('R6 PATCH refuses a wrong interviewer, a slot outside availability and an u
   // p-content; u-int-comms covers p-communications only).
   const wrongInterviewer = await api.patch('/api/schedule/entries/e-01', {
     token,
-    body: { interviewerId: 'u-int-comms' },
+    body: { interviewerId: 'u-int-comms' }
   });
   assert.equal(wrongInterviewer.status, 400, JSON.stringify(wrongInterviewer.body));
   assert.equal(wrongInterviewer.body.error.code, 'VALIDATION');
-  assert.ok(
-    wrongInterviewer.body.error.fields.interviewerId,
-    'no field message for interviewerId'
-  );
+  assert.ok(wrongInterviewer.body.error.fields.interviewerId, 'no field message for interviewerId');
 
   // A slot outside the interviewer's availability: s-3 is in A01's
   // availability but not in u-int-content's (s-1, s-2).
   const slotOutsideInterviewer = await api.patch('/api/schedule/entries/e-01', {
     token,
-    body: { slotId: 's-3' },
+    body: { slotId: 's-3' }
   });
   assert.equal(slotOutsideInterviewer.status, 400, JSON.stringify(slotOutsideInterviewer.body));
   assert.equal(slotOutsideInterviewer.body.error.code, 'VALIDATION');
-  assert.ok(
-    slotOutsideInterviewer.body.error.fields.slotId,
-    'no field message for slotId (interviewer availability)'
-  );
+  assert.ok(slotOutsideInterviewer.body.error.fields.slotId, 'no field message for slotId (interviewer availability)');
 
   // A slot outside the applicant's availability: e-03 is A08 (Student J,
   // availability s-2, s-3); s-1 is in u-int-content's availability but
   // not in the applicant's.
   const slotOutsideApplicant = await api.patch('/api/schedule/entries/e-03', {
     token,
-    body: { slotId: 's-1' },
+    body: { slotId: 's-1' }
   });
   assert.equal(slotOutsideApplicant.status, 400, JSON.stringify(slotOutsideApplicant.body));
   assert.equal(slotOutsideApplicant.body.error.code, 'VALIDATION');
-  assert.ok(
-    slotOutsideApplicant.body.error.fields.slotId,
-    'no field message for slotId (applicant availability)'
-  );
+  assert.ok(slotOutsideApplicant.body.error.fields.slotId, 'no field message for slotId (applicant availability)');
 
   // A room outside the fixed list.
   const unknownRoom = await api.patch('/api/schedule/entries/e-01', {
     token,
-    body: { room: 'Room C-303' },
+    body: { room: 'Room C-303' }
   });
   assert.equal(unknownRoom.status, 400, JSON.stringify(unknownRoom.body));
   assert.equal(unknownRoom.body.error.code, 'VALIDATION');
@@ -298,7 +271,7 @@ test('R6 PATCH refuses a wrong interviewer, a slot outside availability and an u
   // the applicant's and u-int-comms' availability, keeping Room B-202.
   const valid = await api.patch('/api/schedule/entries/e-02', {
     token,
-    body: { slotId: 's-3' },
+    body: { slotId: 's-3' }
   });
   assert.equal(valid.status, 200, JSON.stringify(valid.body));
   const e02 = entryFor(valid.body, 'e-02');
@@ -307,7 +280,7 @@ test('R6 PATCH refuses a wrong interviewer, a slot outside availability and an u
   // A valid room change is accepted too.
   const validRoom = await api.patch('/api/schedule/entries/e-01', {
     token,
-    body: { room: 'Room A-101' },
+    body: { room: 'Room A-101' }
   });
   assert.equal(validRoom.status, 200, JSON.stringify(validRoom.body));
 });
@@ -326,7 +299,7 @@ test('R6 after a PATCH the answer returns the whole recomputed schedule and a va
   // Move e-02 to s-3, a valid assignment: the answer is the whole schedule.
   const moved = await api.patch('/api/schedule/entries/e-02', {
     token,
-    body: { slotId: 's-3' },
+    body: { slotId: 's-3' }
   });
   assert.equal(moved.status, 200, JSON.stringify(moved.body));
 
@@ -388,7 +361,7 @@ test('R6 only the Executive may PATCH and an unknown entry id is 404', async (t)
   // Student A.
   const asStudent = await api.patch('/api/schedule/entries/e-02', {
     token: studentAToken,
-    body: validBody,
+    body: validBody
   });
   assert.equal(asStudent.status, 403, JSON.stringify(asStudent.body));
   assert.equal(asStudent.body.error.code, 'FORBIDDEN');
@@ -396,7 +369,7 @@ test('R6 only the Executive may PATCH and an unknown entry id is 404', async (t)
   // Interviewer.
   const asInterviewer = await api.patch('/api/schedule/entries/e-02', {
     token: intContentToken,
-    body: validBody,
+    body: validBody
   });
   assert.equal(asInterviewer.status, 403, JSON.stringify(asInterviewer.body));
   assert.equal(asInterviewer.body.error.code, 'FORBIDDEN');
@@ -404,7 +377,7 @@ test('R6 only the Executive may PATCH and an unknown entry id is 404', async (t)
   // Unknown entry id.
   const unknownEntry = await api.patch('/api/schedule/entries/e-99', {
     token,
-    body: validBody,
+    body: validBody
   });
   assert.equal(unknownEntry.status, 404, JSON.stringify(unknownEntry.body));
   assert.equal(unknownEntry.body.error.code, 'NOT_FOUND');
@@ -412,7 +385,7 @@ test('R6 only the Executive may PATCH and an unknown entry id is 404', async (t)
   // The same PATCH with the Executive's token succeeds.
   const valid = await api.patch('/api/schedule/entries/e-02', {
     token,
-    body: validBody,
+    body: validBody
   });
   assert.equal(valid.status, 200, JSON.stringify(valid.body));
   const e02 = entryFor(valid.body, 'e-02');

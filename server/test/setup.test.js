@@ -8,7 +8,7 @@ const environment = {
   DATABASE_URL: process.env.DATABASE_URL,
   JWT_SECRET: secret,
   APP_TODAY: '2026-11-18',
-  CORS_ORIGIN: 'http://localhost:5173',
+  CORS_ORIGIN: 'http://localhost:5173'
 };
 
 async function seededApi(t) {
@@ -32,26 +32,26 @@ test('SETUP the Executive saves the setup of c-2026 and reads it back', async (t
     slots: [
       { start: '2026-11-20T09:00:00+07:00', end: '2026-11-20T09:20:00+07:00' },
       { start: '2026-11-20T09:20:00+07:00', end: '2026-11-20T09:40:00+07:00' },
-      { start: '2026-11-20T09:40:00+07:00', end: '2026-11-20T10:00:00+07:00' },
+      { start: '2026-11-20T09:40:00+07:00', end: '2026-11-20T10:00:00+07:00' }
     ],
     rooms: ['Room A-101', 'Room B-202'],
     interviewers: [
       {
         userId: 'u-int-content',
         positions: ['p-content', 'p-design', 'p-events'],
-        availableSlots: ['s-1', 's-2'],
+        availableSlots: ['s-1', 's-2']
       },
       {
         userId: 'u-int-comms',
         positions: ['p-communications'],
-        availableSlots: ['s-1', 's-2', 's-3'],
-      },
-    ],
+        availableSlots: ['s-1', 's-2', 's-3']
+      }
+    ]
   };
 
   const putResponse = await api.put('/api/campaigns/c-2026/interview-setup', {
     token,
-    body: setupData,
+    body: setupData
   });
   assert.equal(putResponse.status, 200);
   assert.equal(putResponse.body.campaignId, 'c-2026');
@@ -81,8 +81,8 @@ test('SETUP slot duration must be 15, 20 or 30', async (t) => {
       slotDuration: 25,
       slots: [{ start: '2026-11-20T09:00:00+07:00', end: '2026-11-20T09:25:00+07:00' }],
       rooms: ['Room A-101'],
-      interviewers: [],
-    },
+      interviewers: []
+    }
   });
   assert.equal(invalid25.status, 400);
   assert.equal(invalid25.body.error.code, 'VALIDATION');
@@ -96,8 +96,8 @@ test('SETUP slot duration must be 15, 20 or 30', async (t) => {
       slotDuration: 'twenty',
       slots: [{ start: '2026-11-20T09:00:00+07:00', end: '2026-11-20T09:20:00+07:00' }],
       rooms: ['Room A-101'],
-      interviewers: [],
-    },
+      interviewers: []
+    }
   });
   assert.equal(invalidString.status, 400);
   assert.equal(invalidString.body.error.code, 'VALIDATION');
@@ -110,8 +110,8 @@ test('SETUP slot duration must be 15, 20 or 30', async (t) => {
       slotDuration: 20,
       slots: [{ start: '2026-11-20T09:00:00+07:00', end: '2026-11-20T09:20:00+07:00' }],
       rooms: ['Room A-101'],
-      interviewers: [],
-    },
+      interviewers: []
+    }
   });
   assert.equal(valid.status, 200);
   assert.equal(valid.body.slotDuration, 20);
@@ -130,8 +130,8 @@ test('SETUP every slot needs a start before its end, and the slot list cannot be
       slotDuration: 20,
       slots: [],
       rooms: ['Room A-101'],
-      interviewers: [],
-    },
+      interviewers: []
+    }
   });
   assert.equal(emptySlots.status, 400);
   assert.equal(emptySlots.body.error.code, 'VALIDATION');
@@ -144,8 +144,8 @@ test('SETUP every slot needs a start before its end, and the slot list cannot be
       slotDuration: 20,
       slots: [{ start: '2026-11-20T09:20:00+07:00', end: '2026-11-20T09:00:00+07:00' }],
       rooms: ['Room A-101'],
-      interviewers: [],
-    },
+      interviewers: []
+    }
   });
   assert.equal(endBeforeStart.status, 400);
   assert.equal(endBeforeStart.body.error.code, 'VALIDATION');
@@ -158,8 +158,8 @@ test('SETUP every slot needs a start before its end, and the slot list cannot be
       slotDuration: 20,
       slots: [{ start: '2026-11-20T09:00:00+07:00', end: '2026-11-20T09:20:00+07:00' }],
       rooms: ['Room A-101'],
-      interviewers: [],
-    },
+      interviewers: []
+    }
   });
   assert.equal(validSlots.status, 200);
   assert.equal(validSlots.body.slots.length, 1);
@@ -178,8 +178,8 @@ test('SETUP rooms must come from the fixed list and cannot be empty', async (t) 
       slotDuration: 20,
       slots: [{ start: '2026-11-20T09:00:00+07:00', end: '2026-11-20T09:20:00+07:00' }],
       rooms: [],
-      interviewers: [],
-    },
+      interviewers: []
+    }
   });
   assert.equal(emptyRooms.status, 400);
   assert.equal(emptyRooms.body.error.code, 'VALIDATION');
@@ -192,8 +192,8 @@ test('SETUP rooms must come from the fixed list and cannot be empty', async (t) 
       slotDuration: 20,
       slots: [{ start: '2026-11-20T09:00:00+07:00', end: '2026-11-20T09:20:00+07:00' }],
       rooms: ['Room Z-999'],
-      interviewers: [],
-    },
+      interviewers: []
+    }
   });
   assert.equal(invalidRoom.status, 400);
   assert.equal(invalidRoom.body.error.code, 'VALIDATION');
@@ -206,8 +206,8 @@ test('SETUP rooms must come from the fixed list and cannot be empty', async (t) 
       slotDuration: 20,
       slots: [{ start: '2026-11-20T09:00:00+07:00', end: '2026-11-20T09:20:00+07:00' }],
       rooms: ['Room A-101', 'Room B-202'],
-      interviewers: [],
-    },
+      interviewers: []
+    }
   });
   assert.equal(validRooms.status, 200);
   assert.equal(validRooms.body.rooms.length, 2);
@@ -230,10 +230,10 @@ test('SETUP interviewer availability may name only slots of this setup', async (
         {
           userId: 'u-int-content',
           positions: ['p-content'],
-          availableSlots: ['s-99'],
-        },
-      ],
-    },
+          availableSlots: ['s-99']
+        }
+      ]
+    }
   });
   assert.equal(invalidSlotId.status, 400);
   assert.equal(invalidSlotId.body.error.code, 'VALIDATION');
@@ -246,17 +246,17 @@ test('SETUP interviewer availability may name only slots of this setup', async (
       slotDuration: 20,
       slots: [
         { start: '2026-11-20T09:00:00+07:00', end: '2026-11-20T09:20:00+07:00' },
-        { start: '2026-11-20T09:20:00+07:00', end: '2026-11-20T09:40:00+07:00' },
+        { start: '2026-11-20T09:20:00+07:00', end: '2026-11-20T09:40:00+07:00' }
       ],
       rooms: ['Room A-101'],
       interviewers: [
         {
           userId: 'u-int-content',
           positions: ['p-content'],
-          availableSlots: ['s-1', 's-2'],
-        },
-      ],
-    },
+          availableSlots: ['s-1', 's-2']
+        }
+      ]
+    }
   });
   assert.equal(validSlotIds.status, 200);
   assert.equal(validSlotIds.body.interviewers[0].availableSlots.length, 2);
@@ -281,7 +281,7 @@ test('SETUP only the Executive may read or save the setup', async (t) => {
     slotDuration: 20,
     slots: [{ start: '2026-11-20T09:00:00+07:00', end: '2026-11-20T09:20:00+07:00' }],
     rooms: ['Room A-101'],
-    interviewers: [],
+    interviewers: []
   };
 
   // No token
@@ -300,7 +300,7 @@ test('SETUP only the Executive may read or save the setup', async (t) => {
 
   const putStudentA = await api.put('/api/campaigns/c-2026/interview-setup', {
     token: studentAToken,
-    body: setupBody,
+    body: setupBody
   });
   assert.equal(putStudentA.status, 403);
   assert.equal(putStudentA.body.error.code, 'FORBIDDEN');
@@ -312,7 +312,7 @@ test('SETUP only the Executive may read or save the setup', async (t) => {
 
   const putIntContent = await api.put('/api/campaigns/c-2026/interview-setup', {
     token: intContentToken,
-    body: setupBody,
+    body: setupBody
   });
   assert.equal(putIntContent.status, 403);
   assert.equal(putIntContent.body.error.code, 'FORBIDDEN');
@@ -323,7 +323,7 @@ test('SETUP only the Executive may read or save the setup', async (t) => {
 
   const putExec = await api.put('/api/campaigns/c-2026/interview-setup', {
     token: execToken,
-    body: setupBody,
+    body: setupBody
   });
   assert.equal(putExec.status, 200);
 });
@@ -350,11 +350,11 @@ test('SETUP the slot list is for Applicant and Executive, not for an Interviewer
       slotDuration: 20,
       slots: [
         { start: '2026-11-20T09:00:00+07:00', end: '2026-11-20T09:20:00+07:00' },
-        { start: '2026-11-20T09:20:00+07:00', end: '2026-11-20T09:40:00+07:00' },
+        { start: '2026-11-20T09:20:00+07:00', end: '2026-11-20T09:40:00+07:00' }
       ],
       rooms: ['Room A-101'],
-      interviewers: [],
-    },
+      interviewers: []
+    }
   });
 
   // No token
@@ -401,8 +401,8 @@ test('SETUP an unknown campaign id is 404 on all three endpoints', async (t) => 
       slotDuration: 20,
       slots: [{ start: '2026-11-20T09:00:00+07:00', end: '2026-11-20T09:20:00+07:00' }],
       rooms: ['Room A-101'],
-      interviewers: [],
-    },
+      interviewers: []
+    }
   });
   assert.equal(putKnown.status, 200);
 
@@ -420,8 +420,8 @@ test('SETUP an unknown campaign id is 404 on all three endpoints', async (t) => 
       slotDuration: 20,
       slots: [{ start: '2026-11-20T09:00:00+07:00', end: '2026-11-20T09:20:00+07:00' }],
       rooms: ['Room A-101'],
-      interviewers: [],
-    },
+      interviewers: []
+    }
   });
   assert.equal(putUnknown.status, 404);
   assert.equal(putUnknown.body.error.code, 'NOT_FOUND');
@@ -441,7 +441,7 @@ test('SETUP broken JSON is 400, and an unknown field is refused or ignored, neve
   const brokenJson = await api.put('/api/campaigns/c-2026/interview-setup', {
     token,
     headers: { 'content-type': 'application/json' },
-    body: '{ "slotDuration": 20, "slots": [',
+    body: '{ "slotDuration": 20, "slots": ['
   });
   assert.equal(brokenJson.status, 400);
   assert.equal(brokenJson.body.error.code, 'INVALID_JSON');
@@ -454,8 +454,8 @@ test('SETUP broken JSON is 400, and an unknown field is refused or ignored, neve
       slots: [{ start: '2026-11-20T09:00:00+07:00', end: '2026-11-20T09:20:00+07:00' }],
       rooms: ['Room A-101'],
       interviewers: [],
-      unknownField: 'should not be stored',
-    },
+      unknownField: 'should not be stored'
+    }
   });
   // Either 400 or 200, but if 200, the unknown field should not be in the response
   if (unknownField.status === 200) {
@@ -472,8 +472,8 @@ test('SETUP broken JSON is 400, and an unknown field is refused or ignored, neve
       slotDuration: 20,
       slots: [{ start: '2026-11-20T09:00:00+07:00', end: '2026-11-20T09:20:00+07:00' }],
       rooms: ['Room A-101'],
-      interviewers: [],
-    },
+      interviewers: []
+    }
   });
   assert.equal(valid.status, 200);
 });
@@ -489,8 +489,8 @@ test('SETUP missing required field slotDuration is 400', async (t) => {
     body: {
       slots: [{ start: '2026-11-20T09:00:00+07:00', end: '2026-11-20T09:20:00+07:00' }],
       rooms: ['Room A-101'],
-      interviewers: [],
-    },
+      interviewers: []
+    }
   });
   assert.equal(missing.status, 400);
   assert.equal(missing.body.error.code, 'VALIDATION');
@@ -502,8 +502,8 @@ test('SETUP missing required field slotDuration is 400', async (t) => {
       slotDuration: 20,
       slots: [{ start: '2026-11-20T09:00:00+07:00', end: '2026-11-20T09:20:00+07:00' }],
       rooms: ['Room A-101'],
-      interviewers: [],
-    },
+      interviewers: []
+    }
   });
   assert.equal(valid.status, 200);
 });
@@ -524,10 +524,10 @@ test('SETUP invalid position id in interviewers is refused', async (t) => {
         {
           userId: 'u-int-content',
           positions: ['p-nonexistent'],
-          availableSlots: [],
-        },
-      ],
-    },
+          availableSlots: []
+        }
+      ]
+    }
   });
   assert.equal(invalidPosition.status, 400);
   assert.equal(invalidPosition.body.error.code, 'VALIDATION');
@@ -543,10 +543,10 @@ test('SETUP invalid position id in interviewers is refused', async (t) => {
         {
           userId: 'u-int-content',
           positions: ['p-content'],
-          availableSlots: [],
-        },
-      ],
-    },
+          availableSlots: []
+        }
+      ]
+    }
   });
   assert.equal(valid.status, 200);
 });
@@ -567,10 +567,10 @@ test('SETUP invalid userId in interviewers is 404', async (t) => {
         {
           userId: 'u-nonexistent',
           positions: ['p-content'],
-          availableSlots: [],
-        },
-      ],
-    },
+          availableSlots: []
+        }
+      ]
+    }
   });
   assert.equal(invalidUser.status, 404);
   assert.equal(invalidUser.body.error.code, 'NOT_FOUND');
@@ -585,10 +585,10 @@ test('SETUP invalid userId in interviewers is 404', async (t) => {
         {
           userId: 'u-int-content',
           positions: ['p-content'],
-          availableSlots: [],
-        },
-      ],
-    },
+          availableSlots: []
+        }
+      ]
+    }
   });
   assert.equal(valid.status, 200);
 });
@@ -609,10 +609,10 @@ test('SETUP empty positions array in interviewers is refused', async (t) => {
         {
           userId: 'u-int-content',
           positions: [],
-          availableSlots: [],
-        },
-      ],
-    },
+          availableSlots: []
+        }
+      ]
+    }
   });
   assert.equal(emptyPositions.status, 400);
   assert.equal(emptyPositions.body.error.code, 'VALIDATION');
@@ -628,10 +628,10 @@ test('SETUP empty positions array in interviewers is refused', async (t) => {
         {
           userId: 'u-int-content',
           positions: ['p-content'],
-          availableSlots: [],
-        },
-      ],
-    },
+          availableSlots: []
+        }
+      ]
+    }
   });
   assert.equal(valid.status, 200);
 });

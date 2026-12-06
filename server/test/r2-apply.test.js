@@ -5,13 +5,13 @@ import { lockDb, resetDb, runSeed, startApi } from './helpers.js';
 const baseEnvironment = {
   DATABASE_URL: process.env.DATABASE_URL,
   JWT_SECRET: 'test-jwt-secret',
-  CORS_ORIGIN: 'http://localhost:5173',
+  CORS_ORIGIN: 'http://localhost:5173'
 };
 
 const accounts = {
   executive: { email: 'exec@clubflow.test', password: 'exec-demo' },
   student: { email: 'studenta@clubflow.test', password: 'studenta-demo' },
-  interviewer: { email: 'int-content@clubflow.test', password: 'int-content-demo' },
+  interviewer: { email: 'int-content@clubflow.test', password: 'int-content-demo' }
 };
 
 async function seededApi(t, today = '2026-11-10') {
@@ -46,7 +46,7 @@ function fields(overrides = {}) {
     phone: '0901234567',
     statement: 'I am passionate about event operations and would love to contribute to campus life logistics.',
     availability: '["s-1","s-3"]',
-    ...overrides,
+    ...overrides
   };
 }
 
@@ -54,7 +54,7 @@ async function apply(api, token, overrides = {}, bytes) {
   return api.upload('/api/applications', {
     token,
     fields: fields(overrides),
-    file: { name: 'cv.pdf', type: 'application/pdf', bytes: pdf(bytes) },
+    file: { name: 'cv.pdf', type: 'application/pdf', bytes: pdf(bytes) }
   });
 }
 
@@ -97,7 +97,7 @@ test('R2 invalid application fields return validation errors and leave stats unc
     ['availability', { availability: '[]' }],
     ['availability', { availability: '["s-unknown"]' }],
     ['positionId', { positionId: 'p-unknown' }],
-    ['campaignId', { campaignId: 'c-unknown' }],
+    ['campaignId', { campaignId: 'c-unknown' }]
   ];
 
   for (const [field, overrides] of invalidCases) {
@@ -118,7 +118,7 @@ test('R2 rejects an oversized PDF without storing it and accepts a one-megabyte 
   const student = await tokenFor(api, accounts.student);
   const executive = await tokenFor(api, accounts.executive);
 
-  const refused = await apply(api, student, {}, (5 * 1024 * 1024) + 1);
+  const refused = await apply(api, student, {}, 5 * 1024 * 1024 + 1);
   assert.equal(refused.status, 400);
   assert.equal(refused.body.error.code, 'VALIDATION');
   assert.equal(typeof refused.body.error.fields.cv, 'string');

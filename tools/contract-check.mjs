@@ -46,7 +46,10 @@ const opt = (name, dflt) => {
   return i >= 0 && argv[i + 1] !== undefined ? argv[i + 1] : dflt;
 };
 if (argv.includes('-h') || argv.includes('--help')) {
-  const head = fs.readFileSync(new URL(import.meta.url), 'utf8').split('\n').slice(1, 33);
+  const head = fs
+    .readFileSync(new URL(import.meta.url), 'utf8')
+    .split('\n')
+    .slice(1, 33);
   console.log(head.map((l) => l.replace(/^\/\/ ?/, '')).join('\n'));
   process.exit(0);
 }
@@ -57,8 +60,8 @@ const ONLY = opt('--only', null);
 const JSON_OUT = opt('--json', null);
 const STRICT = argv.includes('--strict-values');
 const TIMEOUT_MS = Number(opt('--timeout', '10000'));
-const ANY = Symbol('any');            // a value written …
-const OPEN = Symbol('open');          // `, …` at the end of an object or a list
+const ANY = Symbol('any'); // a value written …
+const OPEN = Symbol('open'); // `, …` at the end of an object or a list
 
 const results = [];
 let fails = 0;
@@ -133,13 +136,16 @@ function examplesOf(file) {
 function parseLoose(src) {
   let s = '';
   const stack = [];
-  let prev = '';            // last significant character outside strings
+  let prev = ''; // last significant character outside strings
   for (let i = 0; i < src.length; i++) {
     const ch = src[i];
     if (ch === '"') {
       let j = i + 1;
       for (; j < src.length; j++) {
-        if (src[j] === '\\') { j++; continue; }
+        if (src[j] === '\\') {
+          j++;
+          continue;
+        }
         if (src[j] === '"') break;
       }
       s += src.slice(i, j + 1);
@@ -192,11 +198,16 @@ const show = (v) => (v === ANY ? '…' : JSON.stringify(v)?.slice(0, 60));
 /** Compare field names (problems) and values (notes). */
 function compare(exp, act, at, problems, notes, namesOnly = false) {
   if (exp === ANY) return;
-  const note = (m) => { if (!namesOnly) notes.push(m); };
+  const note = (m) => {
+    if (!namesOnly) notes.push(m);
+  };
   const ke = kind(exp);
   const ka = kind(act);
   if (ke === 'object') {
-    if (ka !== 'object') { problems.push(`${at}: the example shows an object, the answer has ${ka} ${show(act)}`); return; }
+    if (ka !== 'object') {
+      problems.push(`${at}: the example shows an object, the answer has ${ka} ${show(act)}`);
+      return;
+    }
     const ek = Object.keys(exp);
     const ak = Object.keys(act);
     for (const k of ek) if (!(k in act)) problems.push(`${at}.${k}: in the example, missing from the answer`);
@@ -205,7 +216,10 @@ function compare(exp, act, at, problems, notes, namesOnly = false) {
     return;
   }
   if (ke === 'list') {
-    if (ka !== 'list') { problems.push(`${at}: the example shows a list, the answer has ${ka} ${show(act)}`); return; }
+    if (ka !== 'list') {
+      problems.push(`${at}: the example shows a list, the answer has ${ka} ${show(act)}`);
+      return;
+    }
     if (exp.length === 0) {
       if (act.length && !exp[OPEN]) note(`${at}: the example shows [], the answer has ${act.length} item(s)`);
       return;
@@ -222,7 +236,10 @@ function compare(exp, act, at, problems, notes, namesOnly = false) {
     act.forEach((a, i) => compare(exp[Math.min(i, exp.length - 1)], a, `${at}[${i}]`, problems, notes, namesOnly || i >= exp.length));
     return;
   }
-  if (ka === 'object' || ka === 'list') { problems.push(`${at}: the example shows ${ke} ${show(exp)}, the answer has ${ka}`); return; }
+  if (ka === 'object' || ka === 'list') {
+    problems.push(`${at}: the example shows ${ke} ${show(exp)}, the answer has ${ka}`);
+    return;
+  }
   if (exp !== act) note(`${at}: example ${show(exp)}, answer ${show(act)}`);
 }
 
@@ -237,7 +254,10 @@ function parseHttpRequest(lines) {
     const m = lines[i].match(/^([\w-]+)\s*:\s*(.*)$/);
     if (m) headers[m[1]] = m[2].trim();
   }
-  const body = lines.slice(i + 1).join('\n').trim();
+  const body = lines
+    .slice(i + 1)
+    .join('\n')
+    .trim();
   return { method: method.toUpperCase(), target, headers, body: body || null };
 }
 
@@ -375,7 +395,14 @@ function parseAnswer(lines) {
     const m = lines[i].match(/^([\w-]+)\s*:\s*(.*)$/);
     if (m) headers[m[1].toLowerCase()] = m[2].trim();
   }
-  return { status, headers, body: lines.slice(i + 1).join('\n').trim() };
+  return {
+    status,
+    headers,
+    body: lines
+      .slice(i + 1)
+      .join('\n')
+      .trim()
+  };
 }
 
 // ------------------------------------------------------------------ accounts and tokens
@@ -390,10 +417,21 @@ function demoAccounts() {
     if (!fs.existsSync(f)) continue;
     const sec = fs.readFileSync(f, 'utf8').match(/^#{1,6}\s*(?:\d+\.?\s*)?demo accounts.*$([\s\S]*?)(?=^#{1,6}\s|(?![\s\S]))/im);
     if (!sec) continue;
-    const rows = sec[1].split('\n').filter((l) => l.trim().startsWith('|'))
-      .map((l) => l.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim().replace(/^`(.*)`$/, '$1')))
+    const rows = sec[1]
+      .split('\n')
+      .filter((l) => l.trim().startsWith('|'))
+      .map((l) =>
+        l
+          .trim()
+          .replace(/^\||\|$/g, '')
+          .split('|')
+          .map((c) => c.trim().replace(/^`(.*)`$/, '$1'))
+      )
       .filter((r) => !r.every((c) => /^:?-+:?$/.test(c) || !c));
-    if (rows.length < 2) { errors.push(`the Demo accounts table of ${name} has no rows`); continue; }
+    if (rows.length < 2) {
+      errors.push(`the Demo accounts table of ${name} has no rows`);
+      continue;
+    }
     const head = rows[0].map((h) => h.toLowerCase());
     const col = (re) => head.findIndex((h) => re.test(h));
     const cName = col(/name in example|example|^name$|key/);
@@ -443,7 +481,11 @@ async function tokenFor(name, accounts, loginExample) {
   const r = await send({ method: 'POST', target: loginExample.target, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   if (r.error) throw new Error(`signing in as ${name}: ${r.error}`);
   let data = null;
-  try { data = JSON.parse(r.text); } catch { /* reported below */ }
+  try {
+    data = JSON.parse(r.text);
+  } catch {
+    /* reported below */
+  }
   const t = findToken(data);
   if (r.status >= 300 || !t) throw new Error(`signing in as ${name} (${acc.login}) answered ${r.status} with no token: ${r.text.slice(0, 120)}`);
   tokens[name] = t;
@@ -466,12 +508,20 @@ function endpointTable() {
   const rows = [];
   for (const line of fs.readFileSync(f, 'utf8').split('\n')) {
     if (!line.trim().startsWith('|')) continue;
-    const cells = line.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim().replace(/`/g, ''));
+    const cells = line
+      .trim()
+      .replace(/^\||\|$/g, '')
+      .split('|')
+      .map((c) => c.trim().replace(/`/g, ''));
     let method = null;
     let p = null;
     for (const c of cells) {
       const both = c.match(/^(GET|POST|PUT|PATCH|DELETE)\s+(\/\S*)$/i);
-      if (both) { method = both[1].toUpperCase(); p = both[2]; break; }
+      if (both) {
+        method = both[1].toUpperCase();
+        p = both[2];
+        break;
+      }
       if (!method && /^(GET|POST|PUT|PATCH|DELETE)$/i.test(c)) method = c.toUpperCase();
       else if (!p && /^\/\S*$/.test(c)) p = c;
     }
@@ -481,8 +531,10 @@ function endpointTable() {
 }
 
 function templateRe(t) {
-  const parts = t.replace(/\/+$/, '').split('/').map((seg) =>
-    /^(:\w+|\{[^}]+\}|<[^>]+>)$/.test(seg) ? '[^/]+' : seg.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const parts = t
+    .replace(/\/+$/, '')
+    .split('/')
+    .map((seg) => (/^(:\w+|\{[^}]+\}|<[^>]+>)$/.test(seg) ? '[^/]+' : seg.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   return new RegExp(`^${parts.join('/')}/?$`);
 }
 
@@ -493,7 +545,10 @@ async function main() {
     console.log(`docs/api/ not found under ${REPO}`);
     process.exit(2);
   }
-  let files = fs.readdirSync(DOCS).filter((f) => f.endsWith('.md')).sort();
+  let files = fs
+    .readdirSync(DOCS)
+    .filter((f) => f.endsWith('.md'))
+    .sort();
   files = [...files.filter((f) => f.toLowerCase() === 'readme.md'), ...files.filter((f) => f.toLowerCase() !== 'readme.md')];
   const all = files.flatMap((f) => examplesOf(path.join(DOCS, f)));
   const acc = demoAccounts();
@@ -510,7 +565,9 @@ async function main() {
     }
   }
 
-  console.log(`contract-check — ${all.length} example(s) in ${files.length} file(s) of ${(DOCS.startsWith(process.cwd() + path.sep) ? path.relative(process.cwd(), DOCS) : DOCS)}, sent to ${BASE}`);
+  console.log(
+    `contract-check — ${all.length} example(s) in ${files.length} file(s) of ${DOCS.startsWith(process.cwd() + path.sep) ? path.relative(process.cwd(), DOCS) : DOCS}, sent to ${BASE}`
+  );
   console.log(`sign-in example: ${loginExample ? `${loginExample.method} ${loginExample.target} (${loginExample.where})` : 'none found'}\n`);
 
   const table = endpointTable();
@@ -526,7 +583,11 @@ async function main() {
     if (ex.request.form === 'http') req = parseHttpRequest(ex.request.lines);
     else {
       req = parseCurl(ex.request.lines);
-      if (req.error) { out('FAIL', ex.where, req.error); results.push({ where: ex.where, ok: false, problems: [req.error] }); continue; }
+      if (req.error) {
+        out('FAIL', ex.where, req.error);
+        results.push({ where: ex.where, ok: false, problems: [req.error] });
+        continue;
+      }
     }
     const label = `${req.method} ${req.target.replace(/^https?:\/\/[^/]+/, '')}`;
     const ans = parseAnswer(ex.answer.lines);
@@ -557,16 +618,26 @@ async function main() {
         if (ans.body) {
           let exp;
           let act;
-          try { exp = parseLoose(ans.body); } catch (e) { problems.push(`the answer block's body is not JSON (… allowed): ${e.message}`); }
-          try { act = JSON.parse(got.text); } catch { problems.push(`the answer is not JSON: ${got.text.slice(0, 80)}`); }
+          try {
+            exp = parseLoose(ans.body);
+          } catch (e) {
+            problems.push(`the answer block's body is not JSON (… allowed): ${e.message}`);
+          }
+          try {
+            act = JSON.parse(got.text);
+          } catch {
+            problems.push(`the answer is not JSON: ${got.text.slice(0, 80)}`);
+          }
           if (exp !== undefined && act !== undefined) compare(exp, act, '$', problems, notes);
         } else if (got.text.trim()) notes.push(`the example shows no body, the answer has ${got.text.trim().replace(/\s+/g, ' ').slice(0, 60)}`);
       }
     }
     const valueFails = STRICT ? notes.filter((n) => !/stand-in/.test(n)) : [];
     const ok = problems.length === 0 && valueFails.length === 0;
-    out(ok ? 'PASS' : 'FAIL', ex.where, `${label} → ${got && !got.error ? got.status : '—'}${got && got.ms != null ? ` (${got.ms} ms)` : ''}`,
-      [...problems, ...notes.map((n) => `${STRICT && !/stand-in/.test(n) ? 'value' : 'note '}: ${n}`)]);
+    out(ok ? 'PASS' : 'FAIL', ex.where, `${label} → ${got && !got.error ? got.status : '—'}${got && got.ms != null ? ` (${got.ms} ms)` : ''}`, [
+      ...problems,
+      ...notes.map((n) => `${STRICT && !/stand-in/.test(n) ? 'value' : 'note '}: ${n}`)
+    ]);
     results.push({ where: ex.where, request: label, expected: ans.status, status: got?.status ?? null, ok, problems, notes });
   }
 
@@ -575,17 +646,31 @@ async function main() {
   else if (!table.length) out('FAIL', 'README.md', 'docs/api/README.md has no endpoint table (rows with a method and a path)');
   else if (!ONLY) {
     const missing = table.filter((t) => !covered.has(`${t.method} ${t.path}`));
-    out(missing.length ? 'FAIL' : 'PASS', 'README.md', `every endpoint in the table has an example (${table.length - missing.length}/${table.length})`,
-      missing.map((t) => `no example: ${t.method} ${t.path}`));
+    out(
+      missing.length ? 'FAIL' : 'PASS',
+      'README.md',
+      `every endpoint in the table has an example (${table.length - missing.length}/${table.length})`,
+      missing.map((t) => `no example: ${t.method} ${t.path}`)
+    );
   }
   const n = results.length;
   const passed = results.filter((r) => r.ok).length;
   console.log(`\n${passed}/${n} examples answered as written; ${fails} FAIL line(s)`);
   if (JSON_OUT) {
-    fs.writeFileSync(JSON_OUT, JSON.stringify({
-      base: BASE, examples: results, endpoints: table?.map((t) => `${t.method} ${t.path}`) ?? [],
-      covered: [...covered], fails
-    }, null, 1));
+    fs.writeFileSync(
+      JSON_OUT,
+      JSON.stringify(
+        {
+          base: BASE,
+          examples: results,
+          endpoints: table?.map((t) => `${t.method} ${t.path}`) ?? [],
+          covered: [...covered],
+          fails
+        },
+        null,
+        1
+      )
+    );
   }
   process.exit(fails ? 1 : 0);
 }

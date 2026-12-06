@@ -34,7 +34,7 @@ function formatVN(isoStr) {
     month: 'numeric',
     day: 'numeric',
     hour: '2-digit',
-    minute: '2-digit',
+    minute: '2-digit'
   }).format(new Date(isoStr));
 }
 
@@ -53,8 +53,8 @@ function buildPayload(form) {
       title: p.title || undefined,
       quota: p.quota !== '' ? Number(p.quota) : undefined,
       description: p.description || undefined,
-      requirements: p.requirements || undefined,
-    })),
+      requirements: p.requirements || undefined
+    }))
   };
 }
 
@@ -66,7 +66,7 @@ function emptyPosition() {
     title: '',
     quota: '',
     description: '',
-    requirements: '',
+    requirements: ''
   };
 }
 
@@ -79,7 +79,7 @@ function initialForm() {
     instructions: '',
     opensAt: '',
     closesAt: '',
-    positions: [emptyPosition()],
+    positions: [emptyPosition()]
   };
 }
 
@@ -131,19 +131,23 @@ function PreviewOverlay({ form, onClose }) {
                 <div key={p.id} className="preview-position card">
                   <h3>{p.title || <em>(no title)</em>}</h3>
                   {p.department && <p className="meta">{p.department}</p>}
-                  {p.quota && <p><strong>Openings:</strong> {p.quota}</p>}
+                  {p.quota && (
+                    <p>
+                      <strong>Openings:</strong> {p.quota}
+                    </p>
+                  )}
                   {p.description && <p>{p.description}</p>}
                   {p.requirements && (
-                    <p><strong>Requirements:</strong> {p.requirements}</p>
+                    <p>
+                      <strong>Requirements:</strong> {p.requirements}
+                    </p>
                   )}
                 </div>
               ))}
             </section>
           )}
 
-          {positions.length === 0 && (
-            <p className="meta">No positions added yet.</p>
-          )}
+          {positions.length === 0 && <p className="meta">No positions added yet.</p>}
         </div>
       </div>
     </div>
@@ -171,19 +175,16 @@ function PositionRow({ pos, index, onChange, onRemove, canRemove, fieldErrors })
     <div className="position-card" role="group" aria-label={`Position ${index + 1}`}>
       <div className="position-card-header">
         <div className="position-card-title">
-          <span className="dept-icon" aria-hidden="true">{index + 1}</span>
+          <span className="dept-icon" aria-hidden="true">
+            {index + 1}
+          </span>
           <div>
             <h3>{pos.title || `Position ${index + 1}`}</h3>
             {pos.department && <span className="dept-label">{pos.department}</span>}
           </div>
         </div>
         {canRemove && (
-          <button
-            type="button"
-            className="button button-danger button-small"
-            onClick={() => onRemove(index)}
-            aria-label={`Remove position ${index + 1}`}
-          >
+          <button type="button" className="button button-danger button-small" onClick={() => onRemove(index)} aria-label={`Remove position ${index + 1}`}>
             Remove row
           </button>
         )}
@@ -194,7 +195,10 @@ function PositionRow({ pos, index, onChange, onRemove, canRemove, fieldErrors })
           {/* Title */}
           <div className="field">
             <label htmlFor={titleId}>
-              Role title <span className="req" aria-hidden="true">*</span>
+              Role title{' '}
+              <span className="req" aria-hidden="true">
+                *
+              </span>
             </label>
             <input
               id={titleId}
@@ -204,13 +208,20 @@ function PositionRow({ pos, index, onChange, onRemove, canRemove, fieldErrors })
               aria-required="true"
               aria-describedby={err('title') ? titleErrId : undefined}
             />
-            {err('title') && <p id={titleErrId} className="field-error" role="alert">{err('title')}</p>}
+            {err('title') && (
+              <p id={titleErrId} className="field-error" role="alert">
+                {err('title')}
+              </p>
+            )}
           </div>
 
           {/* Department */}
           <div className="field">
             <label htmlFor={deptId}>
-              Department <span className="req" aria-hidden="true">*</span>
+              Department{' '}
+              <span className="req" aria-hidden="true">
+                *
+              </span>
             </label>
             <input
               id={deptId}
@@ -220,13 +231,20 @@ function PositionRow({ pos, index, onChange, onRemove, canRemove, fieldErrors })
               aria-required="true"
               aria-describedby={err('department') ? deptErrId : undefined}
             />
-            {err('department') && <p id={deptErrId} className="field-error" role="alert">{err('department')}</p>}
+            {err('department') && (
+              <p id={deptErrId} className="field-error" role="alert">
+                {err('department')}
+              </p>
+            )}
           </div>
 
           {/* Quota */}
           <div className="field field--quota">
             <label htmlFor={quotaId}>
-              Quota <span className="req" aria-hidden="true">*</span>
+              Quota{' '}
+              <span className="req" aria-hidden="true">
+                *
+              </span>
             </label>
             <input
               id={quotaId}
@@ -238,7 +256,11 @@ function PositionRow({ pos, index, onChange, onRemove, canRemove, fieldErrors })
               aria-required="true"
               aria-describedby={err('quota') ? quotaErrId : undefined}
             />
-            {err('quota') && <p id={quotaErrId} className="field-error" role="alert">{err('quota')}</p>}
+            {err('quota') && (
+              <p id={quotaErrId} className="field-error" role="alert">
+                {err('quota')}
+              </p>
+            )}
           </div>
         </div>
 
@@ -253,7 +275,11 @@ function PositionRow({ pos, index, onChange, onRemove, canRemove, fieldErrors })
               onChange={(e) => onChange(index, 'description', e.target.value)}
               aria-describedby={err('description') ? descErrId : undefined}
             />
-            {err('description') && <p id={descErrId} className="field-error" role="alert">{err('description')}</p>}
+            {err('description') && (
+              <p id={descErrId} className="field-error" role="alert">
+                {err('description')}
+              </p>
+            )}
           </div>
         </div>
 
@@ -268,7 +294,11 @@ function PositionRow({ pos, index, onChange, onRemove, canRemove, fieldErrors })
               onChange={(e) => onChange(index, 'requirements', e.target.value)}
               aria-describedby={err('requirements') ? reqErrId : undefined}
             />
-            {err('requirements') && <p id={reqErrId} className="field-error" role="alert">{err('requirements')}</p>}
+            {err('requirements') && (
+              <p id={reqErrId} className="field-error" role="alert">
+                {err('requirements')}
+              </p>
+            )}
           </div>
         </div>
       </div>
@@ -310,20 +340,26 @@ export default function CampaignPage() {
 
   const setField = useCallback((key, value) => {
     setForm((f) => ({ ...f, [key]: value }));
-    setFieldErrors((e) => { const n = { ...e }; delete n[key]; return n; });
+    setFieldErrors((e) => {
+      const n = { ...e };
+      delete n[key];
+      return n;
+    });
     setFormError('');
     setSuccessMessage('');
   }, []);
 
   const setPositionField = useCallback((index, key, value) => {
     setForm((f) => {
-      const positions = f.positions.map((p, i) =>
-        i === index ? { ...p, [key]: value } : p
-      );
+      const positions = f.positions.map((p, i) => (i === index ? { ...p, [key]: value } : p));
       return { ...f, positions };
     });
     const errKey = `positions[${index}].${key}`;
-    setFieldErrors((e) => { const n = { ...e }; delete n[errKey]; return n; });
+    setFieldErrors((e) => {
+      const n = { ...e };
+      delete n[errKey];
+      return n;
+    });
     setFormError('');
     setSuccessMessage('');
   }, []);
@@ -335,7 +371,7 @@ export default function CampaignPage() {
   const removePosition = useCallback((index) => {
     setForm((f) => ({
       ...f,
-      positions: f.positions.filter((_, i) => i !== index),
+      positions: f.positions.filter((_, i) => i !== index)
     }));
   }, []);
 
@@ -391,7 +427,7 @@ export default function CampaignPage() {
       setForm((f) => ({
         ...f,
         opensAt: vnToLocal(saved.opensAt),
-        closesAt: vnToLocal(saved.closesAt),
+        closesAt: vnToLocal(saved.closesAt)
       }));
       setSuccessMessage('Draft saved.');
     } catch (err) {
@@ -421,19 +457,17 @@ export default function CampaignPage() {
       setForm((f) => ({
         ...f,
         opensAt: vnToLocal(saved.opensAt),
-        closesAt: vnToLocal(saved.closesAt),
+        closesAt: vnToLocal(saved.closesAt)
       }));
 
       // Now publish
       const published = await request(`/api/campaigns/${saved.id}/publish`, {
         method: 'POST',
-        signal,
+        signal
       });
       setCampaignStatus(published.status);
       setSuccessMessage(
-        published.status === 'queued'
-          ? 'Campaign is queued — it will go live when the current campaign ends.'
-          : 'Campaign is published and accepting applications.'
+        published.status === 'queued' ? 'Campaign is queued — it will go live when the current campaign ends.' : 'Campaign is published and accepting applications.'
       );
     } catch (err) {
       if (err.name === 'AbortError') return;
@@ -453,57 +487,40 @@ export default function CampaignPage() {
 
   return (
     <>
-      {showPreview && (
-        <PreviewOverlay form={form} onClose={() => setShowPreview(false)} />
-      )}
+      {showPreview && <PreviewOverlay form={form} onClose={() => setShowPreview(false)} />}
 
       <section aria-labelledby="campaign-h1">
         {/* Page title + status */}
         <div className="campaign-page-title">
           <div className="campaign-status-bar">
-            {campaignStatus && (
-              <span className={`status-tag status-tag-${campaignStatus === 'draft' ? 'draft' : 'club'}`}>
-                {campaignStatus}
-              </span>
-            )}
+            {campaignStatus && <span className={`status-tag status-tag-${campaignStatus === 'draft' ? 'draft' : 'club'}`}>{campaignStatus}</span>}
           </div>
           <h1 id="campaign-h1">Create Recruitment Campaign</h1>
         </div>
 
         {/* Top actions */}
         <div className="campaign-top-actions">
-          <button
-            type="button"
-            className="button button-secondary"
-            onClick={() => setShowPreview(true)}
-            disabled={busy}
-          >
+          <button type="button" className="button button-secondary" onClick={() => setShowPreview(true)} disabled={busy}>
             Preview Campaign
           </button>
-          <button
-            type="button"
-            className="button button-secondary"
-            onClick={handleDraft}
-            disabled={busy || isPublished}
-          >
+          <button type="button" className="button button-secondary" onClick={handleDraft} disabled={busy || isPublished}>
             Save as Draft
           </button>
-          <button
-            type="button"
-            className="button button-primary"
-            onClick={handlePublish}
-            disabled={busy || isPublished}
-          >
+          <button type="button" className="button button-primary" onClick={handlePublish} disabled={busy || isPublished}>
             Publish Campaign
           </button>
         </div>
 
         {/* Global feedback */}
         {formError && (
-          <p className="form-message" role="alert">{formError}</p>
+          <p className="form-message" role="alert">
+            {formError}
+          </p>
         )}
         {successMessage && (
-          <p className="form-message-success" role="status">{successMessage}</p>
+          <p className="form-message-success" role="status">
+            {successMessage}
+          </p>
         )}
 
         {/* ── Section 1: Campaign details ── */}
@@ -516,7 +533,10 @@ export default function CampaignPage() {
           <div className="field-row field-row--name-host">
             <div className="field">
               <label htmlFor={nameId}>
-                Campaign name <span className="req" aria-hidden="true">*</span>
+                Campaign name{' '}
+                <span className="req" aria-hidden="true">
+                  *
+                </span>
               </label>
               <input
                 id={nameId}
@@ -528,21 +548,19 @@ export default function CampaignPage() {
                 aria-describedby={fieldErrors.name ? nameErrId : undefined}
               />
               {fieldErrors.name && (
-                <p id={nameErrId} className="field-error" role="alert">{fieldErrors.name}</p>
+                <p id={nameErrId} className="field-error" role="alert">
+                  {fieldErrors.name}
+                </p>
               )}
             </div>
 
             <div className="field">
               <label htmlFor={clubId}>Host club</label>
-              <input
-                id={clubId}
-                type="text"
-                value={form.club}
-                onChange={(e) => setField('club', e.target.value)}
-                aria-describedby={fieldErrors.club ? clubErrId : undefined}
-              />
+              <input id={clubId} type="text" value={form.club} onChange={(e) => setField('club', e.target.value)} aria-describedby={fieldErrors.club ? clubErrId : undefined} />
               {fieldErrors.club && (
-                <p id={clubErrId} className="field-error" role="alert">{fieldErrors.club}</p>
+                <p id={clubErrId} className="field-error" role="alert">
+                  {fieldErrors.club}
+                </p>
               )}
             </div>
           </div>
@@ -558,7 +576,9 @@ export default function CampaignPage() {
                 aria-describedby={fieldErrors.description ? descErrId : undefined}
               />
               {fieldErrors.description && (
-                <p id={descErrId} className="field-error" role="alert">{fieldErrors.description}</p>
+                <p id={descErrId} className="field-error" role="alert">
+                  {fieldErrors.description}
+                </p>
               )}
             </div>
           </div>
@@ -574,7 +594,9 @@ export default function CampaignPage() {
                 aria-describedby={fieldErrors.instructions ? instrErrId : undefined}
               />
               {fieldErrors.instructions && (
-                <p id={instrErrId} className="field-error" role="alert">{fieldErrors.instructions}</p>
+                <p id={instrErrId} className="field-error" role="alert">
+                  {fieldErrors.instructions}
+                </p>
               )}
             </div>
           </div>
@@ -598,7 +620,9 @@ export default function CampaignPage() {
                 aria-describedby={fieldErrors.opensAt ? opensErrId : undefined}
               />
               {fieldErrors.opensAt && (
-                <p id={opensErrId} className="field-error" role="alert">{fieldErrors.opensAt}</p>
+                <p id={opensErrId} className="field-error" role="alert">
+                  {fieldErrors.opensAt}
+                </p>
               )}
             </div>
 
@@ -612,7 +636,9 @@ export default function CampaignPage() {
                 aria-describedby={fieldErrors.closesAt ? closesErrId : undefined}
               />
               {fieldErrors.closesAt && (
-                <p id={closesErrId} className="field-error" role="alert">{fieldErrors.closesAt}</p>
+                <p id={closesErrId} className="field-error" role="alert">
+                  {fieldErrors.closesAt}
+                </p>
               )}
             </div>
           </div>
@@ -625,18 +651,15 @@ export default function CampaignPage() {
               <h2>3. Positions</h2>
               <p className="lead">At least one position is required to publish.</p>
             </div>
-            <button
-              type="button"
-              className="button button-secondary"
-              onClick={addPosition}
-              disabled={busy}
-            >
+            <button type="button" className="button button-secondary" onClick={addPosition} disabled={busy}>
               Add row
             </button>
           </div>
 
           {fieldErrors.positions && (
-            <p id={positionsErrId} className="field-error" role="alert">{fieldErrors.positions}</p>
+            <p id={positionsErrId} className="field-error" role="alert">
+              {fieldErrors.positions}
+            </p>
           )}
 
           {form.positions.map((pos, index) => (
@@ -654,28 +677,13 @@ export default function CampaignPage() {
 
         {/* Bottom actions (mirrors top) */}
         <div className="campaign-bottom-actions">
-          <button
-            type="button"
-            className="button button-secondary"
-            onClick={() => setShowPreview(true)}
-            disabled={busy}
-          >
+          <button type="button" className="button button-secondary" onClick={() => setShowPreview(true)} disabled={busy}>
             Preview Campaign
           </button>
-          <button
-            type="button"
-            className="button button-secondary"
-            onClick={handleDraft}
-            disabled={busy || isPublished}
-          >
+          <button type="button" className="button button-secondary" onClick={handleDraft} disabled={busy || isPublished}>
             Save as Draft
           </button>
-          <button
-            type="button"
-            className="button button-primary"
-            onClick={handlePublish}
-            disabled={busy || isPublished}
-          >
+          <button type="button" className="button button-primary" onClick={handlePublish} disabled={busy || isPublished}>
             Publish Campaign
           </button>
         </div>

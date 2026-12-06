@@ -6,13 +6,13 @@ const environment = {
   DATABASE_URL: process.env.DATABASE_URL,
   JWT_SECRET: 'test-jwt-secret',
   APP_TODAY: '2026-11-10',
-  CORS_ORIGIN: 'http://localhost:5173',
+  CORS_ORIGIN: 'http://localhost:5173'
 };
 
 const accounts = {
   executive: { email: 'exec@clubflow.test', password: 'exec-demo' },
   studentA: { email: 'studenta@clubflow.test', password: 'studenta-demo' },
-  interviewer: { email: 'int-content@clubflow.test', password: 'int-content-demo' },
+  interviewer: { email: 'int-content@clubflow.test', password: 'int-content-demo' }
 };
 
 const currentCampaign = {
@@ -32,7 +32,7 @@ const currentCampaign = {
       title: 'Content Team Specialist',
       quota: 3,
       description: 'Write engaging social media posts, press copy, and brainstorm thematic campaign narratives.',
-      requirements: 'Strong copywriting skills, familiarity with university channels, creative storytelling',
+      requirements: 'Strong copywriting skills, familiarity with university channels, creative storytelling'
     },
     {
       id: 'p-events',
@@ -40,7 +40,7 @@ const currentCampaign = {
       title: 'Event Operations Coordinator',
       quota: 5,
       description: 'Support on-ground logistics, venue booking coordination, and stage management during events.',
-      requirements: 'Teamwork, problem-solving under pressure, on-site event coordination experience',
+      requirements: 'Teamwork, problem-solving under pressure, on-site event coordination experience'
     },
     {
       id: 'p-design',
@@ -48,17 +48,17 @@ const currentCampaign = {
       title: 'Media & Visual Designer',
       quota: 2,
       description: 'Produce poster designs, stage visuals, digital flyers, and assist with club event photography.',
-      requirements: 'Proficiency in Canva / Adobe Creative Suite, basic photography, visual design portfolio',
+      requirements: 'Proficiency in Canva / Adobe Creative Suite, basic photography, visual design portfolio'
     },
     {
       id: 'p-communications',
       department: 'Media & Communications',
       title: 'Communications Officer',
       quota: 2,
-      description: 'Write announcements, run the club\'s social channels and answer applicants\' questions.',
-      requirements: 'Clear writing, reliable replies, basic social-media experience.',
-    },
-  ],
+      description: "Write announcements, run the club's social channels and answer applicants' questions.",
+      requirements: 'Clear writing, reliable replies, basic social-media experience.'
+    }
+  ]
 };
 
 const completeDraft = {
@@ -68,7 +68,7 @@ const completeDraft = {
   instructions: currentCampaign.instructions,
   opensAt: currentCampaign.opensAt,
   closesAt: currentCampaign.closesAt,
-  positions: currentCampaign.positions,
+  positions: currentCampaign.positions
 };
 
 async function seededApi(t) {
@@ -118,7 +118,7 @@ test('R1 Executive creates a draft that is not the applicant current campaign', 
   const student = await tokenFor(api, accounts.studentA);
   const created = await api.post('/api/campaigns', {
     token: executive,
-    body: { name: 'SAB Recruitment 2026' },
+    body: { name: 'SAB Recruitment 2026' }
   });
 
   assert.equal(created.status, 201);
@@ -132,7 +132,7 @@ test('R1 Executive creates a draft that is not the applicant current campaign', 
     closesAt: null,
     status: 'draft',
     acceptingApplications: false,
-    positions: [],
+    positions: []
   });
 
   const applicantCurrent = await api.get('/api/campaigns/current', { token: student });
@@ -145,7 +145,7 @@ test('R1 refused publishes leave a non-current draft that can be corrected and p
   const executive = await tokenFor(api, accounts.executive);
   const created = await api.post('/api/campaigns', {
     token: executive,
-    body: { name: 'SAB Recruitment 2026' },
+    body: { name: 'SAB Recruitment 2026' }
   });
   assert.equal(created.status, 201);
   const campaignId = created.body.id;

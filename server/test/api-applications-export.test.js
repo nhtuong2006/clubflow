@@ -5,7 +5,7 @@ import { lockDb, resetDb, runSeed, startApi } from './helpers.js';
 const baseEnvironment = { DATABASE_URL: process.env.DATABASE_URL, JWT_SECRET: 'test-jwt-secret', CORS_ORIGIN: 'http://localhost:5173' };
 const accounts = {
   executive: { email: 'exec@clubflow.test', password: 'exec-demo' },
-  student: { email: 'studenta@clubflow.test', password: 'studenta-demo' },
+  student: { email: 'studenta@clubflow.test', password: 'studenta-demo' }
 };
 
 async function seededApi(t, today = '2026-11-18') {
@@ -25,13 +25,24 @@ async function tokenFor(api, account) {
   return response.body.token;
 }
 
-function pdf() { return new TextEncoder().encode('%PDF-1.7\napplication cv'); }
+function pdf() {
+  return new TextEncoder().encode('%PDF-1.7\napplication cv');
+}
 
 async function apply(api, token, studentId) {
-  return api.upload('/api/applications', { token, fields: {
-    campaignId: 'c-2026', positionId: 'p-events', studentId, studentEmail: 'studenta@clubflow.test',
-    phone: '0901234567', statement: 'I am passionate about event operations and would love to contribute to campus life logistics.', availability: '["s-1"]',
-  }, file: { name: 'cv.pdf', type: 'application/pdf', bytes: pdf() } });
+  return api.upload('/api/applications', {
+    token,
+    fields: {
+      campaignId: 'c-2026',
+      positionId: 'p-events',
+      studentId,
+      studentEmail: 'studenta@clubflow.test',
+      phone: '0901234567',
+      statement: 'I am passionate about event operations and would love to contribute to campus life logistics.',
+      availability: '["s-1"]'
+    },
+    file: { name: 'cv.pdf', type: 'application/pdf', bytes: pdf() }
+  });
 }
 
 async function exported(api, token, query = {}) {

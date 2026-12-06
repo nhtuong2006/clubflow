@@ -8,7 +8,7 @@ const environment = {
   DATABASE_URL: process.env.DATABASE_URL,
   JWT_SECRET: 'test-jwt-secret',
   APP_TODAY: '2026-11-18',
-  CORS_ORIGIN: allowedOrigin,
+  CORS_ORIGIN: allowedOrigin
 };
 const studentA = { email: 'studenta@clubflow.test', password: 'studenta-demo' };
 
@@ -37,11 +37,11 @@ test('S3 allows only the configured origin on health and login requests', async 
   const blockedHealth = await api.get('/api/health', { headers: { origin: attackerOrigin } });
   const allowedLogin = await api.post('/api/auth/login', {
     headers: { origin: allowedOrigin },
-    body: studentA,
+    body: studentA
   });
   const blockedLogin = await api.post('/api/auth/login', {
     headers: { origin: attackerOrigin },
-    body: studentA,
+    body: studentA
   });
 
   assert.equal(allowedHealth.status, 200);
@@ -61,11 +61,11 @@ test('S3 allows only the configured origin on login preflight', async (t) => {
   const headers = { 'access-control-request-method': 'POST' };
   const allowed = await fetch(`${api.baseUrl}/api/auth/login`, {
     method: 'OPTIONS',
-    headers: { ...headers, origin: allowedOrigin },
+    headers: { ...headers, origin: allowedOrigin }
   });
   const blocked = await fetch(`${api.baseUrl}/api/auth/login`, {
     method: 'OPTIONS',
-    headers: { ...headers, origin: attackerOrigin },
+    headers: { ...headers, origin: attackerOrigin }
   });
 
   const allowedHeaders = Object.fromEntries(allowed.headers);

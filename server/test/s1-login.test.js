@@ -7,14 +7,14 @@ const environment = {
   DATABASE_URL: process.env.DATABASE_URL,
   JWT_SECRET: 'test-jwt-secret',
   APP_TODAY: '2026-11-18',
-  CORS_ORIGIN: 'http://localhost:5173',
+  CORS_ORIGIN: 'http://localhost:5173'
 };
 const demoAccounts = [
   { email: 'exec@clubflow.test', password: 'exec-demo' },
   { email: 'studenta@clubflow.test', password: 'studenta-demo' },
   { email: 'studentb@clubflow.test', password: 'studentb-demo' },
   { email: 'int-content@clubflow.test', password: 'int-content-demo' },
-  { email: 'int-comms@clubflow.test', password: 'int-comms-demo' },
+  { email: 'int-comms@clubflow.test', password: 'int-comms-demo' }
 ];
 
 async function seededApi(t) {
@@ -37,7 +37,7 @@ test('S1 SQL text in sign-in fields is rejected while Student A can sign in', as
     { credentials: { email: sqlOr, password: sqlOr }, status: 400 },
     { credentials: { email: "studenta@clubflow.test' --", password: 'studenta-demo' }, status: 400 },
     { credentials: { email: dropTable, password: 'studenta-demo' }, status: 400 },
-    { credentials: { email: 'studenta@clubflow.test', password: dropTable }, status: 401 },
+    { credentials: { email: 'studenta@clubflow.test', password: dropTable }, status: 401 }
   ];
 
   for (const { credentials, status } of attempts) {
@@ -63,7 +63,7 @@ test('S1 SQL sign-in attempts leave all demo accounts and the users table intact
     { email: sqlOr, password: sqlOr },
     { email: "studenta@clubflow.test' --", password: 'studenta-demo' },
     { email: dropTable, password: 'studenta-demo' },
-    { email: 'studenta@clubflow.test', password: dropTable },
+    { email: 'studenta@clubflow.test', password: dropTable }
   ];
 
   const readUsers = async () => {

@@ -75,7 +75,7 @@ function summaryOf(entries) {
     unassigned: entries.filter((entry) => entry.status === 'unassigned').length,
     conflict: entries.filter((entry) => entry.status === 'conflict').length,
     confirmed: entries.filter((entry) => entry.status === 'confirmed').length,
-    total: entries.length,
+    total: entries.length
   };
 }
 
@@ -91,15 +91,12 @@ function publicEntry(entry) {
     start: entry.start,
     end: entry.end,
     status: entry.status,
-    reason: entry.reason,
+    reason: entry.reason
   };
 }
 
 async function loadCampaignSchedule(campaignId) {
-  const scheduleResult = await query(
-    'SELECT state, date, window_start, window_end, slot_duration FROM schedules WHERE campaign_id = $1',
-    [campaignId],
-  );
+  const scheduleResult = await query('SELECT state, date, window_start, window_end, slot_duration FROM schedules WHERE campaign_id = $1', [campaignId]);
   const scheduleRow = scheduleResult.rows[0];
   if (!scheduleRow) return undefined;
 
@@ -111,7 +108,7 @@ async function loadCampaignSchedule(campaignId) {
      JOIN applications a ON a.id = se.application_id
      WHERE se.campaign_id = $1
      ORDER BY se.id`,
-    [campaignId],
+    [campaignId]
   );
 
   const entries = entriesResult.rows.map((row) => ({
@@ -126,7 +123,7 @@ async function loadCampaignSchedule(campaignId) {
     end: row.end_time,
     status: row.status,
     reason: row.reason,
-    applicantUserId: row.applicant_user_id,
+    applicantUserId: row.applicant_user_id
   }));
 
   return {
@@ -137,7 +134,7 @@ async function loadCampaignSchedule(campaignId) {
     windowEnd: scheduleRow.window_end,
     slotDuration: scheduleRow.slot_duration,
     entries: entries.map(publicEntry),
-    summary: summaryOf(entries),
+    summary: summaryOf(entries)
   };
 }
 
@@ -192,7 +189,7 @@ router.post('/api/campaigns/:id/schedule/generate', authenticate, requireRole('e
     const setupResult = await query('SELECT slot_duration FROM setup_config WHERE campaign_id = $1', [campaignId]);
     if (setupResult.rows.length > 0 && setupResult.rows[0].slot_duration !== slotDuration) {
       throw apiError(400, 'VALIDATION', 'Please fix the invalid fields.', {
-        slotDuration: 'Slot duration must match the campaign setup.',
+        slotDuration: 'Slot duration must match the campaign setup.'
       });
     }
 
@@ -209,14 +206,8 @@ router.post('/api/campaigns/:id/schedule/generate', authenticate, requireRole('e
     );
 
     // Get interview setup: slots, rooms, interviewers
-    const slotsResult = await query(
-      'SELECT id, start_time, end_time FROM slots WHERE campaign_id = $1 ORDER BY start_time',
-      [campaignId]
-    );
-    const roomsResult = await query(
-      'SELECT room FROM setup_rooms WHERE campaign_id = $1',
-      [campaignId]
-    );
+    const slotsResult = await query('SELECT id, start_time, end_time FROM slots WHERE campaign_id = $1 ORDER BY start_time', [campaignId]);
+    const roomsResult = await query('SELECT room FROM setup_rooms WHERE campaign_id = $1', [campaignId]);
     const interviewersResult = await query(
       `SELECT DISTINCT ip.user_id, u.name, ip.position_id
        FROM interviewer_positions ip
@@ -224,10 +215,7 @@ router.post('/api/campaigns/:id/schedule/generate', authenticate, requireRole('e
        WHERE ip.campaign_id = $1`,
       [campaignId]
     );
-    const availabilityResult = await query(
-      'SELECT user_id, slot_id FROM interviewer_availability WHERE campaign_id = $1',
-      [campaignId]
-    );
+    const availabilityResult = await query('SELECT user_id, slot_id FROM interviewer_availability WHERE campaign_id = $1', [campaignId]);
 
     const slots = slotsResult.rows;
     const rooms = roomsResult.rows.map((row) => row.room);
@@ -238,7 +226,7 @@ router.post('/api/campaigns/:id/schedule/generate', authenticate, requireRole('e
       if (!interviewersByPosition[row.position_id]) {
         interviewersByPosition[row.position_id] = [];
       }
-      if (!interviewersByPosition[row.position_id].find(i => i.user_id === row.user_id)) {
+      if (!interviewersByPosition[row.position_id].find((i) => i.user_id === row.user_id)) {
         interviewersByPosition[row.position_id].push({ user_id: row.user_id, name: row.name });
       }
     }
@@ -278,7 +266,7 @@ router.post('/api/campaigns/:id/schedule/generate', authenticate, requireRole('e
           start: null,
           end: null,
           status: 'unassigned',
-          reason: 'No interviewer covers this position.',
+          reason: 'No interviewer covers this position.'
         });
         continue;
       }
@@ -290,9 +278,7 @@ router.post('/api/campaigns/:id/schedule/generate', authenticate, requireRole('e
         const interviewerSlots = interviewerAvailability[interviewer.user_id] || [];
 
         // Find common slots between applicant and interviewer
-        const commonSlots = slots.filter(slot =>
-          availability.includes(slot.id) && interviewerSlots.includes(slot.id)
-        );
+        const commonSlots = slots.filter((slot) => availability.includes(slot.id) && interviewerSlots.includes(slot.id));
 
         // Try each common slot
         for (const slot of commonSlots) {
@@ -329,7 +315,7 @@ router.post('/api/campaigns/:id/schedule/generate', authenticate, requireRole('e
               start: slot.start_time,
               end: slot.end_time,
               status: 'proposed',
-              reason: null,
+              reason: null
             });
 
             assigned = true;
@@ -356,7 +342,7 @@ router.post('/api/campaigns/:id/schedule/generate', authenticate, requireRole('e
           start: null,
           end: null,
           status: 'unassigned',
-          reason: 'No free slot matches both the applicant\'s availability and the interviewer\'s available slots.',
+          reason: "No free slot matches both the applicant's availability and the interviewer's available slots."
         });
       }
     }
@@ -368,10 +354,14 @@ router.post('/api/campaigns/:id/schedule/generate', authenticate, requireRole('e
     await query('DELETE FROM schedule_entries WHERE campaign_id = $1', [campaignId]);
     await query('DELETE FROM schedules WHERE campaign_id = $1', [campaignId]);
 
-    await query(
-      'INSERT INTO schedules (campaign_id, state, date, window_start, window_end, slot_duration) VALUES ($1, $2, $3, $4, $5, $6)',
-      [campaignId, 'draft', date, windowStart, windowEnd, slotDuration]
-    );
+    await query('INSERT INTO schedules (campaign_id, state, date, window_start, window_end, slot_duration) VALUES ($1, $2, $3, $4, $5, $6)', [
+      campaignId,
+      'draft',
+      date,
+      windowStart,
+      windowEnd,
+      slotDuration
+    ]);
 
     for (const entry of entries) {
       await query(
@@ -379,9 +369,18 @@ router.post('/api/campaigns/:id/schedule/generate', authenticate, requireRole('e
          (id, campaign_id, application_id, applicant_name, position_title, interviewer_id, interviewer_name, room, start_time, end_time, status, reason)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
         [
-          entry.id, campaignId, entry.applicationId, entry.applicantName, entry.positionTitle,
-          entry.interviewerId, entry.interviewerName, entry.room, entry.start, entry.end,
-          entry.status, entry.reason
+          entry.id,
+          campaignId,
+          entry.applicationId,
+          entry.applicantName,
+          entry.positionTitle,
+          entry.interviewerId,
+          entry.interviewerName,
+          entry.room,
+          entry.start,
+          entry.end,
+          entry.status,
+          entry.reason
         ]
       );
     }
@@ -394,7 +393,7 @@ router.post('/api/campaigns/:id/schedule/generate', authenticate, requireRole('e
       windowEnd,
       slotDuration,
       entries: entries.map(publicEntry),
-      summary: summaryOf(entries),
+      summary: summaryOf(entries)
     };
 
     response.status(200).json(schedule);
@@ -463,7 +462,7 @@ router.post('/api/campaigns/:id/schedule/confirm', authenticate, requireRole('ex
     const campaignResult = await query(
       `SELECT c.id, c.closes_at, c.status
        FROM campaigns c WHERE c.id = $1`,
-      [campaignId],
+      [campaignId]
     );
     if (campaignResult.rows.length === 0) {
       throw apiError(404, 'NOT_FOUND', `Campaign ${campaignId} was not found.`);
@@ -484,25 +483,19 @@ router.post('/api/campaigns/:id/schedule/confirm', authenticate, requireRole('ex
     // Precondition 1: campaign not accepting applications
     const { isAcceptingApplications } = await import('../campaign-state.js');
     const campaign = campaignResult.rows[0];
-    const { rows: campRows } = await query(
-      'SELECT opens_at, closes_at, status FROM campaigns WHERE id = $1',
-      [campaignId],
-    );
+    const { rows: campRows } = await query('SELECT opens_at, closes_at, status FROM campaigns WHERE id = $1', [campaignId]);
     const campRow = campRows[0];
     const accepting = isAcceptingApplications({
       status: campRow.status,
       opensAt: campRow.opens_at,
-      closesAt: campRow.closes_at,
+      closesAt: campRow.closes_at
     });
     if (accepting) {
       problems.push('the campaign is still accepting applications');
     }
 
     // Precondition 2: every application has a decision (none submitted)
-    const submittedResult = await query(
-      "SELECT id FROM applications WHERE campaign_id = $1 AND status = 'submitted'",
-      [campaignId],
-    );
+    const submittedResult = await query("SELECT id FROM applications WHERE campaign_id = $1 AND status = 'submitted'", [campaignId]);
     for (const row of submittedResult.rows) {
       problems.push(`${row.id} is still submitted`);
     }
@@ -513,7 +506,7 @@ router.post('/api/campaigns/:id/schedule/confirm', authenticate, requireRole('ex
        FROM schedule_entries se
        WHERE se.campaign_id = $1 AND se.status IN ('unassigned', 'conflict')
        ORDER BY se.id`,
-      [campaignId],
+      [campaignId]
     );
     for (const row of badEntriesResult.rows) {
       const statusLabel = row.status === 'conflict' ? 'Conflict' : 'Unassigned';
@@ -527,14 +520,8 @@ router.post('/api/campaigns/:id/schedule/confirm', authenticate, requireRole('ex
 
     // All conditions pass: set every entry to confirmed with reason null, and
     // set the schedule state to confirmed.
-    await query(
-      "UPDATE schedule_entries SET status = 'confirmed', reason = NULL WHERE campaign_id = $1",
-      [campaignId],
-    );
-    await query(
-      "UPDATE schedules SET state = 'confirmed' WHERE campaign_id = $1",
-      [campaignId],
-    );
+    await query("UPDATE schedule_entries SET status = 'confirmed', reason = NULL WHERE campaign_id = $1", [campaignId]);
+    await query("UPDATE schedules SET state = 'confirmed' WHERE campaign_id = $1", [campaignId]);
 
     const schedule = await loadCampaignSchedule(campaignId);
     response.status(200).json(schedule);
@@ -566,7 +553,7 @@ router.get('/api/campaigns/:id/schedule/export', authenticate, requireRole('exec
        FROM schedule_entries
        WHERE campaign_id = $1
        ORDER BY id`,
-      [campaignId],
+      [campaignId]
     );
 
     const header = 'entryId,applicationId,applicantName,positionTitle,interviewerName,room,start,end,status';
@@ -580,7 +567,7 @@ router.get('/api/campaigns/:id/schedule/export', authenticate, requireRole('exec
         row.room ?? '',
         row.start_time ?? '',
         row.end_time ?? '',
-        row.status,
+        row.status
       ];
       return fields.join(',');
     });
@@ -601,10 +588,7 @@ router.patch('/api/schedule/entries/:id', authenticate, requireRole('executive')
     const body = request.body ?? {};
 
     // Unknown entry id
-    const entryResult = await query(
-      'SELECT * FROM schedule_entries WHERE id = $1',
-      [entryId],
-    );
+    const entryResult = await query('SELECT * FROM schedule_entries WHERE id = $1', [entryId]);
     const stored = entryResult.rows[0];
     if (!stored) {
       throw apiError(404, 'NOT_FOUND', `Schedule entry ${entryId} was not found.`);
@@ -612,10 +596,7 @@ router.patch('/api/schedule/entries/:id', authenticate, requireRole('executive')
 
     const campaignId = stored.campaign_id;
 
-    const scheduleResult = await query(
-      'SELECT state FROM schedules WHERE campaign_id = $1',
-      [campaignId],
-    );
+    const scheduleResult = await query('SELECT state FROM schedules WHERE campaign_id = $1', [campaignId]);
     const scheduleRow = scheduleResult.rows[0];
     if (!scheduleRow) {
       throw apiError(404, 'NOT_FOUND', 'No schedule has been generated yet.');
@@ -625,25 +606,16 @@ router.patch('/api/schedule/entries/:id', authenticate, requireRole('executive')
     }
 
     // The application of the entry decides the position and the availability.
-    const applicationResult = await query(
-      'SELECT id, position_id, applicant_id, availability FROM applications WHERE id = $1',
-      [stored.application_id],
-    );
+    const applicationResult = await query('SELECT id, position_id, applicant_id, availability FROM applications WHERE id = $1', [stored.application_id]);
     const application = applicationResult.rows[0];
     if (!application) {
       throw apiError(404, 'NOT_FOUND', `Application ${stored.application_id} was not found.`);
     }
 
     // The interview setup of the campaign: slots, rooms, interviewer coverage.
-    const slotsResult = await query(
-      'SELECT id, start_time, end_time FROM slots WHERE campaign_id = $1 ORDER BY start_time',
-      [campaignId],
-    );
+    const slotsResult = await query('SELECT id, start_time, end_time FROM slots WHERE campaign_id = $1 ORDER BY start_time', [campaignId]);
     const slots = slotsResult.rows;
-    const roomsResult = await query(
-      'SELECT room FROM setup_rooms WHERE campaign_id = $1',
-      [campaignId],
-    );
+    const roomsResult = await query('SELECT room FROM setup_rooms WHERE campaign_id = $1', [campaignId]);
     const rooms = roomsResult.rows.map((row) => row.room);
 
     const fields = {};
@@ -666,11 +638,11 @@ router.patch('/api/schedule/entries/:id', authenticate, requireRole('executive')
            FROM users u
            JOIN interviewer_positions ip ON ip.user_id = u.id AND ip.campaign_id = $1
            WHERE u.id = $2 AND u.role = 'interviewer' AND ip.position_id = $3`,
-          [campaignId, value, application.position_id],
+          [campaignId, value, application.position_id]
         );
         const interviewer = interviewerResult.rows[0];
         if (!interviewer) {
-          fields.interviewerId = 'The interviewer is not assigned to the entry\'s position.';
+          fields.interviewerId = "The interviewer is not assigned to the entry's position.";
         } else {
           interviewerId = interviewer.id;
           interviewerName = interviewer.name;
@@ -679,9 +651,7 @@ router.patch('/api/schedule/entries/:id', authenticate, requireRole('executive')
       }
     }
 
-    const currentSlot = stored.start_time
-      ? slots.find((slot) => slot.start_time === stored.start_time)
-      : undefined;
+    const currentSlot = stored.start_time ? slots.find((slot) => slot.start_time === stored.start_time) : undefined;
 
     // slotId
     let start = stored.start_time;
@@ -696,21 +666,18 @@ router.patch('/api/schedule/entries/:id', authenticate, requireRole('executive')
       } else {
         const slot = slots.find((slot) => slot.id === value);
         if (!slot) {
-          fields.slotId = 'The slot is not part of this campaign\'s interview setup.';
+          fields.slotId = "The slot is not part of this campaign's interview setup.";
         } else {
           const applicantAvailability = JSON.parse(application.availability || '[]');
           if (!applicantAvailability.includes(value)) {
-            fields.slotId = 'The slot is not in the applicant\'s availability.';
+            fields.slotId = "The slot is not in the applicant's availability.";
           } else if (!interviewerId) {
             fields.slotId = 'The entry has no interviewer whose availability can be checked.';
           } else {
-            const availableResult = await query(
-              'SELECT slot_id FROM interviewer_availability WHERE campaign_id = $1 AND user_id = $2',
-              [campaignId, interviewerId],
-            );
+            const availableResult = await query('SELECT slot_id FROM interviewer_availability WHERE campaign_id = $1 AND user_id = $2', [campaignId, interviewerId]);
             const availableSlots = availableResult.rows.map((row) => row.slot_id);
             if (!availableSlots.includes(value)) {
-              fields.slotId = 'The slot is not in the interviewer\'s available slots.';
+              fields.slotId = "The slot is not in the interviewer's available slots.";
             } else {
               start = slot.start_time;
               end = slot.end_time;
@@ -721,13 +688,10 @@ router.patch('/api/schedule/entries/:id', authenticate, requireRole('executive')
     } else if (interviewerChanged && interviewerId && currentSlot && start) {
       // The interviewer changed and the entry keeps its slot: the kept slot
       // must be one the new interviewer declared.
-      const availableResult = await query(
-        'SELECT slot_id FROM interviewer_availability WHERE campaign_id = $1 AND user_id = $2',
-        [campaignId, interviewerId],
-      );
+      const availableResult = await query('SELECT slot_id FROM interviewer_availability WHERE campaign_id = $1 AND user_id = $2', [campaignId, interviewerId]);
       const availableSlots = availableResult.rows.map((row) => row.slot_id);
       if (!availableSlots.includes(currentSlot.id)) {
-        fields.interviewerId = 'The interviewer is not available for the entry\'s current slot.';
+        fields.interviewerId = "The interviewer is not available for the entry's current slot.";
       }
     }
 
@@ -757,7 +721,7 @@ router.patch('/api/schedule/entries/:id', authenticate, requireRole('executive')
       `UPDATE schedule_entries
        SET interviewer_id = $1, interviewer_name = $2, room = $3, start_time = $4, end_time = $5, reason = $6
        WHERE id = $7`,
-      [interviewerId, interviewerName, room, start, end, nextReason, entryId],
+      [interviewerId, interviewerName, room, start, end, nextReason, entryId]
     );
 
     // Recompute the statuses of every entry of this schedule.
@@ -769,7 +733,7 @@ router.patch('/api/schedule/entries/:id', authenticate, requireRole('executive')
        JOIN applications a ON a.id = se.application_id
        WHERE se.campaign_id = $1
        ORDER BY se.id`,
-      [campaignId],
+      [campaignId]
     );
     const entries = allResult.rows.map((row) => ({
       id: row.id,
@@ -783,16 +747,13 @@ router.patch('/api/schedule/entries/:id', authenticate, requireRole('executive')
       start: row.start_time,
       end: row.end_time,
       status: row.status,
-      reason: row.reason,
+      reason: row.reason
     }));
 
     recomputeEntryStatuses(entries);
 
     for (const entry of entries) {
-      await query(
-        'UPDATE schedule_entries SET status = $1, reason = $2 WHERE id = $3',
-        [entry.status, entry.reason, entry.id],
-      );
+      await query('UPDATE schedule_entries SET status = $1, reason = $2 WHERE id = $3', [entry.status, entry.reason, entry.id]);
     }
 
     const schedule = await loadCampaignSchedule(campaignId);
@@ -801,4 +762,3 @@ router.patch('/api/schedule/entries/:id', authenticate, requireRole('executive')
     next(error);
   }
 });
-

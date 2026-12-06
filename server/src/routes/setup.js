@@ -21,29 +21,20 @@ function isValidISODateTime(value) {
 
 async function getSetup(campaignId) {
   // Get slot duration
-  const configResult = await query(
-    'SELECT slot_duration FROM setup_config WHERE campaign_id = $1',
-    [campaignId]
-  );
+  const configResult = await query('SELECT slot_duration FROM setup_config WHERE campaign_id = $1', [campaignId]);
   const slotDuration = configResult.rows[0]?.slot_duration ?? null;
 
   // Get slots
-  const slotsResult = await query(
-    'SELECT id, start_time, end_time FROM slots WHERE campaign_id = $1 ORDER BY start_time',
-    [campaignId]
-  );
-  const slots = slotsResult.rows.map(row => ({
+  const slotsResult = await query('SELECT id, start_time, end_time FROM slots WHERE campaign_id = $1 ORDER BY start_time', [campaignId]);
+  const slots = slotsResult.rows.map((row) => ({
     id: row.id,
     start: row.start_time,
-    end: row.end_time,
+    end: row.end_time
   }));
 
   // Get rooms
-  const roomsResult = await query(
-    'SELECT room FROM setup_rooms WHERE campaign_id = $1 ORDER BY room',
-    [campaignId]
-  );
-  const rooms = roomsResult.rows.map(row => row.room);
+  const roomsResult = await query('SELECT room FROM setup_rooms WHERE campaign_id = $1 ORDER BY room', [campaignId]);
+  const rooms = roomsResult.rows.map((row) => row.room);
 
   // Get interviewers with positions and availability
   const interviewersResult = await query(
@@ -57,23 +48,17 @@ async function getSetup(campaignId) {
 
   const interviewers = [];
   for (const interviewer of interviewersResult.rows) {
-    const positionsResult = await query(
-      'SELECT position_id FROM interviewer_positions WHERE campaign_id = $1 AND user_id = $2',
-      [campaignId, interviewer.id]
-    );
-    const positions = positionsResult.rows.map(row => row.position_id);
+    const positionsResult = await query('SELECT position_id FROM interviewer_positions WHERE campaign_id = $1 AND user_id = $2', [campaignId, interviewer.id]);
+    const positions = positionsResult.rows.map((row) => row.position_id);
 
-    const availabilityResult = await query(
-      'SELECT slot_id FROM interviewer_availability WHERE campaign_id = $1 AND user_id = $2',
-      [campaignId, interviewer.id]
-    );
-    const availableSlots = availabilityResult.rows.map(row => row.slot_id);
+    const availabilityResult = await query('SELECT slot_id FROM interviewer_availability WHERE campaign_id = $1 AND user_id = $2', [campaignId, interviewer.id]);
+    const availableSlots = availabilityResult.rows.map((row) => row.slot_id);
 
     interviewers.push({
       userId: interviewer.id,
       name: interviewer.name,
       positions,
-      availableSlots,
+      availableSlots
     });
   }
 
@@ -82,7 +67,7 @@ async function getSetup(campaignId) {
     slotDuration,
     slots,
     rooms,
-    interviewers,
+    interviewers
   };
 }
 
@@ -93,10 +78,7 @@ router.get('/api/campaigns/:id/interview-setup', authenticate, requireRole('exec
     const campaignId = request.params.id;
 
     // Check if campaign exists
-    const campaignResult = await query(
-      'SELECT id FROM campaigns WHERE id = $1',
-      [campaignId]
-    );
+    const campaignResult = await query('SELECT id FROM campaigns WHERE id = $1', [campaignId]);
     if (!campaignResult.rows[0]) {
       throw apiError(404, 'NOT_FOUND', `Campaign ${campaignId} was not found.`);
     }
@@ -115,10 +97,7 @@ router.put('/api/campaigns/:id/interview-setup', authenticate, requireRole('exec
     const fields = {};
 
     // Check if campaign exists
-    const campaignResult = await query(
-      'SELECT id FROM campaigns WHERE id = $1',
-      [campaignId]
-    );
+    const campaignResult = await query('SELECT id FROM campaigns WHERE id = $1', [campaignId]);
     if (!campaignResult.rows[0]) {
       throw apiError(404, 'NOT_FOUND', `Campaign ${campaignId} was not found.`);
     }
@@ -162,7 +141,7 @@ router.put('/api/campaigns/:id/interview-setup', authenticate, requireRole('exec
     } else if (body.rooms.length === 0) {
       fields.rooms = 'At least one room is required.';
     } else {
-      const invalidRooms = body.rooms.filter(room => !VALID_ROOMS.includes(room));
+      const invalidRooms = body.rooms.filter((room) => !VALID_ROOMS.includes(room));
       if (invalidRooms.length > 0) {
         fields.rooms = 'All rooms must be from the fixed list.';
       }
@@ -179,10 +158,7 @@ router.put('/api/campaigns/:id/interview-setup', authenticate, requireRole('exec
         if (typeof interviewer.userId !== 'string' || interviewer.userId.length === 0) {
           fields[`interviewers[${i}].userId`] = 'User ID is required.';
         } else {
-          const userResult = await query(
-            "SELECT id FROM users WHERE id = $1 AND role = 'interviewer'",
-            [interviewer.userId]
-          );
+          const userResult = await query("SELECT id FROM users WHERE id = $1 AND role = 'interviewer'", [interviewer.userId]);
           if (!userResult.rows[0]) {
             throw apiError(404, 'NOT_FOUND', `User ${interviewer.userId} was not found or is not an interviewer.`);
           }
@@ -195,10 +171,7 @@ router.put('/api/campaigns/:id/interview-setup', authenticate, requireRole('exec
           fields[`interviewers[${i}].positions`] = 'At least one position is required.';
         } else {
           for (const positionId of interviewer.positions) {
-            const positionResult = await query(
-              'SELECT id FROM positions WHERE campaign_id = $1 AND id = $2',
-              [campaignId, positionId]
-            );
+            const positionResult = await query('SELECT id FROM positions WHERE campaign_id = $1 AND id = $2', [campaignId, positionId]);
             if (!positionResult.rows[0]) {
               fields[`interviewers[${i}].positions`] = `Position ${positionId} does not exist in this campaign.`;
               break;
@@ -212,7 +185,7 @@ router.put('/api/campaigns/:id/interview-setup', authenticate, requireRole('exec
         } else if (interviewer.availableSlots.length > 0) {
           // Validate that slot IDs reference slots from this request
           const validSlotIds = body.slots.map((_, index) => `s-${index + 1}`);
-          const invalidSlots = interviewer.availableSlots.filter(slotId => !validSlotIds.includes(slotId));
+          const invalidSlots = interviewer.availableSlots.filter((slotId) => !validSlotIds.includes(slotId));
           if (invalidSlots.length > 0) {
             fields[`interviewers[${i}].availableSlots`] = 'All slot IDs must be from this setup.';
           }
@@ -232,43 +205,28 @@ router.put('/api/campaigns/:id/interview-setup', authenticate, requireRole('exec
     await query('DELETE FROM setup_config WHERE campaign_id = $1', [campaignId]);
 
     // Insert setup config
-    await query(
-      'INSERT INTO setup_config (campaign_id, slot_duration) VALUES ($1, $2)',
-      [campaignId, body.slotDuration]
-    );
+    await query('INSERT INTO setup_config (campaign_id, slot_duration) VALUES ($1, $2)', [campaignId, body.slotDuration]);
 
     // Insert slots with assigned IDs
     for (let i = 0; i < body.slots.length; i++) {
       const slot = body.slots[i];
       const slotId = `s-${i + 1}`;
-      await query(
-        'INSERT INTO slots (id, campaign_id, start_time, end_time) VALUES ($1, $2, $3, $4)',
-        [slotId, campaignId, slot.start, slot.end]
-      );
+      await query('INSERT INTO slots (id, campaign_id, start_time, end_time) VALUES ($1, $2, $3, $4)', [slotId, campaignId, slot.start, slot.end]);
     }
 
     // Insert rooms
     for (const room of body.rooms) {
-      await query(
-        'INSERT INTO setup_rooms (campaign_id, room) VALUES ($1, $2)',
-        [campaignId, room]
-      );
+      await query('INSERT INTO setup_rooms (campaign_id, room) VALUES ($1, $2)', [campaignId, room]);
     }
 
     // Insert interviewer positions and availability
     for (const interviewer of body.interviewers) {
       for (const positionId of interviewer.positions) {
-        await query(
-          'INSERT INTO interviewer_positions (campaign_id, user_id, position_id) VALUES ($1, $2, $3)',
-          [campaignId, interviewer.userId, positionId]
-        );
+        await query('INSERT INTO interviewer_positions (campaign_id, user_id, position_id) VALUES ($1, $2, $3)', [campaignId, interviewer.userId, positionId]);
       }
 
       for (const slotId of interviewer.availableSlots) {
-        await query(
-          'INSERT INTO interviewer_availability (campaign_id, user_id, slot_id) VALUES ($1, $2, $3)',
-          [campaignId, interviewer.userId, slotId]
-        );
+        await query('INSERT INTO interviewer_availability (campaign_id, user_id, slot_id) VALUES ($1, $2, $3)', [campaignId, interviewer.userId, slotId]);
       }
     }
 
@@ -284,30 +242,21 @@ router.get('/api/campaigns/:id/slots', authenticate, requireRole('applicant', 'e
     const campaignId = request.params.id;
 
     // Check if campaign exists
-    const campaignResult = await query(
-      'SELECT id FROM campaigns WHERE id = $1',
-      [campaignId]
-    );
+    const campaignResult = await query('SELECT id FROM campaigns WHERE id = $1', [campaignId]);
     if (!campaignResult.rows[0]) {
       throw apiError(404, 'NOT_FOUND', `Campaign ${campaignId} was not found.`);
     }
 
     // Get slot duration
-    const configResult = await query(
-      'SELECT slot_duration FROM setup_config WHERE campaign_id = $1',
-      [campaignId]
-    );
+    const configResult = await query('SELECT slot_duration FROM setup_config WHERE campaign_id = $1', [campaignId]);
     const slotDuration = configResult.rows[0]?.slot_duration ?? null;
 
     // Get slots
-    const slotsResult = await query(
-      'SELECT id, start_time, end_time FROM slots WHERE campaign_id = $1 ORDER BY start_time',
-      [campaignId]
-    );
-    const slots = slotsResult.rows.map(row => ({
+    const slotsResult = await query('SELECT id, start_time, end_time FROM slots WHERE campaign_id = $1 ORDER BY start_time', [campaignId]);
+    const slots = slotsResult.rows.map((row) => ({
       id: row.id,
       start: row.start_time,
-      end: row.end_time,
+      end: row.end_time
     }));
 
     response.status(200).json({ slotDuration, slots });

@@ -8,7 +8,7 @@ import { useLoad } from '../components/useLoad';
 function formatDate(value) {
   return new Intl.DateTimeFormat('en-GB', {
     dateStyle: 'long',
-    timeZone: 'Asia/Ho_Chi_Minh',
+    timeZone: 'Asia/Ho_Chi_Minh'
   }).format(new Date(value));
 }
 
@@ -16,35 +16,32 @@ const QUICK_LINKS = [
   {
     to: '/executive/campaign',
     label: 'Campaign',
-    description: 'Create or edit the current recruitment campaign.',
+    description: 'Create or edit the current recruitment campaign.'
   },
   {
     to: '/executive/setup',
     label: 'Interview setup',
-    description: 'Assign interviewers, rooms and time slots.',
+    description: 'Assign interviewers, rooms and time slots.'
   },
   {
     to: '/executive/applications',
     label: 'Applications',
-    description: 'Review, shortlist and reject candidate applications.',
+    description: 'Review, shortlist and reject candidate applications.'
   },
   {
     to: '/executive/schedule',
     label: 'Interview schedule',
-    description: 'Generate, edit and confirm the interview timetable.',
+    description: 'Generate, edit and confirm the interview timetable.'
   },
   {
     to: '/executive/results',
     label: 'Results',
-    description: 'Set pass or fail per applicant and publish results.',
-  },
+    description: 'Set pass or fail per applicant and publish results.'
+  }
 ];
 
 export default function ExecutiveHome() {
-  const fetchCampaign = useCallback(
-    (signal) => request('/api/campaigns/current', { signal }),
-    []
-  );
+  const fetchCampaign = useCallback((signal) => request('/api/campaigns/current', { signal }), []);
   const { status, data: campaign, error, reload } = useLoad(fetchCampaign, []);
 
   if (status === 'loading') return <LoadingState message="Loading campaign…" />;
@@ -55,10 +52,7 @@ export default function ExecutiveHome() {
   if (status === 'empty') return <NoCampaign />;
 
   const positionCount = campaign.positions?.length ?? 0;
-  const totalQuota = (campaign.positions ?? []).reduce(
-    (sum, p) => sum + (p.quota ?? 0),
-    0
-  );
+  const totalQuota = (campaign.positions ?? []).reduce((sum, p) => sum + (p.quota ?? 0), 0);
 
   return (
     <section>
@@ -129,8 +123,7 @@ function NoCampaign() {
         </div>
       </div>
       <p className="exec-home-empty">
-        There is no campaign yet.{' '}
-        <Link to="/executive/campaign">Create one</Link>.
+        There is no campaign yet. <Link to="/executive/campaign">Create one</Link>.
       </p>
 
       <nav aria-label="Executive quick links">

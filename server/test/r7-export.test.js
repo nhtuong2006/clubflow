@@ -12,11 +12,11 @@ const openEnvironment = {
   DATABASE_URL: process.env.DATABASE_URL,
   JWT_SECRET: secret,
   APP_TODAY: '2026-11-10',
-  CORS_ORIGIN: 'http://localhost:5173',
+  CORS_ORIGIN: 'http://localhost:5173'
 };
 const closedEnvironment = {
   ...openEnvironment,
-  APP_TODAY: '2026-11-18',
+  APP_TODAY: '2026-11-18'
 };
 
 async function execToken(api) {
@@ -28,13 +28,9 @@ async function execToken(api) {
 async function decide(api, token, applicationId, status) {
   const response = await api.post(`/api/applications/${applicationId}/decision`, {
     token,
-    body: { status },
+    body: { status }
   });
-  assert.equal(
-    response.status,
-    200,
-    `deciding ${applicationId} (${status}) failed: ${JSON.stringify(response.body)}`
-  );
+  assert.equal(response.status, 200, `deciding ${applicationId} (${status}) failed: ${JSON.stringify(response.body)}`);
 }
 
 function entryByApplication(schedule, applicationId) {
@@ -61,22 +57,22 @@ test('R7 the Executive exports the confirmed schedule as CSV', async (t) => {
       slots: [
         { start: '2026-11-20T09:00:00+07:00', end: '2026-11-20T09:20:00+07:00' },
         { start: '2026-11-20T09:20:00+07:00', end: '2026-11-20T09:40:00+07:00' },
-        { start: '2026-11-20T09:40:00+07:00', end: '2026-11-20T10:00:00+07:00' },
+        { start: '2026-11-20T09:40:00+07:00', end: '2026-11-20T10:00:00+07:00' }
       ],
       rooms: ['Room A-101', 'Room B-202'],
       interviewers: [
         {
           userId: 'u-int-content',
           positions: ['p-content', 'p-design', 'p-events'],
-          availableSlots: ['s-1', 's-2'],
+          availableSlots: ['s-1', 's-2']
         },
         {
           userId: 'u-int-comms',
           positions: ['p-communications'],
-          availableSlots: ['s-1', 's-2', 's-3'],
-        },
-      ],
-    },
+          availableSlots: ['s-1', 's-2', 's-3']
+        }
+      ]
+    }
   });
   assert.equal(setup.status, 200, JSON.stringify(setup.body));
 
@@ -93,8 +89,8 @@ test('R7 the Executive exports the confirmed schedule as CSV', async (t) => {
       date: '2026-11-20',
       windowStart: '09:00',
       windowEnd: '12:00',
-      slotDuration: 20,
-    },
+      slotDuration: 20
+    }
   });
   assert.equal(generate.status, 200, `generate failed: ${JSON.stringify(generate.body)}`);
 
@@ -107,7 +103,7 @@ test('R7 the Executive exports the confirmed schedule as CSV', async (t) => {
 
   const resolve = await api.patch(`/api/schedule/entries/${a02Entry.id}`, {
     token,
-    body: { slotId: 's-3', room: 'Room B-202' },
+    body: { slotId: 's-3', room: 'Room B-202' }
   });
   assert.equal(resolve.status, 200, JSON.stringify(resolve.body));
   assert.equal(entryByApplication(resolve.body, 'A01').status, 'proposed');
@@ -140,7 +136,7 @@ test('R7 the Executive exports the confirmed schedule as CSV', async (t) => {
 
   // Student A: 403.
   const asStudent = await closedApi.get('/api/campaigns/c-2026/schedule/export', {
-    token: studentA.body.token,
+    token: studentA.body.token
   });
   assert.equal(asStudent.status, 403, `studentA: ${JSON.stringify(asStudent.body)}`);
   assert.equal(asStudent.body.error.code, 'FORBIDDEN');
@@ -150,10 +146,7 @@ test('R7 the Executive exports the confirmed schedule as CSV', async (t) => {
   assert.equal(exported.status, 200, `export: ${JSON.stringify(exported.body)}`);
 
   const contentType = exported.headers['content-type'] ?? '';
-  assert.ok(
-    contentType.includes('text/csv'),
-    `content-type is not text/csv: ${contentType}`
-  );
+  assert.ok(contentType.includes('text/csv'), `content-type is not text/csv: ${contentType}`);
 
   const csv = exported.body.toString('utf8');
 
@@ -166,11 +159,7 @@ test('R7 the Executive exports the confirmed schedule as CSV', async (t) => {
   assert.equal(lines.length, 3, `the CSV has ${lines.length} lines, expected header + 2 entries`);
 
   // The header row exactly as the contract says.
-  assert.equal(
-    lines[0],
-    'entryId,applicationId,applicantName,positionTitle,interviewerName,room,start,end,status',
-    `header row: ${lines[0]}`
-  );
+  assert.equal(lines[0], 'entryId,applicationId,applicantName,positionTitle,interviewerName,room,start,end,status', `header row: ${lines[0]}`);
 
   const rows = lines.slice(1).map((line) => line.split(','));
   assert.equal(rows.length, 2, `the CSV has ${rows.length} data rows, expected one per entry`);
