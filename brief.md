@@ -1317,3 +1317,26 @@ Make `npm run lint` pass. Never turn a rule off, never lower a rule to a warning
 Fix in this order. (1) Delete the existing `eslint-disable` comment for `react-hooks/exhaustive-deps` in `ApplicationsPage.jsx`; that plugin is not configured, so the comment does nothing. (2) The only allowed change of the lint configuration is two options of `no-unused-vars` in `eslint.config.js`: `argsIgnorePattern: '^_'` (Express recognizes an error handler by its four parameters, so the unused `_next` in `app.js` must stay) and `ignoreRestSiblings: true`, and only if the unused names in the two test files are siblings of a rest element; keep every other option as it is. (3) Fix the rest in the code with no change of behavior: remove the unused import `isScheduleConfirmed`; remove the unused variable `campaign` in `schedule.js` but keep the call that produces it if the call can throw or has an effect; replace the assignment to the `catch` parameter in `applications.js` with a new variable; remove or restructure the unused `id` and `_departmentName` in `seed/core.js`; in the tests, remove an unused name only if it is not an assertion. The seed must give the same data as before.
 
 Done means: `npm run lint` exits with 0; `npm run format:check` exits with 0 (run `npm run format` only on the files you changed); `npm test` at the root still shows 129 tests with 0 failures; `git status` shows only the files above; `git --no-pager diff -- server/test` shows no changed assertion; I send `git --no-pager diff --stat` and the list of lines you changed in `eslint.config.js`. Say in your answer, for each of the 11 errors, how you fixed it and anything you interpreted.
+
+### Prompt T33 — rules file: the three gates and the rule against weakening them
+
+Read `brief.md`, `CLAUDE.md`, the root `package.json`, `eslint.config.js`, `.prettierrc.json` and `.github/workflows/ci.yml`. Work only in `CLAUDE.md`.
+
+Add the gates to the rules file; change nothing else in it. If a command named below does not exist in the files you read, or a line here is not clear, stop and ask me.
+
+Changes. (1) Change the title on line 1 to `# CLAUDE.md — rules for the assistant (PA#3 front end, PA#4 server, PA#5 gates)`. (2) After the `## Server (PA#4)` section and before its `Never:` list, nothing moves; add a new section `## Gates (PA#5)` at the end of the file, after the `Never:` list of the server, with exactly this content:
+
+```
+## Gates (PA#5)
+
+Three gates, one command each from the repository root; CI (`.github/workflows/ci.yml`, one job each) runs the same commands on every push.
+- Formatter: `npm run format:check` (Prettier; `npm run format` writes the fix).
+- Linter: `npm run lint` (ESLint, flat config in `eslint.config.js`).
+- Tests: `npm test` (the `server/` tests with node:test; needs PostgreSQL 17 and a database whose name ends with `_test` in DATABASE_URL).
+Fresh copy: `npm ci --ignore-scripts` at the root and in `server/`.
+Done for the server means: the three gates pass, `npm run seed` then `npm start` answer, and `node tools/contract-check.mjs --base http://localhost:3001 --repo . --only <file>` shows no FAIL for each `docs/api/` file you touched, on a fresh seed with APP_TODAY=2026-11-14.
+Before you say a task is done, run the three gates and report each exit code. A failing gate means the task is not done.
+Never make a gate pass by weakening it: no `eslint-disable` comment, no rule turned off or lowered to a warning, no `.skip`, no deleted or loosened assertion, no CI step that cannot fail. If a rule option must change, change one option and put the reason in the commit message and in `HARNESS.md`.
+```
+
+Done means: `git status` shows only `CLAUDE.md`; `git --no-pager diff -- CLAUDE.md` shows only the new title line and the new section; every script named in the new section exists in the root `package.json`. Say in your answer anything you interpreted.
