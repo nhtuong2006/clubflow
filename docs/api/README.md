@@ -80,6 +80,7 @@ it; anyone else gets `403`. "Signed in" means any role, with a valid token.
 | `PUT` | `/api/applications/:id/result` | Executive | Records Pass or Fail for one application | [06-assessments.md](./06-assessments.md) |
 | `POST` | `/api/campaigns/:id/results/publish` | Executive | Publishes the recorded results and notifies the applicants | [06-assessments.md](./06-assessments.md) |
 | `GET` | `/api/notifications` | Applicant | The in-app notifications of the caller | [06-assessments.md](./06-assessments.md) |
+| `PATCH` | `/api/notifications/:id/read` | Applicant | Marks one of the caller's notifications as read | [06-assessments.md](./06-assessments.md) |
 
 Rows with a fixed word in the path (`mine`, `stats`, `export`) come before the
 row with `:id`, so a checker reading this table top to bottom matches them
@@ -161,3 +162,5 @@ that refuse it).
 - 2026-12-03 — 01-auth: added the table of demo accounts with the e-mail and password of exec, studentB, int-content and int-comms (Student A was already in the examples). studentB (`u-studentb`, `studentb@clubflow.test` / `studentb-demo`) is new and exists only on the server. Why: the server seed and the sign-in tests need the credentials of all five accounts, and the contract gave only Student A's.
 - 2026-12-04 — 02-campaigns: the examples assume that the server's today (`APP_TODAY`) is inside the campaign window, for example 2026-11-10. With `APP_TODAY=2026-11-18` the seeded campaign `c-2026` (2026-11-02 to 2026-11-15) is closed and `acceptingApplications` is `false`. Why: the server decides `acceptingApplications` from the date; the examples did not say which date they assume.
 - 2026-12-06 — 05-schedule, 06-assessments: the examples assume that the server's today (`APP_TODAY`) is 2026-11-14: the campaign `c-2026` is open before the example that moves `closesAt` to 2026-11-14 and closed after it. Why: the examples close the campaign with a PUT, the server decides `acceptingApplications` from the date, and the examples did not say which date they assume.
+
+- 2026-12-06: Notifications have a `read` field (false until marked), and `PATCH /api/notifications/:id/read` lets an Applicant mark one of their own notifications as read. Why: the Applicant must be able to clear a notification; this is the feature outside the brief of PA#6 (B5).

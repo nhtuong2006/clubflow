@@ -826,8 +826,9 @@ parameters.
 
 **Success — `200 OK`:** `{ "items": [...] }`, containing only the caller's
 notifications, newest first. Each item has `id`, `applicationId`, `message`,
-and `createdAt`. Before results are published, the answer is `{ "items": [] }`.
-The message names the position and the published result.
+`read` (a boolean: `false` until the Applicant marks the notification as
+read), and `createdAt`. Before results are published, the answer is
+`{ "items": [] }`. The message names the position and the published result.
 
 **Errors:**
 
@@ -1082,18 +1083,21 @@ Content-Type: application/json
       "id": "n-03",
       "applicationId": "A25",
       "message": "Your result for Event Operations Coordinator is Pass.",
+      "read": false,
       "createdAt": "2026-11-20T12:00:02+07:00"
     },
     {
       "id": "n-02",
       "applicationId": "A02",
       "message": "Your result for Communications Officer is Fail.",
+      "read": false,
       "createdAt": "2026-11-20T12:00:01+07:00"
     },
     {
       "id": "n-01",
       "applicationId": "A01",
       "message": "Your result for Content Team Specialist is Pass.",
+      "read": false,
       "createdAt": "2026-11-20T12:00:00+07:00"
     }
   ]
@@ -1158,7 +1162,84 @@ Content-Type: application/json
   ]
 }
 ```
+## `PATCH /api/notifications/:id/read`
 
+**Who may call it:** Applicant only, for their own notifications.
+
+**Path and query:** `/api/notifications/:id/read`, where `id` is the notification id; no query parameters.
+
+**Request body:** none.
+
+The notification is marked as read. Calling it again for a notification that is already read changes nothing and answers `200`.
+
+**Success — `200 OK`:** the notification object, with `read` `true`.
+
+**Errors:**
+
+| Status | `error.code` | When |
+|---|---|---|
+| `401` | `UNAUTHENTICATED` | No token or token unknown. |
+| `403` | `FORBIDDEN` | The signed-in user is not an Applicant, or the notification belongs to another Applicant. |
+| `404` | `NOT_FOUND` | `id` does not identify a notification. |
+| `500` | `INTERNAL` | Unexpected server error. |
+
+Example — Student A marks the first notification of the example above as read (copy its `id`, `applicationId`, `message` and `createdAt` from that example):
+
+```http
+PATCH /api/notifications/n-03/read
+Authorization: Bearer {{token:studentA}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "id": "n-03",
+  "applicationId": "A25",
+  "message": "Your result for Event Operations Coordinator is Pass.",
+  "read": true,
+  "createdAt": "2026-11-20T12:00:02+07:00"
+}
+```
+
+Example — an Interviewer may not mark a notification:
+
+```http
+PATCH /api/notifications/n-03/read
+Authorization: Bearer {{token:int-content}}
+```
+
+```http
+HTTP/1.1 403 Forbidden
+Content-Type: application/json
+
+{
+  "error": {
+    "code": "FORBIDDEN",
+    "message": "You are not allowed to do that."
+  }
+}
+```
+
+Example — an unknown notification:
+
+```http
+PATCH /api/notifications/n-unknown/read
+Authorization: Bearer {{token:studentA}}
+```
+
+```http
+HTTP/1.1 404 Not Found
+Content-Type: application/json
+
+{
+  "error": {
+    "code": "NOT_FOUND",
+    "message": "Notification n-unknown was not found."
+  }
+}
+```
 ## Changes
 
 - 2026-11-29: The mock sends `assessment` and `resultPublished` in every Executive view of an application, which this file defines and the first mock left out (commit 1d1f7f0). (recorded 2026-11-29)
@@ -1166,3 +1247,5 @@ Content-Type: application/json
 - 2026-12-04: Added setup requests at the top so the file runs on a fresh seed.
 
 - 2026-12-06: The answers of the setup examples show only the fields the example is about and end with `…`, as the README allows; the server answers with the full object. Why: contract-check reported the extra fields of the full object as differences.
+
+- 2026-12-06: Notifications have a `read` field (false until marked), and `PATCH /api/notifications/:id/read` lets an Applicant mark one of their own notifications as read. Why: the Applicant must be able to clear a notification; this is the feature outside the brief of PA#6 (B5).
