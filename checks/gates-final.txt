@@ -1,0 +1,43 @@
+ClubFlow PA#4+PA#5 — final gate results
+
+Date: 2026-12-06
+
+Commit: bece6b0
+
+Gate 1 — npm ci --ignore-scripts (server/)
+
+  Result: pass
+
+  Node: v24.14.0
+
+  Packages installed: 105 packages, 0 vulnerabilities
+
+Gate 2 — npm test (server/, empty clubflow_test)
+
+  Result: pass
+
+  tests: 129  pass: 129  fail: 0  duration_ms: 183986.9
+
+Gate 3 — npm run format:check
+
+  Result: pass
+
+Gate 4 — npm run lint
+
+  Result: pass
+
+Gate 5 — contract-check per file (checks/run-contract-perfile.ps1)
+
+  01-auth:          6/6   0 FAIL
+
+  02-campaigns:    11/11  0 FAIL
+
+  03-setup:         7/7   0 FAIL
+
+  04-applications: 18/18  0 FAIL
+
+  05-schedule:     20/20  0 FAIL
+
+  06-assessments:  33/33  0 FAIL
+
+  Total: 95/95, 0 FAIL

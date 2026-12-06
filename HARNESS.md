@@ -49,11 +49,31 @@ CI results are available at [GitHub Actions](https://github.com/nhtuong2006/club
 
 ## 5. Self-review
 
-Written by Đào Duy Long
+### 5a. `npm test` suite time exceeded 5 minutes
+
+- Discovered: 2026-12-06, at the final common-run milestone, by measuring `duration_ms` for the first time on the full suite (baseline: 556 644 ms; goal: < 150 000 ms).
+- Root cause: `bcryptjs` cost 12 runs in every test. Each test spawns its own seed (5 hashes × ≈ 300 ms) and server process (1 dummy hash × ≈ 300 ms), giving ≈ 1.8 s fixed cost × 126 tests ≈ 556 s — before any request is made.
+- Fix (L14 red tests, L15 code): added `BCRYPT_ROUNDS` env var. Unset → 12 for production and `npm run seed`. `config.js` validates 4..14 and throws if the value is set to anything else. `helpers.js` defaults `startApi` and `runSeed` to `"4"` when neither the caller nor `process.env` provides the key; a caller that explicitly passes `undefined` deletes the key and receives no default (used by S6 test 2 to lock the cost-12 default). Result: 190 000 ms (66 % reduction). Goal of 120 000 ms not reached: remaining floor is Node child-process startup ≈ 1.5 s × 126 tests, not bcrypt.
+- Lesson: measure `duration_ms` after every new group of tests, not only at the full-suite milestone.
+
+### 5b. `npm ci --ignore-scripts` failed on a clean machine
+
+- Discovered: 2026-12-06, same milestone, after deleting `node_modules` and running `npm ci` as the milestone checklist requires.
+- Root cause: `server/package.json` declared `multer@2.0.2` but the committed `package-lock.json` resolved `multer@2.5.0`; they were out of sync in HEAD since the multer upgrade on 2026-12-03.
+- Fix: aligned `server/package.json` to `multer@2.5.0`. `npm audit` reports 0 vulnerabilities.
+- Lesson: run `npm ci --ignore-scripts` on a clean machine (delete `node_modules` first) at every milestone check; do not leave the lock file out of sync with `package.json`.
 
 ## 6. Human gates
 
-Written by Đào Duy Long
+All gates are run by Đào Duy Long, before `git tag final`.
+
+1. **Contract-check per file**: from the repository root, run
+   `powershell -NoProfile -ExecutionPolicy Bypass -File checks/run-contract-perfile.ps1`.
+   Verify the last output line for each file reads `0 FAIL line(s)`.
+2. **B5 UI smoke test**: seed `clubflow_test`, start the server, start the client (`npm run dev`), log in as `studenta@clubflow.test`, build the full state through `node tools/contract-check.mjs --only 06-assessments.md`, refresh `/applicant`, click "Mark as read" on one notification, verify the row changes to Read without a page reload, press F5 and verify it persists.
+3. **No-change check**: run `git diff --stat -- server/test docs/api` and verify the output is empty (no test file or contract file changed since the last reviewed commit).
+4. **Idempotent seed check**: run `npm run seed` twice on `clubflow` with `BCRYPT_ROUNDS` unset in the environment; verify both runs exit 0 and that demo-account `password_hash` values start with `$2b$12$`.
+5. **Cold-start demo**: clone the repository to a new directory, run `npm ci --ignore-scripts` at the root and in `server/`, create `clubflow` and `clubflow_test`, copy `server/.env.example` to `server/.env` and set `DATABASE_URL`, `JWT_SECRET` and `PORT`, run `npm run seed`, start the server and the client, and verify that all five demo accounts can sign in.
 
 ## 7. What we would change
 
