@@ -1096,3 +1096,18 @@ Rules:
 7. S1: every value goes into SQL as a parameter. `src/config.js` stays the only reader of `process.env`. No new dependency.
 
 Done means: `npm test` in `server/` passes the five new tests and no test that passed before turns red (above all the tests of R1 for drafts, of R2 and R3 for applying, and of R7); `git status` shows only files in `server/src/`; `git --no-pager diff --stat -- server/test docs/api server/src/seed` is empty. Say in your answer which test needed which part of the code, and anything in the contract you had to interpret.
+
+### Prompt T25 — red tests for B5 (an Applicant marks a notification as read)
+
+Read `brief.md`, `CLAUDE.md` (section "Server (PA#4)"), `docs/api/README.md`, `docs/api/06-assessments.md` (the sections `GET /api/notifications` and `PATCH /api/notifications/:id/read`, and their examples, which changed today), `server/test/helpers.js`, `server/test/r8-results.test.js` and `server/test/s4-results.test.js`. Work only in `server/test/`.
+
+Write tests only. Do not change `server/src/`, `docs/api/` or `helpers.js` (if you need a change, stop and tell me). Take every route, status and field from the contract; if it does not say what a test needs, stop and ask me. Test names start with `B5`, `S4` or `S1`. Each refusal is in the same test as a request that must succeed. Use `lockDb`, `resetDb`, `runSeed`, `startApi`; build the state (shortlisted applications, a confirmed schedule, recorded and published results) through the API the way `r8-results.test.js` does. Seeds must not be edited. No `.skip`, `.only`, `todo`.
+
+The contract changed: each item of `GET /api/notifications` now has `read` (false until marked). The existing assertions in `r8-results.test.js` that list the exact keys of a notification must be updated to the new list, and only those assertions; say in your answer which ones you changed.
+
+New file `test/b5-notification-read.test.js`:
+- B5 after publication every notification of Student A has `read` false; Student A marks the first one with `PATCH /api/notifications/:id/read` and gets 200 with the notification object (`read` true, the other fields as in the list); `GET /api/notifications` then shows that one `read` true and the others false; the same PATCH again gives 200 and the same object.
+- S4 Student B (another Applicant) gets 403 on Student A's notification and it stays unread when Student A reads the list; the Executive and an Interviewer get 403; no token gives 401; an id that does not exist gives 404; Student A's request in the same test gives 200.
+- S1 SQL text (`' OR '1'='1` and `'; DROP TABLE users; --`) as the notification id (URL-encoded) gives 404, never 200 and never 500; afterwards the tables are intact and Student A's list still has the same notifications.
+
+Done means: `npm test` in `server/` runs the new file and the changed assertions; the new tests fail at an assertion about the missing behaviour (not a missing token, an undefined value or a crash), none is skipped; `git status` shows only the new file and `r8-results.test.js` in `server/test/`; `git --no-pager diff --stat -- server/src docs/api server/test/helpers.js` is empty. In your answer give a table: each test, its first failing assertion message, and why the failure comes from the missing code and not from the test.
