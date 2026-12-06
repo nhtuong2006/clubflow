@@ -1859,3 +1859,19 @@ Changed: one line in `## Changes` (2026-12-06): the examples of 05-schedule and 
 Rejected: nothing.
 What went wrong: nothing. The README is a shared file, so I told Tường about the change before committing it.
 By hand: I added the line by hand and committed it on its own.
+
+### 2026-12-06 — Contract for B5: notifications have read, PATCH /api/notifications/:id/read (by hand)
+
+Tool: none
+
+Asked for: Nothing; I wrote this change in docs/api/ myself, before any test or code, as the process asks for a change of the contract.
+
+Kept: The rest of 06-assessments.md and README.md as they were.
+
+Changed: In docs/api/06-assessments.md the section GET /api/notifications now lists `read` (a boolean, false until the Applicant marks the notification as read) among the fields of an item, and the example with three notifications has "read": false in each item. A new section PATCH /api/notifications/:id/read is above the Changes of that file: Applicant only, for their own notifications, 200 with the notification (read true), the same answer when it is already read, 401, 403 (another role, or another Applicant's notification), 404, with three examples (Student A marks the first notification, an Interviewer gets 403, an unknown id gets 404). In docs/api/README.md the endpoint table has a new row for the PATCH, and both files have a line in Changes dated 2026-12-06.
+
+Rejected: Nothing.
+
+What went wrong: Nothing that I saw. The change makes the old example of three notifications and the old assertions of the tests of notifications out of date; I will update them in the red tests of the next request (Prompt T25) and not by hand.
+
+By hand: All of it. I told Long before I edited the two files.
