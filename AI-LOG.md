@@ -1540,6 +1540,38 @@ server/test/ and confirmed every test name is verbatim from the source.
 Tường will fill sections 1–4 and 6–9; both sections will be merged with
 git pull --rebase --autostash per the team's shared-file rule.
 
+### 2026-12-06 — BACKEND.md sections 1–4 and 6–9 (L18)
+
+Tool: Kiro (agentic session in the repository).
+
+Asked for: fill in sections 1–4 and 6–9 of BACKEND.md, replacing the eight
+<!-- section N: Tường --> placeholders with real content, without touching
+section 5 (written in L17). Sections: 1 Stack, 2 How to run, 3 Directory
+structure, 4 Database schema, 6 Authentication and authorisation, 7 Error
+handling, 8 CORS and security, 9 Seed and demo data. (Full prompt: brief.md,
+Prompt L18, committed before the task.)
+
+Kept: all nine sections as written. Section 5 verified unchanged (diff of
+server/, docs/, client/ is empty). One factual correction from the assistant:
+the prompt said "22 extra applicants at cost 4" but the actual count is 21 —
+u-studentb is one of the five demo accounts, so the non-demo extras hashed at
+cost 4 are u-studentc through u-studentw (21 users). The assistant documented
+the actual behaviour, which is correct.
+
+Changed: nothing by hand.
+
+Rejected: nothing.
+
+What went wrong: nothing that I saw.
+
+By hand: I read section 4 against server/schema/*.sql (columns, types,
+constraints and foreign keys match); I read section 9 against server/src/seed/
+core.js (21 extra applicants, 24 applications, sequence advanced to A25,
+BCRYPT_ROUNDS path). git status shows only BACKEND.md and brief.md;
+git --no-pager diff --stat -- server/ docs/ client/ is empty.
+Approximate word counts: §1 ~320, §2 ~420, §3 ~250, §4 ~720,
+§6 ~290, §7 ~290, §8 ~300, §9 ~390. Total BACKEND.md ~4300 words.
+
 ### Member B — Nguyễn Hữu Tường (24127584)
 
 ### 2026-12-02 — Draft of brief.md for PA#4
