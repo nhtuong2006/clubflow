@@ -1378,6 +1378,45 @@ Changed:
 By hand: npm test: 120 total, 120 pass, 0 fail, 0 skipped.
 git diff --stat -- server/src/seed docs/api: nothing.
 
+### 2026-12-06 — Red tests for S6: BCRYPT_ROUNDS (L14)
+
+Tool: Kiro (agentic session in the repository).
+
+Asked for: tests only, in a new file server/test/s6-bcrypt-rounds.test.js, for the
+new environment variable BCRYPT_ROUNDS (unset = the current cost 12; when set, an
+integer 4..14): a seed run with BCRYPT_ROUNDS=4 hashes the five demo accounts at
+cost 4 and every demo account still signs in; a seed run with the key deleted
+keeps cost 12; a server started with 3, 15, "abc" or "" refuses to start (non-zero
+exit, the error names BCRYPT_ROUNDS, /api/health never answers 200), each refusal
+paired with a server at BCRYPT_ROUNDS=4 that answers 200. (Full prompt: brief.md,
+Prompt L14, committed before the test was written.)
+
+Kept: the three tests as written. Test 2 deletes the key by passing
+BCRYPT_ROUNDS: undefined (the helpers filter undefined values out), not an empty
+string. Test 3 loops over the four bad values and asserts the non-zero exit and
+the error naming BCRYPT_ROUNDS on the exited branch, and the health status on the
+running branch.
+
+Changed: nothing by hand.
+
+Rejected: nothing.
+
+What went wrong: nothing in the tests. Test 2 passes at once because the current
+seed always uses cost 12 — this is intended: it locks the default so a later
+implementation cannot make 4 (or anything else) the fallback; recorded here per
+the brief. Tests 1 and 3 fail for the right reasons: test 1 because the seed
+ignores BCRYPT_ROUNDS (the hashes come out $2b$12$), test 3 because config.js
+never reads the variable and nothing refuses a bad value.
+
+By hand: I ran the file alone
+(node --env-file-if-exists=.env --test --test-concurrency=1
+test/s6-bcrypt-rounds.test.js): 3 tests, 1 pass (the default-locking test), 2
+fail, 0 skipped, no crashes; I read each first failing assertion (wrong hash
+prefix; server with BCRYPT_ROUNDS="3" still answering /api/health 200) and
+checked neither failure comes from a missing token or a database error;
+git diff --stat -- server/src docs/api server/test/helpers.js is empty.
+Baseline for the speed fix: tests 123, pass 123, duration_ms 556644.
+
 ### Member B — Nguyễn Hữu Tường (24127584)
 
 ### 2026-12-02 — Draft of brief.md for PA#4
