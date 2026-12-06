@@ -1,7 +1,7 @@
 import express from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { CORS_ORIGIN, JWT_SECRET } from './config.js';
+import { BCRYPT_ROUNDS, CORS_ORIGIN, JWT_SECRET } from './config.js';
 import { isAcceptingApplications } from './campaign-state.js';
 import { pool, query } from './db.js';
 import { authenticate, requireRole } from './middleware.js';
@@ -10,7 +10,7 @@ import { router as scheduleRouter } from './routes/schedule.js';
 import { router as applicationsRouter } from './routes/applications.js';
 import { router as assessmentsRouter } from './routes/assessments.js';
 
-const dummyPasswordHash = await bcrypt.hash('clubflow-dummy-password', 12);
+const dummyPasswordHash = await bcrypt.hash('clubflow-dummy-password', BCRYPT_ROUNDS);
 
 function apiError(status, code, message, fields) {
   const error = new Error(message);

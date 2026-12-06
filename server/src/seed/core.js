@@ -4,7 +4,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { seedApplications } from '../../../mock/data/applications.mjs';
-import { UPLOAD_DIR } from '../config.js';
+import { BCRYPT_ROUNDS, UPLOAD_DIR } from '../config.js';
 
 const defaultUploadDirectory = join(dirname(fileURLToPath(import.meta.url)), '..', 'uploads');
 const uploadDirectory = resolve(UPLOAD_DIR || defaultUploadDirectory);
@@ -53,7 +53,7 @@ export default async function seedCore(client) {
   await client.query('DELETE FROM campaigns WHERE id = $1', [campaign.id]);
   await client.query('DELETE FROM users WHERE id = ANY($1::text[])', [demoAccounts.map(({ id }) => id)]);
   for (const account of demoAccounts) {
-    const passwordHash = await bcrypt.hash(account.password, 12);
+    const passwordHash = await bcrypt.hash(account.password, BCRYPT_ROUNDS);
     await client.query(
       'INSERT INTO users (id, name, role, email, password_hash) VALUES ($1, $2, $3, $4, $5)',
       [account.id, account.name, account.role, account.email, passwordHash],

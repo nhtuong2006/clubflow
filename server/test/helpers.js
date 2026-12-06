@@ -50,6 +50,9 @@ async function request(baseUrl, method, path, options = {}) {
 }
 
 export async function startApi({ env = {} } = {}) {
+  if (env.BCRYPT_ROUNDS === undefined && !Object.hasOwn(env, 'BCRYPT_ROUNDS') && process.env.BCRYPT_ROUNDS === undefined) {
+    env = { ...env, BCRYPT_ROUNDS: '4' };
+  }
   const port = await freePort();
   const ownsUploadDirectory = !env.UPLOAD_DIR;
   const uploadDirectory = env.UPLOAD_DIR ?? await mkdtemp(join(tmpdir(), 'clubflow-upload-'));
@@ -168,6 +171,9 @@ export async function lockDb({ env = process.env } = {}) {
 }
 
 export async function runSeed({ env = process.env } = {}) {
+  if (env.BCRYPT_ROUNDS === undefined && !Object.hasOwn(env, 'BCRYPT_ROUNDS') && process.env.BCRYPT_ROUNDS === undefined) {
+    env = { ...env, BCRYPT_ROUNDS: '4' };
+  }
   return new Promise((resolve, reject) => {
     const child = spawn(process.execPath, ['src/seed/run.js'], {
       cwd: serverDirectory,
