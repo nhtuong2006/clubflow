@@ -2149,3 +2149,19 @@ Rejected: nothing.
 What went wrong: nothing observed.
 
 By hand: ran npm ci --ignore-scripts at the root and npm run format:check: it exits with a non-zero code and lists 63 files that need formatting, as intended, because no file has been formatted yet; git status showed only these five files and git diff --stat of server, client, docs and tools was empty.
+
+### 2026-12-06 — T30 linter gate (ESLint), configuration only
+
+Tool: Codex
+
+Asked for: Prompt T30 in brief.md (committed 2ad2ed5): the configuration of a linter and nothing else: ESLint in the root package.json at exact versions (eslint 9.39.5, @eslint/js 9.39.5, globals 17.14.0, eslint-plugin-react 7.37.5), a flat eslint.config.js (the recommended rules for every file, Node globals for server and tools, browser globals and JSX with react/jsx-uses-vars for client/src), the script lint on server/src, server/test, client/src and tools; no rule turned off, no eslint-disable comment, no source or test file changed.
+
+Kept: all of it, as the assistant wrote it: package.json, eslint.config.js and the package-lock.json that npm created.
+
+Changed: nothing; I committed the files as produced.
+
+Rejected: nothing.
+
+What went wrong: nothing in the configuration. The first run of npm run lint shows 11 errors in the existing code and no warning: 9 no-unused-vars (_next in server/src/app.js, isScheduleConfirmed and campaign in server/src/routes/schedule.js, id and _departmentName in server/src/seed/core.js, exp, iat and nbf in server/test/auth.test.js, acceptingApplications in server/test/r2-open.test.js), 1 no-ex-assign (server/src/routes/applications.js) and 1 report of an eslint-disable comment for a react-hooks rule that is not configured (client/src/pages/ApplicationsPage.jsx). I did not fix any of them in this request; they are fixed in later commits after the CI run that shows the gate red.
+
+By hand: ran npm ci --ignore-scripts at the root and npm run lint: it exits with a non-zero code and prints the 11 errors above, as intended; git status showed only the new files and git diff --stat of server, client, docs and tools was empty.
