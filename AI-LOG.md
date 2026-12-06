@@ -2245,3 +2245,19 @@ Rejected: nothing.
 What went wrong: nothing observed. The rule comes from the lint incident of T32: the assistant left npm run format:check failing and an eslint-disable comment for an unconfigured rule was already in the front-end code.
 
 By hand: checked that git status showed only CLAUDE.md, that the diff showed only the title and the new section, and that every script named in the section exists in the root package.json.
+
+### 2026-12-06 — T34 rules file: four lines from incidents
+
+Tool: Codex
+
+Asked for: Prompt T34 in brief.md (committed 7ff1ef2): add four lines to the Never list of the Server section of CLAUDE.md: commit package.json and package-lock.json together and prove it with a clean npm ci --ignore-scripts; no placeholder in .env.example for a variable that is not a secret, because the server must start from .env.example with only PORT, DATABASE_URL and JWT_SECRET set; read the first failing assertion before committing a red test; keep npm test under 150 seconds with a low password-hash cost in the tests and the default of 12 in production.
+
+Kept: all of it, as the assistant wrote it (commit 3154d8e, 4 lines added, 0 removed).
+
+Changed: nothing; I committed the file as produced.
+
+Rejected: nothing.
+
+What went wrong: nothing observed. The four lines come from real incidents: CI run #1 failing at npm ci because multer was 2.0.2 in package.json and 2.5.0 in the lock file (T31 and the by-hand fix), the server stopping at start with the placeholder BCRYPT_ROUNDS in .env.example (T27 and T28), the T20 tests that were red for the wrong reason (T22), and npm test taking 379 seconds before the password-hash cost was lowered in the tests.
+
+By hand: checked that git status showed only CLAUDE.md, that the diff showed only the four added lines, and that the file name s2-env-example-start.test.js exists in server/test.
