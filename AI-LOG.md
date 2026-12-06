@@ -2335,3 +2335,19 @@ Rejected: nothing.
 What went wrong: the first draft had cells that I had not checked yet; they were marked and filled only after I ran the checks.
 
 By hand: ran each check named in the report before writing its result, and searched the file for the marker of an unfinished cell (nothing left).
+
+### 2026-12-07 — Self-assessment report of PA#5
+
+Tool: Claude (chat, not the coding assistant)
+
+Asked for: a draft of SELF_ASSESSMENT_REPORT.md for PA#5 in the format of the template and the rubric, with evidence pointing at the gate files, the red and green commits, the CI runs and CLAUDE.md.
+
+Kept: the structure of the template, the evidence lines with the hashes and run numbers, and the sections What I did not manage and What I would do differently (commit 643df70).
+
+Changed: I set the total myself at 85 and not the 88 I first asked for, and I checked each cell against the gate output, the Actions page and the sections written by Long before keeping it.
+
+Rejected: the total of 88, which needed three criteria at the top of their range that I could not support.
+
+What went wrong: the first draft had cells that I had not checked yet; they were filled only after I ran the checks.
+
+By hand: ran each gate and read each CI run before writing its result, and searched the file for the marker of an unfinished cell (nothing left).
