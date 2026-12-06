@@ -741,6 +741,56 @@ each have only the placeholder comment; `git status` shows only `BACKEND.md`;
 `git --no-pager diff --stat -- server/ docs/ client/` is empty. Report the
 row count of Part A and the word count of Part B.
 
+### Prompt L18 — BACKEND.md sections 1–4 and 6–9
+
+Read `brief.md`, `CLAUDE.md` (Server section), `server/package.json`,
+`server/.env.example`, `server/src/config.js`, `server/src/server.js`,
+`server/src/app.js`, `server/src/db.js`, `server/src/middleware.js`,
+`server/src/campaign-state.js`, `server/src/schedule-state.js`,
+`server/src/seed/run.js`, `server/src/seed/core.js`,
+`server/schema/01-core.sql`, `server/schema/02-setup.sql`,
+`server/schema/03-schedule.sql`, and every file in `server/schema/` whose
+name starts with `04`. Also read `BACKEND.md` (section 5 is already written;
+do not change it). Work only in `BACKEND.md`.
+
+Fill in sections 1–4 and 6–9, replacing each `<!-- section N: Tường -->`
+comment with real content. Do not touch section 5.
+
+Section guidelines:
+1. **Stack** — Node version from `engines`, all npm dependencies with exact
+   versions from `package.json`, PostgreSQL version, reason each library was
+   chosen (no install script rule).
+2. **How to run** — exact commands in order: `npm ci --ignore-scripts`,
+   create `clubflow` and `clubflow_test` databases, `npm run seed`,
+   `npm start`, `npm test`; every variable in `.env.example` with its meaning;
+   the `BCRYPT_ROUNDS` special case (unset = 12 for production, test helpers
+   inject 4); `APP_TODAY` and why it controls `acceptingApplications`.
+3. **Directory structure** — annotated tree of `server/` to file level
+   (skip `node_modules` and `uploads`); one-line description per file/dir.
+4. **Database schema** — one sub-section per SQL file; for each table list
+   columns, types, constraints and foreign keys; call out the unique
+   constraints that enforce R3 (one application per applicant+position) and
+   R8 (one assessment per entry).
+6. **Authentication and authorisation** — `JWT_SECRET`, token lifetime ≤24 h,
+   `dummyPasswordHash` timing-safe login defence, `authenticate` and
+   `requireRole` middleware, role values, `BCRYPT_ROUNDS`.
+7. **Error handling** — `apiError` helper, error response shape (`code`,
+   `message`, `fields`), check order (401 → 403 → 404 → 400 → 409),
+   `LIMIT_FILE_SIZE` special case in the global handler.
+8. **CORS and security** — hand-written CORS middleware (`CORS_ORIGIN` exact
+   match, `Vary: Origin`, 204 preflight, no wildcard, no `cors` package),
+   S1 (parameterised queries, whitelist sort columns), S2 (startup check for
+   `JWT_SECRET` and `DATABASE_URL`).
+9. **Seed and demo data** — what `core.js` seeds (5 demo accounts: emails,
+   roles, bcrypt cost 12; 22 extra applicants at cost 4; 1 campaign c-2026;
+   24 applications A01–A24 with seeded CV files), idempotency guarantee,
+   `BCRYPT_ROUNDS=4` fast-test path.
+
+Done means: `BACKEND.md` has all nine numbered sections plus section 5
+unchanged; `git status` shows only `BACKEND.md` and `brief.md`; `git
+--no-pager diff --stat -- server/ docs/ client/` is empty. Report the
+approximate word count per section.
+
 ## Member B — Nguyễn Hữu Tường (24127584)
 
 ### Prompt T1 — server skeleton and test helper
