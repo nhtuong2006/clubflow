@@ -1267,3 +1267,13 @@ Add `server/test/s2-env-example-start.test.js` with these tests (names in Englis
 Change the existing S2 test minimally: where it requires every variable to be a placeholder, require it only for `JWT_SECRET` and `DATABASE_URL`; keep every other assertion of it. Say in your answer exactly which lines you changed and why (the rule above is the reason).
 
 Done means: only `server/test/` changed; `git --no-pager diff --stat -- server/src server/.env.example docs/api server/src/seed` is empty; run only the new file and the S2 file: the new tests are red, and say for each one the first failing assertion (tests 1 and 2 on a placeholder value, test 3 on the server stopping with a message that names `BCRYPT_ROUNDS` or an invalid `APP_TODAY`), and say whether any of them failed for another reason (a missing token, a database error, a port in use).
+
+### Prompt T28 — code: real values in `.env.example` for every variable that is not a secret
+
+Read `brief.md`, `CLAUDE.md` (section "Server (PA#4)"), `server/.env.example`, `server/src/config.js`, the code that uses `UPLOAD_DIR`, `.gitignore` and `server/.gitignore`, and the tests `server/test/s2-env-example-start.test.js` and the S2 test. Work only in `server/.env.example`, `.gitignore` or `server/.gitignore`, and `server/src/` where listed below.
+
+Make the tests pass. Do not change `server/test/`, `docs/api/`, the seed or the validation in `src/config.js` (the check of `BCRYPT_ROUNDS` stays as it is). If a test and the contract disagree, or something here is not clear, stop and ask me.
+
+Rules: `.env.example` keeps its comments and gives these values: `PORT=3001`, `DATABASE_URL=<database-url>`, `JWT_SECRET=<jwt-secret>`, `UPLOAD_DIR=./uploads`, `APP_TODAY=2026-11-14`, `CORS_ORIGIN=http://localhost:5173`, `BCRYPT_ROUNDS=12`; only the two secrets stay placeholders. `uploads/` inside `server/` is ignored by Git. The server creates the `UPLOAD_DIR` folder (and its parents) when it starts if it does not exist, in `src/` only if the code does not already do it; `src/config.js` stays the only reader of `process.env`; no new dependency; nothing else changes.
+
+Done means: `npm test` in `server/` passes the new tests and the S2 test and no test that passed before turns red; I send `tests`, `pass`, `fail` and `duration_ms` before and after; `git status` shows only the files above; `git --no-pager diff --stat -- server/test docs/api server/src/seed` is empty. Say in your answer which test needed which change and anything you interpreted.
