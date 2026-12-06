@@ -1,4 +1,4 @@
-# CLAUDE.md — rules for the assistant (PA#3 front end, PA#4 server)
+# CLAUDE.md — rules for the assistant (PA#3 front end, PA#4 server, PA#5 gates)
 
 Team: Đào Duy Long (24127443), Nguyễn Hữu Tường (24127584) · CSC13008 · 24KTPM1
 Product: ClubFlow, a club recruitment tool. Sources: `docs/clubflow-brief.pdf` (the brief), `docs/clubflow-business-spec.md` (rules BR-01 to BR-14), `FRONTEND.md` (routes, demo accounts, decisions).
@@ -111,3 +111,14 @@ Never:
 - edit, skip or loosen a test to make it pass, or change the seed or the contract to make something pass;
 - put a real student's CV or personal data in a prompt or in the seed;
 - add a package that has an install script.
+
+## Gates (PA#5)
+
+Three gates, one command each from the repository root; CI (`.github/workflows/ci.yml`, one job each) runs the same commands on every push.
+- Formatter: `npm run format:check` (Prettier; `npm run format` writes the fix).
+- Linter: `npm run lint` (ESLint, flat config in `eslint.config.js`).
+- Tests: `npm test` (the `server/` tests with node:test; needs PostgreSQL 17 and a database whose name ends with `_test` in DATABASE_URL).
+Fresh copy: `npm ci --ignore-scripts` at the root and in `server/`.
+Done for the server means: the three gates pass, `npm run seed` then `npm start` answer, and `node tools/contract-check.mjs --base http://localhost:3001 --repo . --only <file>` shows no FAIL for each `docs/api/` file you touched, on a fresh seed with APP_TODAY=2026-11-14.
+Before you say a task is done, run the three gates and report each exit code. A failing gate means the task is not done.
+Never make a gate pass by weakening it: no `eslint-disable` comment, no rule turned off or lowered to a warning, no `.skip`, no deleted or loosened assertion, no CI step that cannot fail. If a rule option must change, change one option and put the reason in the commit message and in `HARNESS.md`.
