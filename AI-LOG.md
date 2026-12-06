@@ -2101,3 +2101,19 @@ Rejected: Nothing.
 What went wrong: Nothing that I saw.
 
 By hand: I committed Prompt T26 before sending it, ran npm test in a clean window, and checked that git status showed only files in server/src and the new schema file and that the diff of server/test, docs/api and the seed was empty.
+
+### 2026-12-06 — T27 tests for starting from .env.example
+
+Tool: Codex
+
+Asked for: Prompt T27 in brief.md: tests only, in server/test/, for the rule that the grader copies .env.example to .env, sets only PORT, DATABASE_URL and JWT_SECRET and keeps every other value of the example: a new file s2-env-example-start.test.js, and a minimal change of the existing S2 test.
+
+Kept: the new test file with its tests for real non-secret values, APP_TODAY equal to 2026-11-14 and a direct node src/server.js start using only example values, the three grader overrides and PATH; the change in s2-secret.test.js that checks placeholders only for DATABASE_URL and JWT_SECRET, because the new rule requires every other variable to have a usable value.
+
+Changed: nothing
+
+Rejected: nothing
+
+What went wrong: I found the problem by running the server with an environment built from .env.example the way the grader does (BCRYPT_ROUNDS was "<integer-4-14>" and the server stopped with an error), after reading the grading steps in the assignment; no test started the server from .env.example before. The first test run is red for the intended reasons: PORT is still <port>, APP_TODAY is still <yyyy-mm-dd>, and seeding fails because BCRYPT_ROUNDS is still <integer-4-14>. The existing missing-secret S2 test still passes. The test that starts the server stops at the seed step, so its check of the 200 answer and acceptingApplications is not exercised until the code fix.
+
+By hand: reproduced the failure with a temporary env file outside the repository before writing the prompt; ran only the new file and the S2 file in a clean PowerShell window and read the first failing assertion of each test.
