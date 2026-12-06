@@ -13,7 +13,7 @@ There is no pre-commit hook. The gates run in separate CI jobs on every push and
 |---|---|---|---|---|---|---|---|
 | Formatter | Formatting of JavaScript, JSX and MJS in the server source/tests, client source and tools | Prettier | `npm run format:check` | CI job `format` | `2b3872b` | CI run #1 was red at `cc39e39`. | `839ddf7` |
 | Linter | Recommended JavaScript checks, Node/browser globals and JSX component usage | ESLint (flat config) | `npm run lint` | CI job `lint` | `1da655e` | CI run #1 was red at `cc39e39`. | `dc65140` |
-| Tests | Server API and security tests against PostgreSQL | `node:test` | `npm test` | CI job `test` | `cc39e39` | The red-test commit `726b44a` added the T27 environment-start tests. CI run #1 at `cc39e39` also failed in this job at `npm ci`: `multer` was 2.0.2 in `package.json` and 2.5.0 in the lock file. | `0179013` |
+| Tests | Server API and security tests against PostgreSQL | `node:test` | `npm test` | CI job `test` | `4d2c4a5` (test runner and helper); run in CI since `cc39e39` | The red-test commit `726b44a` added the T27 environment-start tests. CI run #1 at `cc39e39` also failed in this job at `npm ci`: `multer` was 2.0.2 in `package.json` and 2.5.0 in the lock file. | `0179013` |
 
 ## 3. How to run the gates
 
@@ -23,6 +23,7 @@ From a fresh copy, install dependencies without lifecycle scripts:
 npm ci --ignore-scripts
 cd server
 npm ci --ignore-scripts
+cd ..
 ```
 
 Run PostgreSQL 17 with a database named `clubflow_test`. Copy `server/.env.example` to `server/.env`; set `DATABASE_URL` to that test database and set a real `JWT_SECRET`. Keep every other value from the example file. From the repository root, run:
