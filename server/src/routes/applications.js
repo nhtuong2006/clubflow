@@ -48,6 +48,19 @@ const applicationFields = {
   interviewer: ['id', 'campaignId', 'positionId', 'positionTitle', 'applicantId', 'applicantName', 'studentId', 'statement', 'submittedAt', 'status'],
 };
 
+const notificationFields = ['id', 'applicationId', 'message', 'read', 'createdAt'];
+
+function notificationView(row) {
+  const values = {
+    id: row.id,
+    applicationId: row.application_id,
+    message: row.message,
+    read: row.read,
+    createdAt: row.created_at,
+  };
+  return Object.fromEntries(notificationFields.map((field) => [field, values[field]]));
+}
+
 function applicationDetailView(row, role, interview) {
   const values = {
     id: row.id, campaignId: row.campaign_id, positionId: row.position_id,
@@ -165,11 +178,28 @@ router.use(applicationsListRouter);
 router.get('/api/notifications', authenticate, requireRole('applicant'), async (request, response, next) => {
   try {
     const result = await query(
-      `SELECT id, application_id AS "applicationId", message, created_at AS "createdAt"
+      `SELECT id, application_id, message, read, created_at
        FROM notifications WHERE applicant_id = $1 ORDER BY created_at DESC, id DESC`,
       [request.user.id],
     );
-    response.json({ items: result.rows });
+    response.json({ items: result.rows.map(notificationView) });
+  } catch (error) { next(error); }
+});
+
+router.patch('/api/notifications/:id/read', authenticate, requireRole('applicant'), async (request, response, next) => {
+  try {
+    const found = await query(
+      'SELECT id, applicant_id, application_id, message, read, created_at FROM notifications WHERE id = $1',
+      [request.params.id],
+    );
+    const notification = found.rows[0];
+    if (!notification) throw apiError(404, 'NOT_FOUND', `Notification ${request.params.id} was not found.`);
+    if (notification.applicant_id !== request.user.id) throw apiError(403, 'FORBIDDEN', 'You are not allowed to do that.');
+    const updated = await query(
+      'UPDATE notifications SET read = TRUE WHERE id = $1 RETURNING id, application_id, message, read, created_at',
+      [notification.id],
+    );
+    response.json(notificationView(updated.rows[0]));
   } catch (error) { next(error); }
 });
 
