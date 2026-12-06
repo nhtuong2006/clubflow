@@ -25,6 +25,22 @@ export default function ApplicantHome() {
   const fetchNotifications = useCallback((signal) => request('/api/notifications', { signal }), []);
   const applications = useLoad(fetchApplications, []);
   const notifications = useLoad(fetchNotifications, []);
+  const [readUpdates, setReadUpdates] = useState({});
+  const [markingId, setMarkingId] = useState(null);
+  const [markError, setMarkError] = useState(null);
+
+  const markAsRead = async (notification) => {
+    setMarkingId(notification.id);
+    setMarkError(null);
+    try {
+      const updated = await request('/api/notifications/' + encodeURIComponent(notification.id) + '/read', { method: 'PATCH' });
+      setReadUpdates((previous) => ({ ...previous, [updated.id]: updated }));
+    } catch (error) {
+      setMarkError(error.message);
+    } finally {
+      setMarkingId(null);
+    }
+  };
 
   return <section>
     <div className="page-title"><div><h1>My applications</h1><p className="lead">Track each application, interview, and published result.</p></div></div>
@@ -57,15 +73,21 @@ export default function ApplicantHome() {
       {notifications.status === 'ready' && <div className="table-wrap" role="region" aria-label="Notifications table" tabIndex={0}>
         <table>
           <caption>Notifications</caption>
-          <thead><tr><th scope="col">ID</th><th scope="col">Application ID</th><th scope="col">Message</th><th scope="col">Created at</th></tr></thead>
-          <tbody>{notifications.data.items.map((notification) => <tr key={notification.id}>
+          <thead><tr><th scope="col">ID</th><th scope="col">Application ID</th><th scope="col">Message</th><th scope="col">Created at</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
+          <tbody>{notifications.data.items.map((fetched) => {
+            const notification = readUpdates[fetched.id] || fetched;
+            return <tr key={notification.id}>
             <td>{notification.id}</td>
             <td><Link to={`/applicant?open=${encodeURIComponent(notification.applicationId)}`}>{notification.applicationId}</Link></td>
             <td>{notification.message}</td>
             <td>{formatDateTime(notification.createdAt)}</td>
-          </tr>)}</tbody>
+            <td>{notification.read ? 'Read' : 'Unread'}</td>
+            <td>{notification.read ? null : <button type="button" onClick={() => markAsRead(notification)} disabled={markingId === notification.id} aria-label={'Mark notification ' + notification.id + ' as read'}>Mark as read</button>}</td>
+          </tr>;
+          })}</tbody>
         </table>
       </div>}
+      {markError && <p className="notifications-error" role="alert">{markError}</p>}
     </section>
   </section>;
 }

@@ -2314,3 +2314,7 @@ tr.is-open {
     grid-template-columns: repeat(3, 1fr);
   }
 }
+.notifications-error {
+  color: var(--color-danger);
+  margin-top: var(--space-2);
+}
