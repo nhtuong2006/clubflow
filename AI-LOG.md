@@ -1891,3 +1891,19 @@ Rejected: Nothing.
 What went wrong: Nothing that I saw. This time I read the first failing assertion of every test before committing, after the wrong-reason failures of T20 and T23.
 
 By hand: I wrote the contract change before this prompt (see the entry of the hand edit), committed Prompt T25 before sending it, and checked git status and the diff of server/src, docs/api and helpers.js (empty).
+
+### 2026-12-06 — Code for B5, an Applicant marks a notification as read (T26)
+
+Tool: Claude Sonnet 5.5, "Follow Prompt T26 in brief.md."
+
+Asked for: Code in server/src/ and a new schema file server/schema/04-notifications-read.sql so that GET /api/notifications shows read for each item and PATCH /api/notifications/:id/read marks a notification of the Applicant as read (200, the same answer when it is already read, 401, 403 for another role or another Applicant's notification, 404 for an unknown id), and so that the tests of T25 pass. No change in tests, docs/api, the existing schema files or the seed.
+
+Kept: [The code and the new schema file of the assistant as they were. Confirm.] [From its answer: where it stores the read state, and anything it interpreted.] npm test after it: all tests pass, with the B5, S4 and S1 tests of T25, the updated R8 test about notifications, and every test that passed before.
+
+Changed: Nothing by hand.
+
+Rejected: Nothing.
+
+What went wrong: Nothing that I saw.
+
+By hand: I committed Prompt T26 before sending it, ran npm test in a clean window, and checked that git status showed only files in server/src and the new schema file and that the diff of server/test, docs/api and the seed was empty.
