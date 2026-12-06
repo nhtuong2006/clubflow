@@ -670,6 +670,17 @@ Write three tests, each starting from `resetDb` on an empty `*_test` database:
 
 Done means: `node --env-file-if-exists=.env --test --test-concurrency=1 test/s6-bcrypt-rounds.test.js` runs; tests 1 and 3 fail at their own assertions (wrong hash prefix; server still running), test 2 may pass at once (say so), none fails on a missing token, a database error or a crash; none is skipped. `git status` shows only the new file; `git --no-pager diff --stat -- server/src docs/api server/test/helpers.js` is empty. In your answer give a table: each test, its first failing assertion, and why that failure comes from the missing code and not from the test.
 
+### Prompt L15 — code for S6: BCRYPT_ROUNDS, cheap hashes in tests
+
+Read `brief.md` (Prompt L14), `CLAUDE.md` (section "Server (PA#4)"), `server/src/config.js`, `server/src/seed/core.js`, `server/src/app.js`, `server/src/server.js`, `server/test/helpers.js` and `server/test/s6-bcrypt-rounds.test.js`. Work only in `server/src/`, `server/test/helpers.js` and, if the S2 test still passes with it, `server/.env.example`.
+
+1. `server/src/config.js`: read `BCRYPT_ROUNDS`. Unset means 12. Accept only an integer 4..14; anything else (including "" and "abc") makes the server and the seed throw an error whose message contains `BCRYPT_ROUNDS`.
+2. `server/src/seed/core.js` line 56 and `server/src/app.js` line 13 use that value instead of the literal 12. Keep line 63 of the seed (the random applicant hashes, cost 4).
+3. `server/test/helpers.js`: `startApi` and `runSeed` default `BCRYPT_ROUNDS` to "4" when neither the caller's env nor `process.env` gives it; an explicit value from the caller wins, and a caller that deletes the key (undefined) must get no default. Additive change only: no existing line is rewritten.
+4. Do not change any other test, any contract text, `.env`. Add `BCRYPT_ROUNDS` to `.env.example` only if the S2 test still passes with it (otherwise leave `.env.example` as is and say so).
+
+Done means: `npm test` passes with `fail 0` and `pass` = 126 (123 + the three S6 tests), and no test that passed before turns red; `npm run seed` (no BCRYPT_ROUNDS) twice without error, hashes still cost 12; `git --no-pager diff --stat -- server/test docs/api server/src/seed` shows only what this prompt allows. Report `tests`, `pass`, `fail` and `duration_ms` — the goal is under 120000 ms (baseline 556644). Say what you did with `.env.example` and why.
+
 ## Member B — Nguyễn Hữu Tường (24127584)
 
 ### Prompt T1 — server skeleton and test helper
