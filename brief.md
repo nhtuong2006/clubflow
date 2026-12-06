@@ -657,6 +657,19 @@ Done means: npm test in server/ passes the new test and no test that passed
 before turns red; git status shows only files in server/src/; git --no-pager
 diff --stat -- server/test docs/api server/src/seed is empty.
 
+### Prompt L14 — red tests for S6 (BCRYPT_ROUNDS, the cost of the demo-account hashes)
+
+Read `brief.md`, `CLAUDE.md` (section "Server (PA#4)"), `server/src/config.js`, `server/src/seed/core.js` (lines 55–63: the demo accounts are hashed with cost 12, the extra applicants with cost 4), `server/src/app.js` (line 13: the dummy hash, cost 12, at every server start), `server/test/helpers.js` (`startApi`, `runSeed`, `resetDb`: how a child gets its environment, how a key can be deleted) and one existing test that signs a demo account in. Work only in `server/test/`, in one new file `server/test/s6-bcrypt-rounds.test.js`. Do not change `server/src`, `docs/api`, `helpers.js`, `.env` or `.env.example`.
+
+The new environment variable is `BCRYPT_ROUNDS`: unset means the current cost 12; when set it must be an integer 4..14. `bcrypt.compare` reads the cost from the hash itself, so sign-in works with any cost.
+
+Write three tests, each starting from `resetDb` on an empty `*_test` database:
+1. `S6 BCRYPT_ROUNDS=4 seeds cheap hashes and every demo account still signs in`: run the seed with `BCRYPT_ROUNDS=4` in the child env; every `password_hash` of the five demo accounts starts with `$2a$04$` or `$2b$04$`; then every demo account signs in through the API (200 with a token).
+2. `S6 without BCRYPT_ROUNDS the seed keeps cost 12`: run the seed with the key deleted from the child env (not an empty string); the demo-account hashes start with `$2a$12$` or `$2b$12$`. This test may pass at once: the current seed always uses 12. It locks the default.
+3. `S6 BCRYPT_ROUNDS outside 4..14 stops the server`: for each of `3`, `15`, `abc` and `` (empty string), a server started with that value exits non-zero within 10 s and its error output names `BCRYPT_ROUNDS`; `/api/health` never answers 200. Pair each refusal with a server started with `BCRYPT_ROUNDS=4` that does answer 200 on `/api/health`.
+
+Done means: `node --env-file-if-exists=.env --test --test-concurrency=1 test/s6-bcrypt-rounds.test.js` runs; tests 1 and 3 fail at their own assertions (wrong hash prefix; server still running), test 2 may pass at once (say so), none fails on a missing token, a database error or a crash; none is skipped. `git status` shows only the new file; `git --no-pager diff --stat -- server/src docs/api server/test/helpers.js` is empty. In your answer give a table: each test, its first failing assertion, and why that failure comes from the missing code and not from the test.
+
 ## Member B — Nguyễn Hữu Tường (24127584)
 
 ### Prompt T1 — server skeleton and test helper
