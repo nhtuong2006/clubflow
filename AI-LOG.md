@@ -1503,6 +1503,43 @@ immediately without a page reload. After F5 it stayed Read. npm run build in
 client/ succeeds; git status shows only ApplicantHome.jsx and styles.css;
 client/dist/ not committed.
 
+### 2026-12-06 — BACKEND.md section 5: rules, flaws and schedule subsystem (L17)
+
+Tool: Kiro (agentic session in the repository).
+
+Asked for: create BACKEND.md with section 5 only — Part A: a 14-row table
+mapping R1–R8 and S1–S6 to their contract file(s), test file(s), verbatim test
+names and key HTTP requests; Part B: a prose section (~461 words) explaining
+the schedule subsystem (R5–R7): the six endpoints of schedule.js, the five-step
+first-fit algorithm (shortlisted in submittedAt order, position-assigned
+interviewer, slot free for both, first free room, campaign slot duration),
+the shared recomputeEntryStatuses conflict rule (applicant/interviewer/room
+overlap, both entries named), the four confirmation preconditions, the
+isScheduleConfirmed lock, and the CSV export format. Sections 1–4 and 6–9 each
+carry only <!-- section N: Tường -->. (Full prompt: brief.md, Prompt L17,
+committed before the task.)
+
+Kept: the 14 rows and the Part B prose as written. Cross-file mappings: R2
+spans 02-campaigns.md + 04-applications.md; R5 spans 03-setup.md +
+05-schedule.md (setup.test.js covers the setup inputs); R7 spans
+02-campaigns.md + 04-applications.md + 05-schedule.md (post-confirm locks on
+campaign PUT and decision); S1 and S4 each span four test files. A note under
+the table places seed.test.js and b5-notification-read.test.js, which belong
+to no single rule/flaw row.
+
+Changed: nothing by hand.
+
+Rejected: nothing.
+
+What went wrong: nothing that I saw.
+
+By hand: git status shows only BACKEND.md (new) and brief.md (modified from
+Prompt L17 added before the task); git --no-pager diff --stat -- server/ docs/
+client/ is empty. I read the 14 rows against the 126 test names in
+server/test/ and confirmed every test name is verbatim from the source.
+Tường will fill sections 1–4 and 6–9; both sections will be merged with
+git pull --rebase --autostash per the team's shared-file rule.
+
 ### Member B — Nguyễn Hữu Tường (24127584)
 
 ### 2026-12-02 — Draft of brief.md for PA#4
