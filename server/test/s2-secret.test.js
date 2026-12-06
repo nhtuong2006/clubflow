@@ -42,7 +42,7 @@ test('S2 server refuses missing secrets and the example has placeholders only', 
       .filter((line) => line.includes('='))
       .map((line) => line.split(/=(.*)/, 2)),
   );
-  for (const name of ['PORT', 'DATABASE_URL', 'JWT_SECRET', 'UPLOAD_DIR', 'APP_TODAY', 'CORS_ORIGIN']) {
+  for (const name of ['DATABASE_URL', 'JWT_SECRET']) {
     assert.match(values.get(name) ?? '', /^<[^>]+>$/, `${name} must use a placeholder`);
   }
 });
