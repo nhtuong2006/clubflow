@@ -2261,3 +2261,19 @@ Rejected: nothing.
 What went wrong: nothing observed. The four lines come from real incidents: CI run #1 failing at npm ci because multer was 2.0.2 in package.json and 2.5.0 in the lock file (T31 and the by-hand fix), the server stopping at start with the placeholder BCRYPT_ROUNDS in .env.example (T27 and T28), the T20 tests that were red for the wrong reason (T22), and npm test taking 379 seconds before the password-hash cost was lowered in the tests.
 
 By hand: checked that git status showed only CLAUDE.md, that the diff showed only the four added lines, and that the file name s2-env-example-start.test.js exists in server/test.
+
+### 2026-12-06 — T35 HARNESS.md sections 1-4 and 7
+
+Tool: Codex
+
+Asked for: Prompt T35 in brief.md (committed 84ec75a): a new HARNESS.md with the team and the parts each member worked on (section 1), the table of the three gates with the commit that added each, the red run and the green run (section 2), how to run them from a fresh copy (section 3), the rules file timeline with one row per commit of CLAUDE.md (section 4) and one paragraph on what we would change (section 7); sections 5 and 6 only as headings for Long.
+
+Kept: the structure and the content of sections 1, 2, 3, 4 and 7 as the assistant wrote them, with the six rows of the timeline taken from git log --follow of CLAUDE.md and the AI-LOG entries it named (commit 8822b33).
+
+Changed: two corrections by hand. In section 2 the commit that added the test gate was given as cc39e39, which is the commit that added CI; I changed it to 4d2c4a5, the server skeleton with the test helper, and kept cc39e39 as the commit from which the tests run in CI. In section 3 I added a cd .. line, because the three gate commands run from the repository root and the lines before them end in server/.
+
+Rejected: nothing.
+
+What went wrong: the assistant gave the commit that added CI as the commit that added the test gate; I found it by reading the table against the commit history and fixed it.
+
+By hand: checked with a script that every commit hash written in HARNESS.md exists and that its message is the one I expected (all 14 matched), and checked that the two AI-LOG entries named in the last two rows of the timeline exist.
