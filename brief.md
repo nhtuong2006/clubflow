@@ -697,6 +697,50 @@ In the Notifications table:
 
 Done means: `npm run build` in `client/` succeeds; `git status` shows only `client/src/pages/ApplicantHome.jsx` (and `client/src/styles.css` if used); `client/dist/` is NOT committed. Say in your answer which rows show the button, how the local-state merge works, and what the error paragraph shows on a 403/404.
 
+### Prompt L17 — BACKEND.md section 5: rules, flaws, and schedule
+
+Read `brief.md`, `CLAUDE.md`, `docs/api/README.md`, all six contract files
+(`docs/api/01-auth.md` through `06-assessments.md`), every test file in
+`server/test/` whose name starts with r, s, setup, seed, assessments or b5,
+and the route files `server/src/routes/setup.js`, `server/src/routes/schedule.js`
+and `server/src/routes/assessments.js`. Do not read or change any file outside
+`BACKEND.md`. If `BACKEND.md` does not exist, create it.
+
+Write section 5 of `BACKEND.md` exactly as described below and nothing else.
+Do not write sections 1–4 or 6–9; leave a placeholder comment `<!-- section N:
+Tường -->` for each of those.
+
+Section 5 has two parts.
+
+**Part A — Rules and flaws table.**
+One row per rule/flaw (R1 through R8, S1 through S6). Columns:
+| Rule/Flaw | Contract file | Test file(s) | Key test names (verbatim, comma-separated) | Key request(s) |
+
+For each row:
+- Rule/Flaw: e.g. R1, R5, S4.
+- Contract file: the docs/api/ file that defines this rule/flaw (e.g.
+  `02-campaigns.md`). Some rules span two files; list both.
+- Test file(s): the server/test/ file(s) whose tests cover this rule/flaw.
+  Some entries span two or three files; list all.
+- Key test names: the exact name string passed to the Node test() call, verbatim,
+  for the two or three most representative tests of that rule/flaw. Do not invent
+  names; copy them from the source.
+- Key request(s): the HTTP method and path of the most important request(s) this
+  rule/flaw tests (e.g. `POST /api/applications`, `GET /api/applications/:id`).
+
+**Part B — Schedule section.**
+A short prose section (under a ## heading) explaining the schedule subsystem:
+the four endpoints (generate, GET, PATCH entry, save, confirm, export), the
+five-step algorithm of R5 (which applications, which interviewer, which slot,
+which room, one duration), how conflict detection works (R6), the conditions
+that gate confirmation (R7), the lock that prevents editing after confirmation,
+and the CSV export format. Reference the route file and the test files by name.
+
+Done means: `BACKEND.md` exists; section 5 is complete; sections 1–4 and 6–9
+each have only the placeholder comment; `git status` shows only `BACKEND.md`;
+`git --no-pager diff --stat -- server/ docs/ client/` is empty. Report the
+row count of Part A and the word count of Part B.
+
 ## Member B — Nguyễn Hữu Tường (24127584)
 
 ### Prompt T1 — server skeleton and test helper
