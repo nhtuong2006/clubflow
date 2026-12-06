@@ -2319,3 +2319,19 @@ Rejected: nothing.
 What went wrong: the assistant gave the commit that added CI as the commit that added the test gate; I found it by reading the table against the commit history and fixed it.
 
 By hand: checked with a script that every commit hash written in HARNESS.md exists and that its message is the one I expected (all 14 matched), and checked that the two AI-LOG entries named in the last two rows of the timeline exist.
+
+### 2026-12-07 — Self-assessment report of PA#4
+
+Tool: Claude (chat, not the coding assistant)
+
+Asked for: a draft of SELF_ASSESSMENT_REPORT.md for PA#4 in the format of the template and the rubric, with evidence pointing at files, tests, commit hashes and CI runs.
+
+Kept: the structure of the template, the evidence lines with the hashes and test names, and the sections What I did not manage and What I would do differently (commit 3b8f975).
+
+Changed: I replaced the cells that needed my own checks with what I checked myself (the walk of C1-C11 from client/dist, the second seed after the contract files), set the total myself (87), and deleted a line about a prompt that I could not confirm.
+
+Rejected: nothing.
+
+What went wrong: the first draft had cells that I had not checked yet; they were marked and filled only after I ran the checks.
+
+By hand: ran each check named in the report before writing its result, and searched the file for the marker of an unfinished cell (nothing left).
