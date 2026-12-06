@@ -1340,3 +1340,19 @@ Never make a gate pass by weakening it: no `eslint-disable` comment, no rule tur
 ```
 
 Done means: `git status` shows only `CLAUDE.md`; `git --no-pager diff -- CLAUDE.md` shows only the new title line and the new section; every script named in the new section exists in the root `package.json`. Say in your answer anything you interpreted.
+
+### Prompt T34 — rules file: four lines from incidents
+
+Read `brief.md`, `CLAUDE.md`, `server/package.json`, `server/.env.example`, `server/src/config.js` and `server/test/helpers.js`. Work only in `CLAUDE.md`.
+
+Add four lines to the `Never:` list of the `## Server (PA#4)` section; change nothing else. If a statement below is not true in the files you read, or a line here is not clear, stop and ask me.
+
+Add these lines at the end of that `Never:` list, in this order, with this wording:
+- change a dependency without committing `server/package.json` and `server/package-lock.json` together; run `rm -rf node_modules && npm ci --ignore-scripts` in `server/` before the commit (CI run #1 failed: multer 2.0.2 in package.json, 2.5.0 in the lock file);
+- leave a placeholder (`<...>`) in `server/.env.example` for a variable that is not a secret: only JWT_SECRET and DATABASE_URL are placeholders, every other variable has a real value, because the server must start from `.env.example` with only PORT, DATABASE_URL and JWT_SECRET set (test `s2-env-example-start.test.js`);
+- commit a red test before you have read its first failing assertion: it must fail on the rule, not on a missing token, a missing database or a wrong environment;
+- let `npm test` grow past 150 seconds on a laptop (the grader stops at 5 minutes): tests hash passwords with a low cost through the helpers, production keeps the default of 12.
+
+Before you write the last line, check in `server/src/config.js` and `server/test/helpers.js` that the default cost is 12 in production and that the tests use a lower one; if the files say otherwise, write what they say and tell me.
+
+Done means: `git status` shows only `CLAUDE.md`; `git --no-pager diff -- CLAUDE.md` shows only the four added lines; the file name `s2-env-example-start.test.js` exists in `server/test/`. Say in your answer anything you interpreted.
