@@ -2165,3 +2165,19 @@ Rejected: nothing.
 What went wrong: nothing in the configuration. The first run of npm run lint shows 11 errors in the existing code and no warning: 9 no-unused-vars (_next in server/src/app.js, isScheduleConfirmed and campaign in server/src/routes/schedule.js, id and _departmentName in server/src/seed/core.js, exp, iat and nbf in server/test/auth.test.js, acceptingApplications in server/test/r2-open.test.js), 1 no-ex-assign (server/src/routes/applications.js) and 1 report of an eslint-disable comment for a react-hooks rule that is not configured (client/src/pages/ApplicationsPage.jsx). I did not fix any of them in this request; they are fixed in later commits after the CI run that shows the gate red.
 
 By hand: ran npm ci --ignore-scripts at the root and npm run lint: it exits with a non-zero code and prints the 11 errors above, as intended; git status showed only the new files and git diff --stat of server, client, docs and tools was empty.
+
+### 2026-12-06 — T31 CI workflow that runs the three gates
+
+Tool: Codex
+
+Asked for: Prompt T31 in brief.md (committed 7f9a06f): a CI workflow in .github/workflows/ci.yml with three separate jobs, format, lint and test, that run on every push and pull request with the same commands as the local gates (npm run format:check, npm run lint and npm test from the repository root), Node 22, a postgres:17 service for the test job, a JWT secret generated in a step and written to GITHUB_ENV, no continue-on-error; and the script test in the root package.json.
+
+Kept: all of it, as the assistant wrote it: .github/workflows/ci.yml and the script test in package.json (commit cc39e39).
+
+Changed: nothing; I committed the files as produced.
+
+Rejected: nothing.
+
+What went wrong: nothing in the workflow itself; it ran as designed. The first run (CI #1, commit cc39e39) was red in all three jobs: format and lint because the existing code is not yet formatted and has 11 lint errors, as expected, and test because npm ci --ignore-scripts failed: the lock file has multer 2.5.0 while server/package.json says 2.0.2. That mismatch is a real defect that CI found; it is fixed in a separate commit (next entry).
+
+By hand: ran the checks of the request before pushing: git status showed only .github/workflows/ci.yml and package.json, git diff --stat of server, client and docs was empty, npm test at the root ran 129 tests with 0 failures in 137.5 seconds, and npm run format:check and npm run lint exit with a non-zero code.
