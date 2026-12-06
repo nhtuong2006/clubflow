@@ -681,6 +681,22 @@ Read `brief.md` (Prompt L14), `CLAUDE.md` (section "Server (PA#4)"), `server/src
 
 Done means: `npm test` passes with `fail 0` and `pass` = 126 (123 + the three S6 tests), and no test that passed before turns red; `npm run seed` (no BCRYPT_ROUNDS) twice without error, hashes still cost 12; `git --no-pager diff --stat -- server/test docs/api server/src/seed` shows only what this prompt allows. Report `tests`, `pass`, `fail` and `duration_ms` — the goal is under 120000 ms (baseline 556644). Say what you did with `.env.example` and why.
 
+### Prompt L16 — B5 UI: mark a notification as read on the Applicant screen
+
+Read `brief.md`, `CLAUDE.md` (the client rules), `docs/api/06-assessments.md` (the sections `GET /api/notifications` and `PATCH /api/notifications/:id/read`, with the `read` field and every example), `client/src/api.js` (request and ApiError), `client/src/components/useLoad.js`, and `client/src/pages/ApplicantHome.jsx` in full. Work only in `client/src/pages/ApplicantHome.jsx` and, if needed, `client/src/styles.css`. Do not change `server/`, `docs/`, `client/src/api.js` or `client/dist/`.
+
+In the Notifications table:
+1. Add a "Status" column (th scope="col") showing "Unread" when `notification.read` is false and "Read" when it is true.
+2. Add a "Mark as read" button on unread rows only. It calls
+   `request('/api/notifications/' + encodeURIComponent(id) + '/read', { method: 'PATCH' })`
+   using the already-imported `request` from `'../api'`. While the call runs the button is disabled; on success the row updates to the notification object the server returns, without reloading the list.
+3. Because `useLoad` owns the fetched data, keep the row update in local state: a `useState` map of id → notification (seeded empty), and when rendering merge it over `notifications.data.items` (the PATCH answer for an id wins over the fetched one). Do not fork or replace `useLoad`; do not call `notifications.reload()` on success.
+4. On failure: show the error message in a `<p role="alert">` under the table (one shared paragraph is enough, clear it when a later attempt succeeds), keep the row unread, re-enable the button.
+5. The button needs an accessible name that includes the notification id, e.g. `aria-label={'Mark notification ' + notification.id + ' as read'}`.
+6. Keep the existing loading / error / empty states, the caption, the `scope="col"` markup and the current table style; use no new dependency.
+
+Done means: `npm run build` in `client/` succeeds; `git status` shows only `client/src/pages/ApplicantHome.jsx` (and `client/src/styles.css` if used); `client/dist/` is NOT committed. Say in your answer which rows show the button, how the local-state merge works, and what the error paragraph shows on a 403/404.
+
 ## Member B — Nguyễn Hữu Tường (24127584)
 
 ### Prompt T1 — server skeleton and test helper
