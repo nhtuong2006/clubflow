@@ -1572,6 +1572,48 @@ git --no-pager diff --stat -- server/ docs/ client/ is empty.
 Approximate word counts: §1 ~320, §2 ~420, §3 ~250, §4 ~720,
 §6 ~290, §7 ~290, §8 ~300, §9 ~390. Total BACKEND.md ~4300 words.
 
+### 2026-12-06 — HARNESS.md sections 5–6, gates-final.txt, run-contract-perfile.ps1 (L19)
+
+Tool: Kiro (agentic session in the repository).
+
+Asked for: fill in sections 5 and 6 of HARNESS.md (replacing the two
+placeholder lines "Written by Đào Duy Long"), create checks/gates-final.txt
+with actual run results, create checks/run-contract-perfile.ps1 (Gate 5 script).
+Sections 1–4 and 7 (Tường) must stay untouched. No change in server/, docs/,
+client/. (Full prompt: brief.md, Prompt L19, committed before the task.)
+
+Kept: sections 5 and 6 as written. Section 5a: npm test 556 644 ms baseline,
+root cause bcrypt cost 12 × every test, fix BCRYPT_ROUNDS (L14/L15), result
+190 000 ms. Section 5b: npm ci failed on a clean machine, root cause
+multer@2.0.2 in package.json vs 2.5.0 in lock file, fix aligned to 2.5.0.
+Section 6: five numbered human gates (contract-check per file, B5 UI smoke
+test, no-change check, idempotent seed check, cold-start demo).
+gates-final.txt filled with actual results: Date 2026-12-06, commit bece6b0,
+Node v24.14.0, 105 packages 0 vulnerabilities, tests 129 pass 129 fail 0
+duration_ms 183987, format pass, lint pass, 95/95 0 FAIL.
+run-contract-perfile.ps1: reads $env:PGPASSWORD (no secret in file), uses
+port 3007, terminates active connections before drop, APP_TODAY=2026-11-14,
+cleans temp logs on exit.
+
+Changed: nothing by hand in the script or gate results.
+
+Rejected: nothing.
+
+What went wrong: (1) Gate 3 (format:check) initially failed because
+core.autocrlf=true checked out 68 source files as CRLF; Prettier expects LF.
+Fixed by setting core.autocrlf=false locally and re-checking out server/,
+client/src and tools — no content changed, only line endings. Note for the
+next Windows clone: set core.autocrlf=false before cloning or run
+git config core.autocrlf false and re-checkout before running format:check.
+(2) The first DROP DATABASE failed because another session held clubflow_test;
+the script now terminates active connections before dropping. (3)
+run-contract-perfile.ps1 did not exist and was created as part of this task.
+
+By hand: I ran all five gates and filled the results into gates-final.txt by
+hand; I read the script before committing (no hardcoded secret, reads
+$env:PGPASSWORD, port 3007, cleans up logs); git diff --stat -- server/ docs/
+client/ is empty.
+
 ### Member B — Nguyễn Hữu Tường (24127584)
 
 ### 2026-12-02 — Draft of brief.md for PA#4
