@@ -2197,3 +2197,19 @@ Rejected: I chose not to lower the lock file to 2.0.2, because the tests had run
 What went wrong: server/package.json and server/package-lock.json disagreed since the server skeleton commit 4d2c4a5 (3 December): package.json had 2.0.2 and the lock file 2.5.0. Nobody noticed because node_modules already existed on our machines, and only a clean npm ci compares the two files. npm ci --ignore-scripts is also the first step of the PA#4 marking, so the server would not have installed there.
 
 By hand: deleted server/node_modules and ran npm ci --ignore-scripts, which succeeded, with package-lock.json unchanged; npm test: 129 tests pass, 0 fail; CI run #2 (commit 0179013): job test green in 1 minute 48 seconds, format and lint still red as expected.
+
+### 2026-12-06 — Prettier applied to server, client and tools
+
+Tool: none
+
+Asked for: nothing; I ran npm run format by hand after CI runs #1 and #2 showed the format job red.
+
+Kept: the output of Prettier for every file, with .prettierrc.json and .prettierignore unchanged.
+
+Changed: 60 files in server/src, server/test, client/src and tools were reformatted (commit 839ddf7); only layout changed (quotes, line breaks, spacing), no logic.
+
+Rejected: I did not change .prettierrc.json or .prettierignore to make the diff smaller and I did not exclude any file from the check.
+
+What went wrong: nothing observed.
+
+By hand: ran npm run format at the root, then npm run format:check exits with code 0; npm test at the root: 129 tests pass, 0 fail, 137.8 seconds; npm run lint reports 11 problems (11 errors, 0 warnings).
