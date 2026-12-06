@@ -71,7 +71,11 @@ test('R8 notifications are newest first, role-limited, and name each Student A r
     { applicationId: 'A02', message: 'Your result for Communications Officer is Fail.' },
     { applicationId: 'A01', message: 'Your result for Content Team Specialist is Pass.' },
   ]);
-  for (const item of notifications.body.items) for (const field of ['id', 'applicationId', 'message', 'createdAt']) assert.equal(typeof item[field], 'string');
+  for (const item of notifications.body.items) {
+    assert.deepEqual(Object.keys(item).sort(), ['applicationId', 'createdAt', 'id', 'message', 'read']);
+    for (const field of ['id', 'applicationId', 'message', 'createdAt']) assert.equal(typeof item[field], 'string');
+    assert.equal(typeof item.read, 'boolean');
+  }
   const studentBItems = (await api.get('/api/notifications', { token: studentB })).body.items;
   assert.equal(studentBItems.some((item) => ['A01', 'A02', 'A25'].includes(item.applicationId)), false);
   for (const actor of [executive, interviewer, undefined]) assert.equal((await api.get('/api/notifications', { token: actor })).status, actor ? 403 : 401);
