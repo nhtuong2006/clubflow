@@ -1465,6 +1465,44 @@ default). git diff --stat -- server/test docs/api server/src/seed: only
 core.js (the import + the hash-cost line) and helpers.js (6 added lines), plus
 the .env.example line.
 
+### 2026-12-06 — B5 UI: mark a notification as read on the Applicant screen (L16)
+
+Tool: Kiro (agentic session in the repository).
+
+Asked for: client only, in client/src/pages/ApplicantHome.jsx (and styles.css if
+needed): a Status column in the Notifications table showing Unread/Read from
+notification.read, a Mark as read button on unread rows only that PATCHes
+/api/notifications/:id/read through the already-imported request helper, disabled
+while the call runs, updating that row in local state with the server's answer
+(no list reload), one shared role="alert" error paragraph under the table that
+keeps the row unread and re-enables the button on failure, an accessible name
+that includes the notification id. No new dependency, no change in server/,
+docs/ or client/dist/. (Full prompt: brief.md, Prompt L16, committed before the
+code was sent.)
+
+Kept: the implementation as written. readUpdates is a useState({}) map merged
+over notifications.data.items at render (readUpdates[fetched.id] || fetched), so
+useLoad still owns the fetch and reload() is never called on success. markingId
+disables the in-flight button; finally clears it. The error paragraph shows
+error.message of the ApiError, cleared on the next success. styles.css gained
+one rule: .notifications-error. The button carries
+aria-label={'Mark notification ' + notification.id + ' as read'}.
+
+Changed: nothing by hand.
+
+Rejected: nothing.
+
+What went wrong: nothing that I saw.
+
+By hand: I ran node tools/contract-check.mjs --only 06-assessments.md to build
+the state (33/33, 0 FAIL — kết quả published, 3 notifications for studentA).
+I opened /applicant as studentA in the browser: 3 rows appeared, n-03 showed
+Read (already marked by contract-check), n-01 and n-02 showed Unread with the
+Mark as read button. I clicked the button on n-02: the row switched to Read
+immediately without a page reload. After F5 it stayed Read. npm run build in
+client/ succeeds; git status shows only ApplicantHome.jsx and styles.css;
+client/dist/ not committed.
+
 ### Member B — Nguyễn Hữu Tường (24127584)
 
 ### 2026-12-02 — Draft of brief.md for PA#4
