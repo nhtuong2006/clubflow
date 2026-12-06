@@ -1111,3 +1111,13 @@ New file `test/b5-notification-read.test.js`:
 - S1 SQL text (`' OR '1'='1` and `'; DROP TABLE users; --`) as the notification id (URL-encoded) gives 404, never 200 and never 500; afterwards the tables are intact and Student A's list still has the same notifications.
 
 Done means: `npm test` in `server/` runs the new file and the changed assertions; the new tests fail at an assertion about the missing behaviour (not a missing token, an undefined value or a crash), none is skipped; `git status` shows only the new file and `r8-results.test.js` in `server/test/`; `git --no-pager diff --stat -- server/src docs/api server/test/helpers.js` is empty. In your answer give a table: each test, its first failing assertion message, and why the failure comes from the missing code and not from the test.
+
+### Prompt T26 — code for B5 (an Applicant marks a notification as read)
+
+Read `brief.md`, `CLAUDE.md` (section "Server (PA#4)"), `docs/api/README.md`, `docs/api/06-assessments.md` (the sections `GET /api/notifications` and `PATCH /api/notifications/:id/read`), `server/schema/*.sql`, `server/src/` (the routes of the notifications) and the tests `server/test/b5-notification-read.test.js` and `server/test/r8-results.test.js`. Work only in `server/src/` and a new schema file.
+
+Write the code that makes the tests pass. Do not change `server/test/` or `docs/api/`, or the existing schema files or the seed. If a test and the contract disagree, or the contract does not say what the code must do, stop and ask me.
+
+Rules: store the read state in a new file `server/schema/04-notifications-read.sql` (written like the other schema files, so that applying the schemas twice and on a seeded database gives the same state; a new notifications are unread); `GET /api/notifications` shows `read` for each item; `PATCH /api/notifications/:id/read` is for an Applicant only, for the caller's own notification, answers 200 with the notification object (`read` true), is the same on a second call, 401 without a token, 403 for another role or another Applicant's notification, 404 for an unknown id; the order of the checks is the one of the contract and the tests; the notification objects are built from a list of fields written in the code, with every listed field present. Every value goes into SQL as a parameter; `src/config.js` stays the only reader of `process.env`; no new dependency; nothing else changes.
+
+Done means: `npm test` in `server/` passes the new tests and no test that passed before turns red; `git status` shows only files in `server/src/` and the new schema file; `git --no-pager diff --stat -- server/test docs/api server/src/seed` is empty. Say in your answer which test needed which part of the code and anything you interpreted.
