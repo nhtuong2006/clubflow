@@ -8,6 +8,11 @@ export default [
   },
   js.configs.recommended,
   {
+    rules: {
+      'no-unused-vars': ['error', { argsIgnorePattern: '^_', ignoreRestSiblings: true }]
+    }
+  },
+  {
     files: ['server/**/*.js', 'tools/**/*.{js,mjs}'],
     languageOptions: {
       ecmaVersion: 'latest',
