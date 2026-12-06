@@ -2117,3 +2117,19 @@ Rejected: nothing
 What went wrong: I found the problem by running the server with an environment built from .env.example the way the grader does (BCRYPT_ROUNDS was "<integer-4-14>" and the server stopped with an error), after reading the grading steps in the assignment; no test started the server from .env.example before. The first test run is red for the intended reasons: PORT is still <port>, APP_TODAY is still <yyyy-mm-dd>, and seeding fails because BCRYPT_ROUNDS is still <integer-4-14>. The existing missing-secret S2 test still passes. The test that starts the server stops at the seed step, so its check of the 200 answer and acceptingApplications is not exercised until the code fix.
 
 By hand: reproduced the failure with a temporary env file outside the repository before writing the prompt; ran only the new file and the S2 file in a clean PowerShell window and read the first failing assertion of each test.
+
+### 2026-12-06 — T28 real values in .env.example for every non-secret variable
+
+Tool: Codex
+
+Asked for: Prompt T28 in brief.md, to make the T27 tests pass: .env.example gets real values for every variable that is not a secret (PORT=3001, UPLOAD_DIR=./uploads, APP_TODAY=2026-11-14, CORS_ORIGIN=http://localhost:5173, BCRYPT_ROUNDS=12), with only JWT_SECRET and DATABASE_URL left as placeholders; uploads/ ignored by Git; the server creates the UPLOAD_DIR folder when it starts if the code does not already do it; the check of BCRYPT_ROUNDS in config.js stays as it is.
+
+Kept: the assistant found that UPLOAD_DIR was created only while seeding or when a file was uploaded, not when the server starts, so it added the creation of the configured folder to the server start in server/src/server.js, set the example values listed above in .env.example and made the ignore pattern for uploads explicit in server/.gitignore.
+
+Changed: nothing.
+
+Rejected: nothing.
+
+What went wrong: The cause of this fix was my own earlier choice together with the example file: BCRYPT_ROUNDS was validated strictly (an integer from 4 to 14) while .env.example gave it the placeholder "<integer-4-14>", and the grader keeps the example's value of every variable except PORT, DATABASE_URL and JWT_SECRET, so the server stopped at start with an error on BCRYPT_ROUNDS. No test started the server from .env.example before T27, so the suite did not catch it; I found it by running the server with an environment built from .env.example the way the grader does. After the code change the S2 tests that start the server from the example values pass.
+
+By hand: git diff --stat of server/test, docs/api and server/src/seed is empty; repeated the grader simulation with a temporary env file outside the repository: the server started and GET /api/campaigns/current answered 200 with acceptingApplications true; git status shows no uploads/ and no .env".
