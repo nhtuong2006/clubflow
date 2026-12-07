@@ -2398,3 +2398,19 @@ Rejected: not applicable.
 What went wrong: nothing; the five commands exited with 0 in the log.
 
 By hand: ran the three gates on a fresh clone of the tag final and saved the output in checks/gates-final.txt (commit ).
+
+###  — Self-assessment report of PA#5 rewritten (85)
+
+Tool: Claude (chat, not the coding assistant)
+
+Asked for: a second version of SELF_ASSESSMENT_REPORT.md for PA#5 after a review of the zip, so that every evidence line matches HARNESS.md and the history, with the total kept at 85.
+
+Kept: the structure of the template and the evidence lines with the hashes (commit ).
+
+Changed: the evidence of criteria 3 and 5 now names the six incidents and the table of human gates of HARNESS.md, and the weaknesses (CI runs of one milestone only, Node 24 locally against Node 22 in CI, the form of earlier entries changed by 1839ec4, the short history of sections 5 and 6) are written in the report; the points of the criteria are 12, 21, 23, 16, 9 and 4.
+
+Rejected: the total of 75 that the same chat offered; I chose 85 knowing that a gap above 10 with the real mark costs marks.
+
+What went wrong: the first report said that section 5 of HARNESS.md listed four incidents, but the file had two; the claim was checked against the file only after a review of the zip.
+
+By hand: checked every hash of the report against the git log and the file names against the repository.
