@@ -2367,3 +2367,18 @@ Rejected: not applicable.
 What went wrong: the screenshot of the CI runs was committed under a name that the brief does not use, so I renamed it to checks/ci-runs.png (commit c0ea013).
 
 By hand: renamed the file and committed the rename.
+
+### 2026-12-07 — HARNESS.md: self-review with six incidents, human gates rewritten
+Tool: none.
+
+Asked for: nothing; I rewrote sections 5 and 6 of `HARNESS.md` by hand. I asked an assistant in a chat how to go about the fix, and I did not take any text from its answer.
+
+Kept: nothing from an assistant.
+
+Changed: `HARNESS.md` only (54 additions, 18 deletions). Section 5 "Self-review" now has six incidents (5a red tests that failed for the wrong reason, 5b PUT on a published campaign answered 409, 5c R1 tests assumed an open date, 5d `npm test` over 5 minutes, 5e `npm ci` failed on a clean machine, 5f the server did not start from `.env.example`), each with what the assistant produced, which check caught it, the commit of the fix and the rule added afterwards (or why none). The earlier version had two incidents (the bcrypt test time and the multer lock file). Section 6 "Human gates" is now a table of the steps that one command cannot undo, who ran each, and where it is recorded, plus the work we kept and did not give to the assistant; the earlier version said that Long ran all the gates and listed five of them.
+
+Rejected: nothing.
+
+What went wrong: nothing in an assistant's work, because no assistant wrote the text. The point of the change is that the earlier section 5 did not list the incidents of PA#4 that the AI-LOG records, and section 6 did not say who ran which step.
+
+By hand: checked that each commit hash cited in sections 5 and 6 exists in `git log`; checked that each incident has an AI-LOG entry; read `git diff --stat` for the commit: only HARNESS.md changed.
