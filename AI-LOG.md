@@ -2382,3 +2382,19 @@ Rejected: nothing.
 What went wrong: nothing in an assistant's work, because no assistant wrote the text. The point of the change is that the earlier section 5 did not list the incidents of PA#4 that the AI-LOG records, and section 6 did not say who ran which step.
 
 By hand: checked that each commit hash cited in sections 5 and 6 exists in `git log`; checked that each incident has an AI-LOG entry; read `git diff --stat` for the commit: only HARNESS.md changed.
+
+###  — Final gate output for PA#5
+
+Tool: none
+
+Asked for: nothing; I did this part myself.
+
+Kept: not applicable.
+
+Changed: not applicable.
+
+Rejected: not applicable.
+
+What went wrong: nothing; the five commands exited with 0 in the log.
+
+By hand: ran the three gates on a fresh clone of the tag final and saved the output in checks/gates-final.txt (commit ).
