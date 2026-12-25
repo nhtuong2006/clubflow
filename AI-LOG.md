@@ -2414,3 +2414,19 @@ Rejected: the total of 75 that the same chat offered; I chose 85 knowing that a 
 What went wrong: the first report said that section 5 of HARNESS.md listed four incidents, but the file had two; the claim was checked against the file only after a review of the zip.
 
 By hand: checked every hash of the report against the git log and the file names against the repository.
+
+### 2026-12-26 — Contract: the generator uses the date and the window (F8)
+
+Tool: Claude (chat, not the coding assistant)
+
+Asked for: the wording in docs/api/05-schedule.md that says how generate uses the date and the time window, and in which order it tries slots, interviewers and rooms.
+
+Kept: the text as proposed, with its line under ## Changes (commit 15d3b8e).
+
+Changed: nothing.
+
+Rejected: nothing.
+
+What went wrong: the server ignored the date and the window. A schedule generated for 14:00-17:00 still had interviews at 09:00; the contract did not say how the window is used and no test covered it. The chat found it by reading and running the code.
+
+By hand: I generated a schedule for 14:00-17:00 on the screen and saw the interviews at 09:00.
