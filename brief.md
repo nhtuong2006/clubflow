@@ -1474,3 +1474,16 @@ Rules:
 4. Every value goes into SQL as a parameter. No new dependency.
 
 Done means: `npm test` passes with no test that passed before turning red; `npm run format:check` and `npm run lint` exit with 0; `git status` shows only `server/src/routes/schedule.js`; `git --no-pager diff --stat -- server/test docs/api` is empty. Explain in your answer, for each of the five tests, which lines make it pass.
+
+### Prompt T38 — red tests: a draft position may have no department (R1, F3)
+
+Read `brief.md`, `CLAUDE.md` (section "Server (PA#4)"), `docs/api/02-campaigns.md` (POST, PUT and publish), `server/test/r1-campaign.test.js` and `server/test/helpers.js`. Work only in a new file `server/test/r1-draft-position.test.js`.
+
+Write tests only. Do not change `server/src/`, `server/schema/`, `docs/api/`, `helpers.js` or any existing test. The contract says that position fields are optional while a campaign is a draft, but the server answers 500 when a position has no department. If the contract is not clear, stop and ask me.
+
+Write exactly three tests:
+1. `POST /api/campaigns` with a name and one position that has only an `id` answers 201, and the position comes back with `department`, `title`, `quota`, `description` and `requirements` null.
+2. `PUT /api/campaigns/:id` on a draft, with one position that has a title but no department, answers 200 and keeps the title; the department is null.
+3. Publishing a draft whose position has only an `id` answers 400 `VALIDATION` with a message for each of the five position fields (keys such as `positions[0].department`) and for `club`; the campaign is still a draft, and after a PUT with every field it can be published.
+
+Done means: the three tests fail because the server answers 500, not because of a token, the database or a wrong setup; `npm run format:check` and `npm run lint` exit with 0; `git status` shows only the new file. List the first failing assertion of each test in your answer.
