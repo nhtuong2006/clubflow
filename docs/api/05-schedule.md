@@ -1,4 +1,4 @@
-﻿# Schedule
+# Schedule
 
 All answers in this file are JSON unless stated otherwise. Error answers use
 the shared error shape in [README.md](./README.md#the-error-shape).
@@ -301,7 +301,11 @@ campaign id. No query parameters.
 After the schedule is confirmed, calling this endpoint answers `409`.
 
 The generator applies first-fit scheduling over shortlisted applications in
-ascending `submittedAt` order (Q-01). An application becomes Proposed when a
+ascending `submittedAt` order, then by application id (Q-01). It uses only the
+interview slots that lie completely on `date` between `windowStart` and
+`windowEnd` (Vietnam time). For each application it tries the earliest slot
+first and, within a slot, the interviewers and the rooms in a fixed order. An
+application with no usable slot in the window is Unassigned with a reason. An application becomes Proposed when a
 valid slot, interviewer and room can be found. It becomes Unassigned when the
 assigned interviewer has no free slot that matches the applicant's availability,
 or when no room is free, or no interviewer covers the position. It is in
@@ -1348,3 +1352,4 @@ availability.
 - 2026-11-29: The mock accepts the optional `MOCK_SCENARIO=schedule`, which starts with A01, A02 and A25 shortlisted so that the schedule screens can be walked without the examples of 04; the contract is unchanged (commit 579cea7). (recorded 2026-11-29)
 
 - 2026-12-04: Added setup requests at the top so the file runs on a fresh seed.
+- 2026-12-26: POST /api/campaigns/:id/schedule/generate uses only the slots inside `date`, `windowStart` and `windowEnd`, and tries the earliest slot first (Q-01). Why: the contract did not say how the window is used, and the server ignored it.
