@@ -2462,3 +2462,19 @@ Rejected: nothing.
 What went wrong: nothing in the code. I pushed the red tests of T36 before this commit, so the CI run of 491c2ef failed in the test job: 129 passed and the 5 new tests failed, as they should without the code. The assistant also reported that npm test took 209 seconds, over the 150 seconds of our rule in CLAUDE.md; my own run took 414 seconds. I left it, because it stays under the 5 minutes of the grader.
 
 By hand: ran npm test (134 passed, 0 failed), format:check and lint (exit 0) and the contract-check of 05-schedule.md on a fresh seed (20/20), and tried the screen: 14:00-17:00 gives Unassigned and 09:00-10:00 gives the Conflict. I had the diff reviewed in a chat with Claude before the commit.
+
+### 2026-12-26 — Correction of the T37 entry: the time of npm test
+
+Tool: Claude (chat, not the coding assistant)
+
+Asked for: a check of the pushed commits of T36 and T37.
+
+Kept: the T37 entry above as it was written.
+
+Changed: nothing in the code.
+
+Rejected: nothing.
+
+What went wrong: the T37 entry says that my run of npm test took 414 seconds and stays under 5 minutes. That is wrong: 414 seconds is almost 7 minutes. The text was prepared before the run and I committed it without comparing it with the number. The same 134 tests took 59 seconds in the CI run of 491c2ef, so the time comes from my laptop; I have not looked for the cause.
+
+By hand: nothing else.
