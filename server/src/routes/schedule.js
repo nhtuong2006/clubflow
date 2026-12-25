@@ -21,6 +21,15 @@ function overlaps(a, b) {
   return Date.parse(a.start) < Date.parse(b.end) && Date.parse(b.start) < Date.parse(a.end);
 }
 
+// The slots that lie completely on the date between the two times (Vietnam
+// time), earliest first. Instants are compared, not strings: a stored slot may
+// use another offset.
+function slotsInWindow(slots, date, windowStart, windowEnd) {
+  const from = Date.parse(`${date}T${windowStart}:00+07:00`);
+  const to = Date.parse(`${date}T${windowEnd}:00+07:00`);
+  return slots.filter((slot) => Date.parse(slot.start_time) >= from && Date.parse(slot.end_time) <= to).sort((a, b) => Date.parse(a.start_time) - Date.parse(b.start_time));
+}
+
 // The one shared conflict/overlap detection, used by generate and by PATCH.
 // Entries carry applicantUserId (the person, not the application) internally;
 // it is not part of the public shape. An entry that has a slot, a room and an
@@ -200,23 +209,24 @@ router.post('/api/campaigns/:id/schedule/generate', authenticate, requireRole('e
        JOIN users u ON u.id = a.applicant_id
        JOIN positions p ON p.id = a.position_id AND p.campaign_id = a.campaign_id
        WHERE a.campaign_id = $1 AND a.status = 'shortlisted'
-       ORDER BY a.submitted_at`,
+       ORDER BY a.submitted_at::timestamptz, a.id`,
       [campaignId]
     );
 
     // Get interview setup: slots, rooms, interviewers
-    const slotsResult = await query('SELECT id, start_time, end_time FROM slots WHERE campaign_id = $1 ORDER BY start_time', [campaignId]);
-    const roomsResult = await query('SELECT room FROM setup_rooms WHERE campaign_id = $1', [campaignId]);
+    const slotsResult = await query('SELECT id, start_time, end_time FROM slots WHERE campaign_id = $1 ORDER BY id', [campaignId]);
+    const roomsResult = await query('SELECT room FROM setup_rooms WHERE campaign_id = $1 ORDER BY room', [campaignId]);
     const interviewersResult = await query(
       `SELECT DISTINCT ip.user_id, u.name, ip.position_id
        FROM interviewer_positions ip
        JOIN users u ON u.id = ip.user_id
-       WHERE ip.campaign_id = $1`,
+       WHERE ip.campaign_id = $1
+       ORDER BY ip.user_id, ip.position_id`,
       [campaignId]
     );
     const availabilityResult = await query('SELECT user_id, slot_id FROM interviewer_availability WHERE campaign_id = $1', [campaignId]);
 
-    const slots = slotsResult.rows;
+    const slots = slotsInWindow(slotsResult.rows, date, windowStart, windowEnd);
     const rooms = roomsResult.rows.map((row) => row.room);
 
     // Build interviewer map: position -> interviewers
@@ -272,57 +282,39 @@ router.post('/api/campaigns/:id/schedule/generate', authenticate, requireRole('e
 
       let assigned = false;
 
-      // Try each interviewer for this position
-      for (const interviewer of interviewers) {
-        const interviewerSlots = interviewerAvailability[interviewer.user_id] || [];
-
-        // Find common slots between applicant and interviewer
-        const commonSlots = slots.filter((slot) => availability.includes(slot.id) && interviewerSlots.includes(slot.id));
-
-        // Try each common slot
-        for (const slot of commonSlots) {
-          if (!usedSlots[slot.id]) {
-            usedSlots[slot.id] = { interviewers: new Set(), rooms: new Set() };
-          }
-
-          // Check if interviewer is free
-          if (usedSlots[slot.id].interviewers.has(interviewer.user_id)) continue;
-
-          // Find a free room
-          let freeRoom = null;
-          for (const room of rooms) {
-            if (!usedSlots[slot.id].rooms.has(room)) {
-              freeRoom = room;
-              break;
-            }
-          }
-
-          if (freeRoom) {
-            // Assign this slot
-            usedSlots[slot.id].interviewers.add(interviewer.user_id);
-            usedSlots[slot.id].rooms.add(freeRoom);
-
-            entries.push({
-              id: entryId,
-              applicationId: app.id,
-              applicantUserId: app.applicant_id,
-              applicantName: app.applicant_name,
-              positionTitle: app.position_title,
-              interviewerId: interviewer.user_id,
-              interviewerName: interviewer.name,
-              room: freeRoom,
-              start: slot.start_time,
-              end: slot.end_time,
-              status: 'proposed',
-              reason: null
-            });
-
-            assigned = true;
-            break;
-          }
+      // Try the slots the applicant declared, from the earliest
+      for (const slot of slots) {
+        if (!availability.includes(slot.id)) continue;
+        if (!usedSlots[slot.id]) {
+          usedSlots[slot.id] = { interviewers: new Set(), rooms: new Set() };
         }
+        const used = usedSlots[slot.id];
 
-        if (assigned) break;
+        // Within the slot: the first free interviewer, then the first free room
+        const interviewer = interviewers.find(({ user_id: userId }) => (interviewerAvailability[userId] || []).includes(slot.id) && !used.interviewers.has(userId));
+        const freeRoom = rooms.find((room) => !used.rooms.has(room));
+        if (!interviewer || !freeRoom) continue;
+
+        used.interviewers.add(interviewer.user_id);
+        used.rooms.add(freeRoom);
+
+        entries.push({
+          id: entryId,
+          applicationId: app.id,
+          applicantUserId: app.applicant_id,
+          applicantName: app.applicant_name,
+          positionTitle: app.position_title,
+          interviewerId: interviewer.user_id,
+          interviewerName: interviewer.name,
+          room: freeRoom,
+          start: slot.start_time,
+          end: slot.end_time,
+          status: 'proposed',
+          reason: null
+        });
+
+        assigned = true;
+        break;
       }
 
       if (!assigned) {
