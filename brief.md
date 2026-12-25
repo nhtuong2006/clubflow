@@ -1460,3 +1460,17 @@ Tests, each with a request that succeeds next to the one that must differ:
 5. Earliest slot first: two interviewers cover p-content, u-int-comms only at 09:20 and u-int-content only at 09:00. A01 gets 09:00 with u-int-content.
 
 Done means: the five tests fail on an assertion about the rule, not on a token, the database or a wrong setup; no other test changes; `npm run format:check` and `npm run lint` exit with 0; `git status` shows only the new file. List the first failing assertion of each test in your answer.
+
+### Prompt T37 — code: generate uses the date, the window and the earliest slot (R5, F8)
+
+Read `brief.md`, `CLAUDE.md` (section "Server (PA#4)"), `docs/api/05-schedule.md` (the section of `POST /api/campaigns/:id/schedule/generate`), `server/test/r5-window.test.js`, `server/test/r5-schedule.test.js` and the generate route in `server/src/routes/schedule.js`. Work only in `server/src/routes/schedule.js`, and only in the generate route and small helpers it needs.
+
+Write the code that makes the five tests of `r5-window.test.js` pass. Do not change `server/test/`, `docs/api/`, the seed or the other routes. If a test and the contract disagree, stop and ask me.
+
+Rules:
+1. Use only slots that start at or after `windowStart` and end at or before `windowEnd` on `date`, in Vietnam time (UTC+7). Compare instants, not strings: a stored slot may use another offset.
+2. Take applications by `submittedAt`, then by id. For each one, try the slots from the earliest; within a slot, take the first free interviewer who covers the position, then the first free room. Interviewers and rooms come from the queries in a fixed order (`ORDER BY`).
+3. Keep the rest as it is: an applicant may still land on two overlapping slots and `recomputeEntryStatuses` marks both as Conflict; an entry that cannot be placed keeps its reason text and its interviewer; the answer shape does not change.
+4. Every value goes into SQL as a parameter. No new dependency.
+
+Done means: `npm test` passes with no test that passed before turning red; `npm run format:check` and `npm run lint` exit with 0; `git status` shows only `server/src/routes/schedule.js`; `git --no-pager diff --stat -- server/test docs/api` is empty. Explain in your answer, for each of the five tests, which lines make it pass.
