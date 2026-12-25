@@ -2478,3 +2478,19 @@ Rejected: nothing.
 What went wrong: the T37 entry says that my run of npm test took 414 seconds and stays under 5 minutes. That is wrong: 414 seconds is almost 7 minutes. The text was prepared before the run and I committed it without comparing it with the number. The same 134 tests took 59 seconds in the CI run of 491c2ef, so the time comes from my laptop; I have not looked for the cause.
 
 By hand: nothing else.
+
+### 2026-12-26 — Red tests: a draft position may have no department (T38)
+
+Tool: Claude Code (Claude Opus 5.6), "Follow Prompt T38 in brief.md."
+
+Asked for: three tests in a new file server/test/r1-draft-position.test.js: a draft created with a position that has only an id, a draft saved with a position without a department, and a publish of such a draft that must answer 400 with a message per field.
+
+Kept: the file as the assistant wrote it (commit def25fa).
+
+Changed: nothing.
+
+Rejected: nothing.
+
+What went wrong: the defect was in our code since R1 (6de0311): a position without a department made the insert into departments fail, and the server answered 500 instead of saving the draft. Our R1 tests left out only the quota, never the department. A chat with Claude found it by running the screens.
+
+By hand: ran the new file with a script that commits only if all three tests fail with an answer of 500: 0 passed, 3 failed. format:check and lint exited with 0.
