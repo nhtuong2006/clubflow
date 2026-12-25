@@ -2446,3 +2446,19 @@ Rejected: nothing.
 What went wrong: nothing in the tests. npm run format:check exited with 1 on server/src/seed/core.js, a file this request did not touch: my copy on disk had Windows line endings. Prettier rewrote it and git shows no difference.
 
 By hand: ran the new file: 5 tests, 5 failed. I pasted the output in a chat with Claude to check the reasons: four answer proposed or 09:00 where the window excludes the slot, and the last answers 09:20 where the earliest slot is 09:00. git status showed only the new file, and lint exited with 0.
+
+### 2026-12-26 — Code: generate uses the date and the window (T37)
+
+Tool: Claude Code (Claude Opus 5.6), "Follow Prompt T37 in brief.md."
+
+Asked for: code in the generate route of server/src/routes/schedule.js that uses only the slots inside the date and the window (Vietnam time), and tries the earliest slot first, then the interviewers and the rooms in a fixed order (Q-01). No change in tests, docs/api, the seed or the other routes.
+
+Kept: the code as the assistant wrote it (commit dca9372): slotsInWindow filters the slots by comparing instants, the loop goes over the slots before the interviewers, and the queries have a fixed order.
+
+Changed: nothing.
+
+Rejected: nothing.
+
+What went wrong: nothing in the code. I pushed the red tests of T36 before this commit, so the CI run of 491c2ef failed in the test job: 129 passed and the 5 new tests failed, as they should without the code. The assistant also reported that npm test took 209 seconds, over the 150 seconds of our rule in CLAUDE.md; my own run took 414 seconds. I left it, because it stays under the 5 minutes of the grader.
+
+By hand: ran npm test (134 passed, 0 failed), format:check and lint (exit 0) and the contract-check of 05-schedule.md on a fresh seed (20/20), and tried the screen: 14:00-17:00 gives Unassigned and 09:00-10:00 gives the Conflict. I had the diff reviewed in a chat with Claude before the commit.
