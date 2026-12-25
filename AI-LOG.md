@@ -2430,3 +2430,19 @@ Rejected: nothing.
 What went wrong: the server ignored the date and the window. A schedule generated for 14:00-17:00 still had interviews at 09:00; the contract did not say how the window is used and no test covered it. The chat found it by reading and running the code.
 
 By hand: I generated a schedule for 14:00-17:00 on the screen and saw the interviews at 09:00.
+
+### 2026-12-26 — Red tests: generate uses the date and the window (T36)
+
+Tool: Claude Code (Claude Opus 5.6), "Follow Prompt T36 in brief.md."
+
+Asked for: five tests in a new file server/test/r5-window.test.js: no slot in the time window, another date, a slot that starts before the window, a slot that ends after it, and the earliest slot first (Q-01). No change in server/src, docs/api, helpers.js or the existing tests.
+
+Kept: the file as the assistant wrote it (commit 77c4d17).
+
+Changed: nothing.
+
+Rejected: nothing.
+
+What went wrong: nothing in the tests. npm run format:check exited with 1 on server/src/seed/core.js, a file this request did not touch: my copy on disk had Windows line endings. Prettier rewrote it and git shows no difference.
+
+By hand: ran the new file: 5 tests, 5 failed. I pasted the output in a chat with Claude to check the reasons: four answer proposed or 09:00 where the window excludes the slot, and the last answers 09:20 where the earliest slot is 09:00. git status showed only the new file, and lint exited with 0.
