@@ -43,7 +43,7 @@ async function campaignById(id, database = query) {
   if (!campaign) return undefined;
   const positionResult = await database(
     `SELECT p.id, d.name AS department, p.title, p.quota, p.description, p.requirements
-     FROM positions p JOIN departments d ON d.id = p.department_id
+     FROM positions p LEFT JOIN departments d ON d.id = p.department_id
      WHERE p.campaign_id = $1
      ORDER BY CASE p.id
        WHEN 'p-content' THEN 1
@@ -189,8 +189,11 @@ async function replaceDraftCampaign(client, id, body) {
   await client.query('DELETE FROM positions WHERE campaign_id = $1', [id]);
   await client.query('DELETE FROM departments WHERE campaign_id = $1', [id]);
   for (const position of body.positions ?? []) {
-    const departmentId = `${id}:${position.department}`;
-    await client.query('INSERT INTO departments (id, campaign_id, name) VALUES ($1, $2, $3) ON CONFLICT (id) DO NOTHING', [departmentId, id, position.department ?? null]);
+    // A draft position may have no department yet; publishFields requires it.
+    const departmentId = position.department ? `${id}:${position.department}` : null;
+    if (departmentId) {
+      await client.query('INSERT INTO departments (id, campaign_id, name) VALUES ($1, $2, $3) ON CONFLICT (id) DO NOTHING', [departmentId, id, position.department]);
+    }
     await client.query('INSERT INTO positions (id, campaign_id, department_id, title, quota, description, requirements) VALUES ($1, $2, $3, $4, $5, $6, $7)', [
       position.id,
       id,
