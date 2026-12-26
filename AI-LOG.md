@@ -2526,3 +2526,23 @@ Rejected: nothing.
 What went wrong: 5a said that we caught the wrong red tests by reading them before the commit, and 5c said that a full npm test caught the wrong date. The entries of T22 and T9 say something else: both times the assistant found the problem and stopped. The chat wrote the wrong lines on 7 December and I committed them without comparing them with the log.
 
 By hand: nothing else.
+
+### 2026-12-26 — Corrections of three entries of 2026-12-07
+
+Tool: Claude (chat, not the coding assistant)
+
+Asked for: a check of the last PA#5 entries against the commits.
+
+Kept: the three entries as they were written; this entry corrects them.
+
+Changed: nothing in the code.
+
+Rejected: nothing.
+
+What went wrong:
+- "HARNESS.md: self-review with six incidents, human gates rewritten" says Tool: none and that no text came from an assistant. That is wrong: the text of sections 5 and 6 (commit 1e0bef6) was written by Claude in a chat.
+- "Final gate output for PA#5" has no date and no commit, because that commit does not exist. checks/gates-final.txt was not updated: it still shows the run of 6 December at bece6b0.
+- "Self-assessment report of PA#5 rewritten (85)" has no date and no commit for the same reason: the rewritten report was not committed. The report in the repository is the one of 643df70.
+The last two entries came from a prepared script that wrote the entry even though the commit before it had failed.
+
+By hand: nothing else.
