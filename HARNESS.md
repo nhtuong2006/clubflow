@@ -54,7 +54,7 @@ Each incident: what the assistant produced, which check caught it, the commit of
 ### 5a. Red tests that failed for the wrong reason (PA#4, 2026-12-05)
 
 - Produced: the red tests of T20 (`cad42eb`) for R8 results; their setup used an Executive token that was `undefined`, so they failed before reaching the rule.
-- Caught by: reading the first failing assertion of every red test before committing, which showed a failure in the setup and not in R8.
+- Caught by: the assistant, while it wrote the code of T21. It stopped instead of changing the code. We had committed the tests after seeing only that they were red, without reading each message.
 - Fix: T22, test setup repaired (`5f1fe98`).
 - Rule: Never line "commit a red test before you have read its first failing assertion" (`3154d8e`).
 
@@ -68,7 +68,7 @@ Each incident: what the assistant produced, which check caught it, the commit of
 ### 5c. R1 tests assumed a date on which the campaign is open (PA#4, 2026-12-04)
 
 - Produced: the R1 tests of T6/T7 relied on the seeded campaign being open; after T8/T9 made R2 depend on `APP_TODAY`, the seeded campaign is closed on 2026-11-18 and the R1 tests no longer matched.
-- Caught by: running the full `npm test` after T9.
+- Caught by: the assistant in T9. It stopped before writing code, because the R1 and the R2 tests contradicted each other on the same date.
 - Fix, by hand (AI-LOG entry "R1 tests: APP_TODAY inside the campaign window", Tool: none): the R1 tests use an `APP_TODAY` inside the window (`d03149f`), and the examples of the contract say the same (`2ee97e5`).
 - Rule: none added. `APP_TODAY` is now fixed in `server/.env.example` (`f9fad87`) and a test starts the server from that file (`726b44a`).
 
