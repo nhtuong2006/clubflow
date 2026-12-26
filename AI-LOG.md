@@ -2510,3 +2510,19 @@ Rejected: nothing.
 What went wrong: nothing in this request; the defect it fixes is described in the T38 entry.
 
 By hand: ran npm test (137 passed, 0 failed, 408 seconds on my laptop), format:check and lint (exit 0) and the contract-check of 02-campaigns.md on a fresh seed (11/11). I had the diff reviewed in a chat with Claude before the commit.
+
+### 2026-12-26 — HARNESS.md: who caught the incidents 5a and 5c
+
+Tool: Claude (chat, not the coding assistant)
+
+Asked for: a check of HARNESS.md against the AI-LOG before PA#6.
+
+Kept: the two corrected lines (commit 950032f).
+
+Changed: nothing else in the file.
+
+Rejected: nothing.
+
+What went wrong: 5a said that we caught the wrong red tests by reading them before the commit, and 5c said that a full npm test caught the wrong date. The entries of T22 and T9 say something else: both times the assistant found the problem and stopped. The chat wrote the wrong lines on 7 December and I committed them without comparing them with the log.
+
+By hand: nothing else.
