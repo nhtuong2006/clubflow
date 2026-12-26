@@ -1487,3 +1487,18 @@ Write exactly three tests:
 3. Publishing a draft whose position has only an `id` answers 400 `VALIDATION` with a message for each of the five position fields (keys such as `positions[0].department`) and for `club`; the campaign is still a draft, and after a PUT with every field it can be published.
 
 Done means: the three tests fail because the server answers 500, not because of a token, the database or a wrong setup; `npm run format:check` and `npm run lint` exit with 0; `git status` shows only the new file. List the first failing assertion of each test in your answer.
+
+### Prompt T39 — code: a draft position may have no department (R1, F3)
+
+Read `brief.md`, `CLAUDE.md` (section "Server (PA#4)"), `docs/api/02-campaigns.md` (POST, PUT and publish), `server/test/r1-draft-position.test.js`, `server/schema/01-core.sql`, `server/src/seed/run.js` and, in `server/src/app.js`, `campaignById`, `replaceDraftCampaign` and `publishFields`. Work only in `server/src/app.js` and one new file `server/schema/05-draft-department.sql`.
+
+Write the code that makes the three tests of `r1-draft-position.test.js` pass. Do not change `server/test/`, `docs/api/`, the seed or the existing schema files. If a test and the contract disagree, stop and ask me.
+
+Rules:
+1. A draft position without a department is stored with no department. Do not invent a department with an empty or made-up name.
+2. The new schema file only lets `positions.department_id` be null. It must be safe to run again, because the seed runs every schema file each time.
+3. Reading a campaign returns such a position with `department: null`; a position must not disappear from the answer.
+4. Publishing stays as strict as it is: `publishFields` still refuses a missing department with its message per field. The code for a published campaign does not change.
+5. Every value goes into SQL as a parameter. No new dependency.
+
+Done means: `npm test` passes with no test that passed before turning red; `npm run format:check` and `npm run lint` exit with 0; `git status` shows only the two files; `git --no-pager diff --stat -- server/test docs/api` is empty. Explain in your answer which lines make each of the three tests pass.
