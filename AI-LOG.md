@@ -2494,3 +2494,19 @@ Rejected: nothing.
 What went wrong: the defect was in our code since R1 (6de0311): a position without a department made the insert into departments fail, and the server answered 500 instead of saving the draft. Our R1 tests left out only the quota, never the department. A chat with Claude found it by running the screens.
 
 By hand: ran the new file with a script that commits only if all three tests fail with an answer of 500: 0 passed, 3 failed. format:check and lint exited with 0.
+
+### 2026-12-26 — Code: a draft position may have no department (T39)
+
+Tool: Claude Code (Claude Opus 5.6), "Follow Prompt T39 in brief.md."
+
+Asked for: code in server/src/app.js and one new schema file, so that a draft keeps a position without a department and a publish answers 400 with a message per field instead of 500. No change in tests, docs/api, the seed or the existing schema files.
+
+Kept: the code as the assistant wrote it (commit 52baaf5): positions.department_id may be null, replaceDraftCampaign inserts a department only when there is one, and campaignById uses a LEFT JOIN so that the position stays in the answer.
+
+Changed: nothing.
+
+Rejected: nothing.
+
+What went wrong: nothing in this request; the defect it fixes is described in the T38 entry.
+
+By hand: ran npm test (137 passed, 0 failed, 408 seconds on my laptop), format:check and lint (exit 0) and the contract-check of 02-campaigns.md on a fresh seed (11/11). I had the diff reviewed in a chat with Claude before the commit.
